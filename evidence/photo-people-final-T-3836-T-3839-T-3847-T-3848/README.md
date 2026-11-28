@@ -4,7 +4,19 @@ Qualified source tree: `fc1bbb797601951df17f34a9d3f55a2826c2b89f`. The 31 app im
 
 Dorothy and Alice use the owner's revised six-view models as fitted heads with period photo skins. Unseen angles and period styling are declared reconstructions. The original Grey mappings and all 411 catalog head/photo records remain protected. Photographic iris/sclera detail is extracted for the eye surfaces, while all five input face views supply neighbouring skin gradients to the moving lids. New full-head imports default to that separation.
 
-## Actual app eye and blink views
+## Fresh combined-build blink views
+
+These nine new screenshots were captured from the actual published GitHub PR test merge `f81583a0b2d83905adb576f5c00eab73a9dbb321`, tree `6a94a8e40351290ae0bf3a95a40219def372c5da`, combining source `fcd798e6584b80ec06f9e8e6e683b3ccd34d5274` with dev `a255191a24c55d32c927c75320ca58dad08122c1`. Every view retains its real source metadata, received module/image hashes and native blink phase. The earlier images below are preserved with their original labels.
+
+| Person | Open | Halfway blink | Closed |
+| --- | --- | --- | --- |
+| Dorothy | ![](release-native-eyes/dorothy-open.png) | ![](release-native-eyes/dorothy-mid-blink.png) | ![](release-native-eyes/dorothy-closed.png) |
+| Alice | ![](release-native-eyes/alice-open.png) | ![](release-native-eyes/alice-mid-blink.png) | ![](release-native-eyes/alice-closed.png) |
+| Sarah Grey, retained mapping | ![](release-native-eyes/sarah-open.png) | ![](release-native-eyes/sarah-mid-blink.png) | ![](release-native-eyes/sarah-closed.png) |
+
+The duplicate iris/sclera imagery is removed from the new moving lids. Coarse native lid facets and Sarah's darker legacy closed-lid shading remain visible at this magnification; perfect eye realism is not claimed. All seven individual face-rendering modules and four Stirling skin images remain exact, while scene/crowd host changes have exact upstream dev bytes. See release-appearance-preservation.json. The shared-record compilers and published-source comparison pass on this combined tree. Final native CI and all 30 published desktop/mobile scope results are recorded separately; a queued run is not a pass.
+
+## Earlier authored-build eye and blink views
 
 | Person | Open | Halfway blink | Closed |
 | --- | --- | --- | --- |
