@@ -9,3 +9,9 @@ Dev advanced with other functional changes while H2 was qualifying. The unfinish
 Earlier feature/integration Native proofs, preflights, model comparisons and the clean-checkout parent-input repair remain in their existing historical folders. They are not relabelled as current source. Placement and phenology are declared reconstructions; no photographic-match or real-device frame-rate certificate is claimed.
 
 The manifest binds every file other than itself. Receipts retain their original workspace paths; the folder READMEs map those paths to archived bytes. Actual merge, ticket settlement and served Dev proof will be added after those actions occur.
+
+## Current integration checkpoint — H4 pending
+
+Dev merged T-3816 fire crowds after the H3 checks began. H3's 28 completed seasonal views, ten actual image inspections, two successful Native parts, successful moving/upload checks and four completed smoke legs are retained under `h3-partial-integration/`. The unfinished owned checks were explicitly retired. H3 has no complete release qualification.
+
+[Official scoped integration request](https://github.com/kevinrhaas/chicago/actions/runs/46197656213) is pending. PR #2443 has not merged. The resulting source requires fresh qualification; the earlier H2 and partial H3 records remain bound to their original sources.
