@@ -1,24 +1,77 @@
-# Actual app photo-people review — T-3836, T-3839, T-3847, T-3848
+# Photo people and moving eyelids — T-3836, T-3839, T-3847, T-3848
 
-Source tree: `a96af337eb0a8179ae00ffd05b6a4f03e901ca06`. Appearance review is complete; the full native release gate is still running. This is not a dev deployment or a release-check pass.
+Qualified source tree: `fc1bbb797601951df17f34a9d3f55a2826c2b89f`. The 31 app images retain captured source `a96af337eb0a8179ae00ffd05b6a4f03e901ca06`; appearance-preservation-after-integration.json proves the same individual head/skin/body/hair/eye inputs and eight rendering modules after citation-index regeneration and upstream integration. These are screenshots of the actual published app, with its native actors, materials, lighting, animation and detail tiers. The camera is framed for review and neighbouring actors hidden; no face is pasted onto a screenshot. Chromium SwiftShader provides visual evidence, not physical GPU performance measurements.
 
-These are actual published-app screenshots, with native people, lighting, materials, natural blink animation and detail tiers. The camera is framed for review; neighbouring people are hidden. No face is pasted into a screenshot. Sidecars retain exact source and received asset/module hashes. Chromium SwiftShader supplies visual evidence, not physical GPU timing.
+Dorothy and Alice use the owner's revised six-view models as fitted heads with period photo skins. Unseen angles and period styling are declared reconstructions. The original Grey mappings and all 411 catalog head/photo records remain protected. Photographic iris/sclera detail is extracted for the eye surfaces, while all five input face views supply neighbouring skin gradients to the moving lids. New full-head imports default to that separation.
 
-Photographic iris/sclera pixels are kept on the eye surfaces. Moving lids receive neighbouring skin gradients from all five supplied face views. Dorothy and Alice use revised fitted heads and period skins; generated unseen angles remain reconstructions. The original Grey mapping is retained. Native coarse geometry and photographic hair edges remain visible at extreme close range; perfect photographic realism is not claimed.
+## Actual app eye and blink views
 
-| | Open | Half blink | Closed |
+| Person | Open | Halfway blink | Closed |
 | --- | --- | --- | --- |
 | Dorothy | ![](lid-final-native/dorothy-open.png) | ![](lid-final-native/dorothy-mid-blink.png) | ![](lid-final-native/dorothy-closed.png) |
 | Alice | ![](lid-final-native/alice-open.png) | ![](lid-final-native/alice-mid-blink.png) | ![](lid-final-native/alice-closed.png) |
+| Sarah Grey, retained mapping | ![](lid-final-native/sarah-open.png) | ![](lid-final-native/sarah-mid-blink.png) | ![](lid-final-native/sarah-closed.png) |
 
-![Dorothy in the app](stirling-final-native/dorothy-lod0-face-0.png)
+Blink frames advance the app's own animation to the recorded phase; they do not force a morph or change materials. Sidecars retain the source tree, received module/skin SHA256 hashes, native blink amount, exact person ID and rendering errors. Manual review addresses the duplicate-eye texture defect, not a promise of perfect photographic realism.
 
-![Alice in the app](stirling-final-native/alice-lod1-face-0.png)
+## Current-source turnarounds, body and lower-detail views
 
-![Dorothy on Light](stirling-final-native/dorothy-lod2-face-0.png)
+Front, both three-quarter views, both profiles, rear, bodice and whole body, plus Light front/profile and 390×780 mobile body. Dorothy is checked at Full, Alice at Balanced, both at Light. Alice's period spectacles remain separate, including Light. Each PNG has its original provenance sidecar.
 
-![Alice on Light](stirling-final-native/alice-lod2-face-0.png)
+### Dorothy
 
-[All 22 current app angle, detail and body/mobile views](stirling-final-native/) · [All nine blink comparison frames](lid-final-native/)
+![dorothy 0 degrees](stirling-final-native/dorothy-lod0-face-0.png)
 
-Importer 34 tests, historical binding checks, all 411 canonical rebuilds and exact preservation of existing catalog photos/head records/atlas images pass. New two named skins add at most 11.34 MiB of RGBA8 textures with mipmaps through the existing rendering path. Crowd atlas dimensions and budget remain unchanged. No physical GPU FPS result is claimed.
+![dorothy -45 degrees](stirling-final-native/dorothy-lod0-face--45.png)
+
+![dorothy -90 degrees](stirling-final-native/dorothy-lod0-face--90.png)
+
+![dorothy 45 degrees](stirling-final-native/dorothy-lod0-face-45.png)
+
+![dorothy 90 degrees](stirling-final-native/dorothy-lod0-face-90.png)
+
+![dorothy 180 degrees](stirling-final-native/dorothy-lod0-face-180.png)
+
+![dorothy body](stirling-final-native/dorothy-lod0-body-0.png)
+
+![dorothy bodice](stirling-final-native/dorothy-lod0-bodice-0.png)
+
+![dorothy Light front](stirling-final-native/dorothy-lod2-face-0.png)
+
+![dorothy Light profile](stirling-final-native/dorothy-lod2-face-90.png)
+
+![dorothy mobile](stirling-final-native/dorothy-mobile-lod2-body-0.png)
+
+### Alice
+
+![alice 0 degrees](stirling-final-native/alice-lod1-face-0.png)
+
+![alice -45 degrees](stirling-final-native/alice-lod1-face--45.png)
+
+![alice -90 degrees](stirling-final-native/alice-lod1-face--90.png)
+
+![alice 45 degrees](stirling-final-native/alice-lod1-face-45.png)
+
+![alice 90 degrees](stirling-final-native/alice-lod1-face-90.png)
+
+![alice 180 degrees](stirling-final-native/alice-lod1-face-180.png)
+
+![alice body](stirling-final-native/alice-lod1-body-0.png)
+
+![alice bodice](stirling-final-native/alice-lod1-bodice-0.png)
+
+![alice Light front](stirling-final-native/alice-lod2-face-0.png)
+
+![alice Light profile](stirling-final-native/alice-lod2-face-90.png)
+
+![alice mobile](stirling-final-native/alice-mobile-lod2-body-0.png)
+
+## Retained face/blending evidence
+
+The 15 images in prior-app-views retain their original source labels and metadata. They show John, Martha, August, Marie, Frances, the Greys and the child Elizabeth, including William’s front/oblique and Elizabeth’s Full/Light checks. Exact current skin/life/hair module hashes and all existing catalog images/head records are proved unchanged by retained-app-view-proof.json and stirling-preservation.json. Global bodice fairing and nearby dress scheduling changed after those images; current-source body views above cover the garment change. Outdated Dorothy/Alice atlas portraits are excluded.
+
+## Qualification and budgets
+
+The unchanged native harness passed every one of 1463 declarations, with required raster readers/base, individual 600second caps and original timing/label receipts. All 1454 previous declarations remain. See complete-native-gate.json and its recorded logs. Preflight and source commits are included. An earlier source's first 3/8 attempt failed only because the local ticket clone tracked stale origin/work despite all its commits already being on origin/main. Correcting the local upstream restored the unchanged inherited-fault policy; the complete original 3/8 then passed on the same source. That failed attempt and resolution are retained. Earlier source 4/8 also found the missing two citation-index entries; source-index-resolution.json records their deterministic regeneration. The old partial gate folders remain as history and contribute no pass to the final source’s full qualification. The intermediate roster failure is recorded in roster-generation-resolution.json: owner/reference models keep stand-in labels without requiring appearance overrides. Eleven feature/dependency checks passed together before the fresh full gate. The previous source then exposed an outdated atlas-only deployment count: deployment-coverage-resolution.json preserves the original26 named count and explicitly validates both replacement Stirling skins. All original four-year/child/budget assertions remain, with stronger per-person binding assertions; native qualification restarts on the final source. Actual ages, colouring, clothes, identities and head fits are preserved. Published desktop/mobile release scopes are recorded separately after CI finishes; their absence is not a pass.
+
+Importer 34 tests, all 411 canonical rebuilds, exact identity/scene/age/binding preservation and published-source comparison pass. Crowd atlas dimensions and texture budget are unchanged. The new two named skins add at most 11.34 MiB of RGBA8 images with mipmaps when both are loaded, through the existing skin path. No new render pass is added. Physical GPU crowd timing and the reusable photo-intake page/command remain T-3553 work.
