@@ -1,0 +1,2134 @@
+
+[1m== Picture comparisons bind selected native fences, renderer code and anchor placement (T-2380)[0m
+ok   native enclosure review: selected source/anchor/renderer freshness and missing/wrong-date/owner refusals
+
+[1m== The flora lattice walk on a worker hands the deal the slots the in-frame walk does (T-2604)[0m
+PASS — 321 walks (21 of the layers' own lattices), 141955 slots, identical in the frame, on the pool, drained and sent ahead
+
+[1m== the kept-tile gate refuses a texel centre off, a wrap off and a strip not asked[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | refused: a texel centre a texel off — at (4.3, -2.1): 65536 texels and 4000 samples differ from the built tile
+   self-test | refused: a wrap a texel off — at (4.3, -2.1): 65536 texels and 4000 samples differ from the built tile
+   self-test | refused: a strip not asked — at (4.3, -2.1): 16384 texels and 1019 samples differ from the built tile
+   self-test | refused: a whole tile landed in one slice where bands were asked for — a whole tile landed in 1 slice(s), not 16
+
+[1m== A mesh too wide for one box stays one draw: each vertex boxed by its padding lane, read back within the millimetre, faces in order, raycast and bounds in metres (T-2700)[0m
+PASS a town-long walk is boxed in place: Int16 x 4, the lane naming its piece
+PASS every vertex reads back within the millimetre, on the CPU and as the vertex stage reads it
+PASS each piece keeps the millimetre in its own box
+PASS bounds are in metres, and recomputing them reads metres again
+PASS the lane is bound under its own name, the same attribute, and never enumerated
+PASS the raycast answers what three answered on the float walk: the face, its point on the float face to the millimetre
+PASS a table refuses a mesh past its rows, and leaves the mesh float
+PASS a second mesh takes the rows after the first, and a prebuilt one is adopted at its own rows
+PASS the material decodes right after <begin_vertex>, before the patches beneath it, keyed by its rows
+PASS 1835: frontage's shared mesh is ONE boxed mesh, its matrix the identity, every piece in its table
+PASS 1835: every shared-mesh vertex reads back within the millimetre of the float the layer laid
+PASS 1835: every frontage position is 8 B — one box where it keeps the millimetre, boxed where it does not (T-2701)
+PASS 1835: every boxed chunk and the far walk tops read back within the millimetre of the floats they were
+PASS a boxed raycast walks the faces an index and draw range name, as three's own does
+PASS position boxes: 14/14; {"synthetic":{"vertices":13680,"pieces":6,"worst_cpu_mm":0.978,"worst_vertex_stage_mm":0.978},"raycast":{"rays":400,"hits":399,"grazing":1,"worst_off_face_mm":0.978},"frontage_shared":{"pieces":5},"frontage_1835":{"vertices":60816,"pieces":5,"worst_cpu_mm":0.836,"worst_vertex_stage_mm":0.837},"frontage_meshes":{"frontage boxed":1,"frontage-chunk":102,"frontage-chunk boxed":24,"frontage-far-walk-tops boxed":1},"frontage_table_rows":114,"frontage_boxed":{"frontage-chunk":{"meshes":24,"pieces":67,"worst_cpu_mm":0.995,"worst_vertex_stage_mm":1.038},"frontage-far-walk-tops":{"meshes":1,"pieces":42,"worst_cpu_mm":0.996,"worst_vertex_stage_mm":1.038}},"indexed_raycast":{"rays":400,"hits":120,"same_face":120,"three_misses":279,"differ":2}}
+
+[1m== The shadow-bias check refuses the fixed-length biases that blotched the 1835 shed on a phone (T-3054)[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    self-test | refused as it should: no shadow bias is written as a length: light.shadow.bias = -0.0004; | light.shadow.normalBias = 0.045;
+   self-test | PASS shadow bias self-test: the pre-T-3054 rig is refused
+
+[1m== A phone starts at Image sharpness Low, a desktop at Medium, a stored choice wins (T-2110)[0m
+check_sharpness_default: 4 checks passed
+  ok  a phone that never chose starts at Low, a desktop at Medium
+  ok  a stored choice is never overridden, on either device
+  ok  every stop is an option in Settings, and nothing else is
+  ok  hud.js keeps '' for never chosen, and shows the guess in force
+
+[1m== A patched plain lit material cannot be handed another layer's shader program (T-0053)[0m
+T-0053 — confidence.patch() keys a program by the hooks that write it
+  ok   a plain patched material and a building material ask for different programs
+  ok   …and so does a patched material wrapped by a second hook after patching
+  ok   …and so does a material that carried a key of its own before patching
+  ok   two plain patched materials still share one program
+  ok   two building materials still share one program (not one per material)
+  ok   a patched depth material reports the confidence hook alone
+  ok   a key carried before patching is part of the key, not lost
+  ok   a key a layer assigns after patching still wins (enclosures.js and kin)
+  ok   patching twice changes nothing
+  ok   the patched hook still runs the hook beneath it
+  ok   self-test: the key assignment is where this test expects it
+  ok   self-test: without the key, the plain and building materials collide again
+  ok   three builds its program key from material.customProgramCacheKey()
+  ok   buildings.js installs its scalars hook beneath the confidence patch, reading the packed channel
+  ok   a packed confidence patch is never handed the float channel's program
+
+all checks passed
+
+[1m== Boot phase readiness, failure and history contract (T-1246)[0m
+boot phases PASS: readiness, fetch failures, monotone work, all 12 timing cells, bounded history, hidden yields
+
+[1m== The drawn cells of one structure mesh join into one draw, drawing the same triangles with the same instance data (T-2927)[0m
+  ok   every cell in view: one draw per structure, the same triangles
+  ok   a hidden cell in the middle breaks the run, and stays hidden
+  ok   a cell of another colour is not joined to its neighbours
+  ok   cells the frustum culls are culled exactly as before
+  ok   a blended batch draws every triangle in the order it drew it before
+  ok   T-3363: a blended batch sorted by piece draws each piece whole, back to front, in its own order
+  ok   the sun's pass (onBeforeShadow) is joined too
+  ok   a colour written after the first frame is seen on the next (the run groups are remade)
+  ok   joining again changes nothing, and a second frame joins the same
+  note 7750 drawn cells: three's own list 1.65 ms, with the join 1.57 ms (join -0.08 ms), 155 draws after
+
+OK: the drawn cells of one mesh join into one draw, drawing the same triangles
+
+[1m== At light, a structure piece whose whole bounding sphere lands within a pixel of its centre is not drawn in the colour pass, never in the sun's, and is put back after the pass (T-3426)[0m
+PASS the bound is one pixel of radius, the rule the colour twins keep
+PASS a far speck is not drawn in the colour pass; a near speck and a big far piece are
+PASS the bound can be crossed both ways: a looser limit hides the near speck, a zero one hides nothing
+PASS every piece is put back before the hook returns, so picking and readers see it
+PASS the sun's pass (no scene) and an off state touch nothing
+PASS a piece already hidden stays hidden, and is not counted or put back
+PASS a piece behind the camera or straddling it is drawn (nothing to collapse it against)
+PASS the cached spheres follow a piece that moves
+PASS ?subpixel=0 turns it off; anything else leaves it on
+sub-pixel: 9 checks passed
+
+[1m== The Navigator's MUTE ALL, MUTE MUSIC and MUTE NARRATION keys flip their levels, and lit is the quiet kind on every machine (T-3571)[0m
+sound keys: mute all and mute music flip their levels, stand in the Navigator's head, and lit is the quiet kind on every machine — ok
+
+[1m== 1904 nature sounds perch in the parkway elms by season: robins, afternoon cicadas, dusk crickets, silent winter (T-3585)[0m
+TAP version 13
+# Subtest: 1904 placements are their own, sourced and on assets already verified for 1812/1835
+ok 1 - 1904 placements are their own, sourced and on assets already verified for 1812/1835
+  ---
+  duration_ms: 126.024015
+  type: 'test'
+  ...
+# Subtest: summer: robins by day from a real elm behind; cicadas only after noon; crickets at dusk
+ok 2 - summer: robins by day from a real elm behind; cicadas only after noon; crickets at dusk
+  ---
+  duration_ms: 3.062094
+  type: 'test'
+  ...
+# Subtest: other seasons: spring and fall robins only, winter silent
+ok 3 - other seasons: spring and fall robins only, winter silent
+  ---
+  duration_ms: 0.912929
+  type: 'test'
+  ...
+# Subtest: habitat: the parkway trees, with no invented elsewhere
+ok 4 - habitat: the parkway trees, with no invented elsewhere
+  ---
+  duration_ms: 0.828616
+  type: 'test'
+  ...
+# Subtest: one phrase at a time, anchored in its crown, kept when the visitor turns toward the tree
+ok 5 - one phrase at a time, anchored in its crown, kept when the visitor turns toward the tree
+  ---
+  duration_ms: 2.295823
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 175.275994
+
+[1m== Published audio smoke verifies delivery bytes in full and sparse artifact checkouts (T-3532)[0m
+audio: 1 verified remote deliveries; catalogue only in the site
+AUDIO SMOKE REPLAY PASS: sparse artifact boot without source media; lazy immutable receipt-bound fetch; URL, size, hash and HTTP refusal; shared requests; full checkout uses verified local bytes
+
+[1m== Settings › About's field log counts landings, first inspects, tabs, Show me, Jaunts, Tour steps and presets in localStorage only, clears, and never sends (T-2660)[0m
+field log: counted on the device only, shown in Research with Clear, never sent — OK
+
+[1m== Go to lists 1904's viewpoints by short name with their own glyphs, features six, and offers Photos at their cameras, walked or flown to like any place (T-3436)[0m
+test_goto_photos_t3436: 1904 viewpoints by short name and glyph, six featured, Photos listed at their cameras and gone to like any place
+
+[1m== Jaunt reflections use only cited visited claims across all reading bands (T-3656)[0m
+JAUNT UNDERSTANDING PASS — 272 catalog tellings quizzed (4 with no line close enough to a record: errands-before-the-march-grades-3-5, killing-of-jean-lalime-grades-3-5, water-for-the-garrison-grades-3-5, scandal-at-1612-grades-3-5), five bands, guide questions {"where":493,"who":5,"sure":318} with one settled answer and retry, cited visited claims only, every one a line the stop said, interrupted/uncited/reconstructed exclusions
+
+[1m== The arrival clock forecasts downloads and never sits still on a slow link (T-2164)[0m
+BOOT FORECAST PASS — meter, history, no stall on a slow link (42 s simulated, first ETA 34 s) or a slow machine (pace 4.6), learned bytes and pace, fixed readout
+
+[1m== Inspect's Design tab shows the building's style card from its sourced module, numbered On this house hotspots each with its grade in place of the attribute table, and Compare styles; a building with neither falls back to its own graded sidecar (T-2641)[0m
+  ok labels and values read as words, with their units
+  ok Glessner House names the Richardsonian Romanesque module, and the card is the module as written
+  ok every cue and Compare line rests on sources the module names (the compiler resolves them)
+  ok a plate shows only where the pictures file holds a copy whose rights allow display, in its own scene
+  ok Glessner's hotspots are the record's own, numbered, each graded, each sidecar one at the sidecar's grade
+  ok the Design tab draws the card, the numbered hotspots (no table) and Compare styles; a tap runs Show me
+  ok an 1835 building with no record and no module: a guide written from its own record, the same five parts
+  ok a style id with no module, and a building with nothing graded, degrade honestly
+  ok every structure in every scene gets the same guide: a name, a lead, the five parts, every line graded and clean
+  ok a sentence is as sure as its least sure part
+  ok the library's modules: one to four cues of at most 8 words, every fact graded and sourced, never padded
+  ok every plate is a held picture of its own structure, credited by a public-domain record of its own
+  ok the buildings a record names a style for link to those modules, and only those
+  ok a Compare line that points at another module opens that style's card in place; one that does not, does not
+test_nav_design: OK (14 checks)
+
+[1m== Recovered display diagnostics preserve actual previous-reset records and strict smoke assertions (T-2793)[0m
+PASS: actual blackbox records across two clean reloads; exact prior-page smoke diagnostic predicate and eleven refusals. Browser reload/tier mechanics remain covered by the published smoke.
+
+[1m== A stop's hosts come to their marks, greet the visitor and go back about their day (T-3525)[0m
+PASS a stop keeps its hosts, and the last stop's hosts while walking on
+PASS the controller brings each stop's hosts, greets on arrival and lets them go at the end
+PASS a host with no day walks to the mark, greets once there, and goes back; a route walker resumes her route
+PASS the host a voice speaks for talks while it does: hand up, jaw by the voice, eyes on the visitor; hushed when it stops, passes on, or they are let go
+PASS the frame loop hands the hosts the voice that sounds
+PASS human-days takes a host out of her day, out by the nearest door, and gives her back
+PASS a host with a day is found before the first frame, and is never walked by hand as dayless
+PASS a host whose door is a passage comes out by its stair and door, then to the mark
+PASS hidden day-host handoff and handback in walk/instant/fly, back, repeated stop and cleanup
+PASS visible hosts await safe routing and arrival, with safe visible handback and no fake takeover
+PASS busy household errand retains ownership; host waits, retries and can be cancelled safely
+PASS explicit camera-cut handoff, retained departing host, long pause/Back and hidden release
+PASS dayless handback survives unavailable/rejected/throwing routes, indoor return and a superseding takeover
+PASS real-path visible-host narration waits for arrival; hidden handoff is ready in its first render
+JAUNT HOSTS PASS
+
+[1m== 1871 context shadows use the same confidence controls as their surfaces (T-3654)[0m
+PASS 1871 context: building/bridge shadow ownership, confidence/depth map isolation, tier policy and disposal; tree records handed off once with their generic cards and no portable crowns
+
+[1m== the Tell me a story library re-derives from its stories and the drawn town (T-3553)[0m
+
+[1m== a layer the scene does not list is never downloaded: main.js imports its module on demand and its empty layer is the factory's own (T-3732)[0m
+ok - 8 empty layers equal their factories' own, field for field
+ok - main.js imports the 8 layers and the coach house only on demand, each under its own layer
+ok - the coach house loads only where Glessner's record stands
+
+[1m== loading library: 160 sourced, phase-local cards (T-1275)[0m
+LOADING CONTENT PASS — 160 entries; {'assess': 30, 'collect': 35, 'land': 28, 'prepare': 42, 'resolve': 25} {'build': 32, 'fact': 50, 'humor': 2, 'operational': 56, 'source': 20}
+
+[1m== A cleared woman's hairstyle (Mattie's bun) is pinned, CC0, fitted to her head and skinned; its red tie recoloured (T-3434)[0m
+../workspace/work/better-trees-refinement/chicago/4d/tools/test_human_hair_proxy.py:59: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  red = lambda im: sum(1 for r, g, b in im.getdata() if r > 2*g and r > 80)
+.
+----------------------------------------------------------------------
+Ran 3 tests in 1.198s
+
+OK
+
+[1m== The 1812 children's dress (town boy, girl and toddler; Potawatomi boy and girl) is sourced, layered and skinned on child bodies of the shared rig (T-3465)[0m
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 38.837s
+
+OK
+
+[1m== A 1904 cook's working dress (Kate Ryan) is sourced, layered and skinned on the shared rig, at the service stair (T-3479)[0m
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 17.206s
+
+OK
+
+[1m== C02 door preserves actual exported surfaces at discrete study endpoints (T-2794)[0m
+0 0
+5 0
+10 0
+15 0
+20 0
+25 0
+30 0
+35 0
+40 0
+45 0
+50 0
+55 0
+60 0
+65 0
+70 0
+PASS: 11512 actual active triangles, actual door ancestry/poses, 15 discrete angles, zero contacts; no continuous/inside/occupant acceptance
+
+[1m== Canonical planted-standing horse preserves metre scale, allowed clip, clocks, modern credit and bounded drawn-yard support (T-2800/T-2803)[0m
+STANDING INTEGRATION UNIT PASS — modern-credit separation and bounded144B actual-yard fixture snapshot survives upload release; late/cap refusals and disposal. No actual town/render/photo proof.
+
+[1m== Parked W01 fine timber regenerates exact original geometry and reviewed surface binding (T-2793)[0m
+{"verified": false, "asset_id": "wagon_w01_parked_refined", "glb_sha256": "274e737b51872983df792d0b24de8e75de8631890a8d586a32d9c6f0066484fb", "triangles": 12104, "draw_batches": 23, "texture_RGBA8_mip_bytes": 6291456}
+{"source_regenerated": true, "sha256": "e1e5b4f1d7dfe6bf08cca21e8cfae2e88748a3f6e6c6959753334ae2b0c84dd8", "verified": true, "photographic_acceptance": false}
+
+[1m== Human inspection preserves decoded morph defaults and compares actual CPU-skinned surfaces[0m
+PASS: actual vendored Three.js CPU skin/morph regression: defaults, sampled surface difference, terminal clamp/reset, empty surface, metric scale and duplicate clips; plus dormant named-morph delta detection at rest/walk midpoint and default restoration; no resident/WebGL acceptance
+
+[1m== Active seated drivers reproduce their bounded looking clip from exact parent exports (T-2804)[0m
+{"sha256":"c5b1e37cc39b44e5dfb74496df957de7d93e5e0341f58e6d608f6fb09857bd88","bytes":564628,"route":"single_skin_weighted_rebind_v3","images_decoded":false,"images_encoded":false,"full_optimizer_used":false}
+{"sha256":"6c5182d709ce9de5be003a650c4f7f69b90ae9591d0865174d4303103bd97de4","bytes":551488,"route":"single_skin_weighted_rebind_v3","images_decoded":false,"images_encoded":false,"full_optimizer_used":false}
+{"generated": 8, "checked": true, "native_qualified": false}
+
+[1m== Driven assembly retains named drivers, vehicle ownership and exact current horse travel (T-2804)[0m
+deferred live spawn: first approach/Light restoration, cached circuit, no GLB thrash/duplicate rows, fatal refusal cache and disposal PASS
+a team waits for a horse in its way, and drives on when it has gone PASS
+driven assembly: actual W01 source hierarchy/THREE transforms + lifecycle PASS
+driven factory: concurrent start/allSettled late ownership/sync throw/rejection/bindings/delayed adoption/Light cancellation/exactly-once release PASS
+1904 actual392-person catalog: lazy eligible namedHans identity, native scene-aware card/Find path, no human-layer population or anonymous fallback PASS
+native1904 card Find forwards exactHans identity; default card/Back remains unchanged PASS
+actual nativeFind keeps live Hans actor target and visible1835 legacy panel/tab/open sequence PASS
+original1835 Navigator immediate return preserved while household promise remains unresolved PASS
+eligibleJSprewarm: zeroGLBs/leases beforecomplete route, Light/remote/welcome/cancel/refusal/cache ownership PASS
+module-warm oldgeneration cancels beforemodels/newgeneration mounts once; wrongscene remains cold PASS
+eligible named-card warm: actual directory household/citation cache, no UI/model dependency, guarded optional failures PASS
+seated driver visual clock: stop, holds, range, Light restoration and no doubled vehicle time PASS
+elapsed actual assembly: synthetic admission/range/Light cannot prime visual reset; real stopped frame gets exactly one independent look update PASS
+cold named-driver Find: exact configured identities, stop-before-publication, real Travel cancellation, stale tokens, shared Continue, Light/generation/dispose and recoverable/fatal ownership PASS
+composed motionV2+cold Find: actual assembly publication/visual admission, fulfilled Stop, native Continue zero and configured next-frame pace PASS
+LIGHT SCENE CALLBACK + HANS PUBLIC CARD PASS — native scene adapter has zero errors and preserves the named card API
+DEFAULT LIGHT KEEPS ITS TEAMS PASS — Light acquires the team within its 45 m reach (T-3542)
+
+[1m== Where the 1904 carriages' roads cross one gives way and waits for the other: no overlap, no lock, everyone keeps going round (T-3555)[0m
+1904 conflict zones PASS: 2, two crossings a lap between Hans and Henry; two rounds counter-clockwise, one clockwise
+Glessner round crossings PASS: 5 zones (50 m, 37 m, 25 m, 23 m, 134 m); the stand is clear of all
+1904 two hours PASS: no overlap, 3 give-ways (first at 385 s, 16.2 s), longest 16.2 s, every team keeps its pace
+three-way crossing PASS: 35 give-ways in 30 min, no overlap, no lock
+claims PASS: one holds, the other waits for it by name, a dropped team lets go
+
+[1m== People on foot breathe, shift weight with feet planted, look at a close visitor and blink irregularly, bounded and deterministic (T-3402)[0m
+bardwell_otis_1835 LOD0 idle_natural_v1: head up to 59.8 deg, 4 kinds of look, hips 3.0 cm, feet within 0.63 cm / sink 0.1 mm / lift 0.3 mm, 24 blinks, visitor 63%: PASS
+bardwell_otis_1835 LOD3 idle: head up to 59.8 deg, 4 kinds of look, hips 3.0 cm, feet within 0.63 cm / sink 0.1 mm / lift 0.3 mm, 24 blinks, visitor 72%: PASS
+c4d_fixture LOD1 idle: head up to 62.1 deg, 4 kinds of look, hips 2.8 cm, feet within 0.65 cm / sink 0.3 mm / lift 0.2 mm, 23 blinks, visitor 67%: PASS
+walking: legs within 0.00 mm of the gait, head up to 35.7 deg: PASS
+toddler standing: the free knee at most 12.9 deg: PASS
+gait: legs within 0.000 mm of the gait, thorax ±0.43 deg vs pelvis ±5.00 in the world, head within 0.98 deg (untold 5.05) and level within 0.98 (untold 4.91), pitch vs bob r -0.92: PASS
+gait: trunk lean 2.00 deg at 1.0 m/s, 3.64 at 1.5: PASS
+gait: standing with a null gait or one at weight 0 is the same to the bit: PASS
+posture potawatomi_man_1812 LOD1: pelvis stand 0.94 kneel 0.44 (knee 0.07) crouch 0.36 sit 0.13: PASS
+posture potawatomi_woman_1812 LOD2: pelvis stand 0.86 kneel 0.41 (knee 0.07) crouch 0.33 sit 0.13: PASS
+posture c4d_fixture LOD1: pelvis stand 0.95 kneel 0.42 (knee 0.07) crouch 0.34 sit 0.12: PASS
+motion rise_prone_knee: 1.28 s, lowest 0.035 m, knees to 110 deg: PASS
+motion rise_prone_fours: 1.91 s, lowest 0.056 m, knees to 115 deg: PASS
+motion rise_prone_calm: 2.30 s, lowest 0.018 m, knees to 116 deg: PASS
+motion down_prone: 1.53 s, lowest 0.010 m, knees to 114 deg: PASS
+motion rise_kneel: 0.68 s, lowest 0.070 m, knees to 110 deg: PASS
+motion rise_crouch: 0.60 s, lowest 0.070 m, knees to 127 deg: PASS
+motion rise_kneel2: 1.01 s, lowest 0.034 m, knees to 129 deg: PASS
+motions vary: 2 ways, both sides, 1.11..1.97 s: PASS
+T-3754 standing then seated: pelvis 0.120..0.120 m over the root: PASS
+T-3754 walking then seated: pelvis 0.120..0.120 m over the root: PASS
+human life: PASS
+
+[1m== Someone at home is found and followed: they come out of their own door on a walk round the block by its sidewalks (a walk about the place in 1812), on while followed, back in after; away people stay away (T-3573)[0m
+STEP OUT PASS: soldier out of quarters and back before his duty; a child out with her caregiver, side by side; round the block by its sidewalks and corners, the front and both ends where there is no street behind, past an alley; a walk about the place with no blocks; at home today vs away; out by their own door, on while followed, back in after; an undrawn resident built at her door and taken away again
+
+[1m== The 1835 and 1904 buildings a day goes into are entered where the models and Glessner's record say (T-3516)[0m
+doors_1835: 425 doors on 369 buildings
+doors_1904: 132 doors on 71 buildings
+
+[1m== The family at the 1812 lodges by the river have the day reading gen_day.py writes: warm months, winter, trading mornings, 15 August (T-3530)[0m
+current: /workspace/work/better-trees-refinement/chicago/4d/docs/RESEARCH/people-1812-3530/day.json
+
+[1m== Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)[0m
+35 bodies, LOD0-3: 8 in trousers alone, nothing to hang; every tube on its leg; hanging: child_girl_1812 (frock_skirt, pinafore_apron); child_girl_1904 (child_frock_skirt); child_toddler_1812 (frock_skirt); child_toddler_1904 (child_frock_skirt); engage_1812 (sash_ends); flynn_mary_1835_dress_study (gathered_ankle_skirt, separate_plain_apron); glessner_frances_m_1904 (gored_skirt); glessner_john_j_1904 (frock_coat_skirts); lady_1812 (gown_skirt); nelson_charles_1904_coachman (livery_coat_skirt); nelson_christine_1904_errand (walking_skirt); officer_first_infantry_1812 (coat_skirts, coat_turnbacks_white); officer_first_infantry_1812_lieutenant (coat_skirts, coat_turnbacks_white); peck_philip_1835 (tailcoat_tails); potawatomi_boy_1812 (calico_shirt_tail); potawatomi_girl_1812 (wrapped_skirt, wrapped_skirt_selvage); potawatomi_man_1812 (trade_shirt_skirt, breechcloth, blanket_wrap, blanket_stripes); potawatomi_woman_1812 (strouding_skirt, strouding_selvage); private_first_infantry_1812 (coat_tails); reynolds_mary_1904_maid (maid_skirt, maid_apron_skirt); ryan_kate_1904_cook (cook_skirt, cook_apron_skirt); surgeons_mate_first_infantry_1812 (coat_skirts, coat_turnbacks_white); teen_girl_1904 (child_frock_skirt); trader_1812 (tailcoat_tails); williamson_mattie_1904_cook_study (gathered_ankle_skirt, separate_plain_apron); woman_country_1812 (petticoat, apron); woman_working_1812 (petticoat, apron): PASS
+glessner_frances_m_1904 LOD0: hem span past standing 26.0 cm mean, 36.3 most; legs clear by 2.2 cm; glessner_frances_m_1904 LOD1: hem span past standing 25.2 cm mean, 35.7 most; legs clear by 2.1 cm; glessner_john_j_1904 LOD0: vent 2.4 cm apart standing, 8.8 mean / 15.8 most walking, top +0.0 cm, legs 6.1 cm inside the opening; glessner_john_j_1904 LOD1: vent 2.4 cm apart standing, 9.0 mean / 15.9 most walking, top +0.0 cm, legs 5.5 cm inside the opening; no other body close or vented: PASS
+glessner_frances_m_1904 LOD0 [lady_jacket_body, lady_jacket_basque, gored_skirt]: standing 0.000 mm; stride clear 3.5 cm (asset -12.4), front hem +26.9 cm; mid-swing clear 2.7 cm (asset 1.0), front hem +8.8 cm; mirror clear 3.5 cm (asset -11.9), front hem +27.6 cm: PASS
+glessner_frances_m_1904 LOD1 [lady_jacket_body, lady_jacket_basque, gored_skirt]: standing 0.000 mm; stride clear 3.5 cm (asset -12.7), front hem +25.5 cm; mid-swing clear 2.6 cm (asset 0.8), front hem +8.0 cm; mirror clear 3.6 cm (asset -12.4), front hem +26.8 cm: PASS
+glessner_frances_m_1904 LOD2 [lady_jacket_body, lady_jacket_basque, gored_skirt]: standing 0.000 mm; stride clear 3.4 cm (asset -13.1), front hem +27.1 cm; mid-swing clear 2.7 cm (asset 0.6), front hem +8.0 cm; mirror clear 3.6 cm (asset -12.3), front hem +29.5 cm: PASS
+glessner_frances_m_1904 LOD3 [lady_jacket_body, lady_jacket_basque, gored_skirt]: standing 0.000 mm; stride clear 3.4 cm (asset -13.1), front hem +26.5 cm; mid-swing clear 2.7 cm (asset 0.8), front hem +8.3 cm; mirror clear 2.9 cm (asset -12.8), front hem +26.8 cm: PASS
+reynolds_mary_1904_maid LOD0 [maid_bodice, maid_skirt, maid_apron_skirt, apron_bow]: standing 0.000 mm; stride clear 4.4 cm (asset -12.9), front hem +22.2 cm; mid-swing clear 4.8 cm (asset 4.3), front hem +3.0 cm; mirror clear 4.3 cm (asset -13.1), front hem +22.2 cm: PASS
+reynolds_mary_1904_maid LOD1 [maid_bodice, maid_skirt, maid_apron_skirt, apron_bow]: standing 0.000 mm; stride clear 4.5 cm (asset -12.3), front hem +22.2 cm; mid-swing clear 4.9 cm (asset 4.3), front hem +3.1 cm; mirror clear 4.6 cm (asset -12.6), front hem +22.1 cm: PASS
+reynolds_mary_1904_maid LOD2 [maid_bodice, maid_skirt, maid_apron_skirt, apron_bow]: standing 0.000 mm; stride clear 4.3 cm (asset -12.5), front hem +22.7 cm; mid-swing clear 4.4 cm (asset 4.2), front hem +2.5 cm; mirror clear 4.1 cm (asset -11.7), front hem +23.3 cm: PASS
+reynolds_mary_1904_maid LOD3 [maid_bodice, maid_skirt, maid_apron_skirt, apron_bow]: standing 0.000 mm; stride clear 3.7 cm (asset -12.6), front hem +19.8 cm; mid-swing clear 5.1 cm (asset 3.8), front hem +3.2 cm; mirror clear 3.5 cm (asset -9.9), front hem +21.0 cm: PASS
+williamson_mattie_1904_cook_study LOD0 [plain_closed_bodice, gathered_ankle_skirt, separate_plain_apron]: standing 0.000 mm; stride clear 4.3 cm (asset -12.9), front hem +21.5 cm; mid-swing clear 4.8 cm (asset 4.3), front hem +3.1 cm; mirror clear 4.3 cm (asset -12.7), front hem +21.6 cm: PASS
+williamson_mattie_1904_cook_study LOD1 [plain_closed_bodice, gathered_ankle_skirt, separate_plain_apron]: standing 0.000 mm; stride clear 4.5 cm (asset -12.2), front hem +21.7 cm; mid-swing clear 5.1 cm (asset 4.3), front hem +3.5 cm; mirror clear 4.7 cm (asset -12.5), front hem +21.6 cm: PASS
+williamson_mattie_1904_cook_study LOD2 [plain_closed_bodice, gathered_ankle_skirt, separate_plain_apron]: standing 0.000 mm; stride clear 4.2 cm (asset -12.8), front hem +21.9 cm; mid-swing clear 4.9 cm (asset 4.2), front hem +3.3 cm; mirror clear 4.2 cm (asset -11.6), front hem +22.4 cm: PASS
+williamson_mattie_1904_cook_study LOD3 [plain_closed_bodice, gathered_ankle_skirt, separate_plain_apron]: standing 0.000 mm; stride clear 3.5 cm (asset -12.5), front hem +19.7 cm; mid-swing clear 5.0 cm (asset 3.8), front hem +3.1 cm; mirror clear 3.8 cm (asset -9.6), front hem +20.9 cm: PASS
+flynn_mary_1835_dress_study LOD0 [plain_closed_bodice, gathered_ankle_skirt, separate_plain_apron]: standing 0.000 mm; stride clear 4.3 cm (asset -12.9), front hem +21.5 cm; mid-swing clear 4.8 cm (asset 4.3), front hem +3.1 cm; mirror clear 4.3 cm (asset -12.7), front hem +21.5 cm: PASS
+flynn_mary_1835_dress_study LOD1 [plain_closed_bodice, gathered_ankle_skirt, separate_plain_apron]: standing 0.000 mm; stride clear 4.5 cm (asset -12.2), front hem +21.7 cm; mid-swing clear 5.1 cm (asset 4.3), front hem +3.5 cm; mirror clear 4.6 cm (asset -12.5), front hem +21.6 cm: PASS
+flynn_mary_1835_dress_study LOD2 [plain_closed_bodice, gathered_ankle_skirt, separate_plain_apron]: standing 0.000 mm; stride clear 4.2 cm (asset -12.8), front hem +22.0 cm; mid-swing clear 4.9 cm (asset 4.2), front hem +3.3 cm; mirror clear 4.2 cm (asset -11.6), front hem +22.4 cm: PASS
+flynn_mary_1835_dress_study LOD3 [plain_closed_bodice, gathered_ankle_skirt, separate_plain_apron]: standing 0.000 mm; stride clear 4.2 cm (asset -12.6), front hem +21.2 cm; mid-swing clear 5.5 cm (asset 3.7), front hem +6.1 cm; mirror clear 3.9 cm (asset -9.6), front hem +22.1 cm: PASS
+williamson_mattie_1904_cook_study LOD0: apron over the skirt 0.2 cm standing, 0.2 cm at the stride: PASS
+williamson_mattie_1904_cook_study LOD3: apron over the skirt -0.1 cm standing, -0.7 cm at the stride: PASS
+reynolds_mary_1904_maid LOD0: apron over the skirt 0.0 cm standing, -0.4 cm at the stride: PASS
+reynolds_mary_1904_maid LOD3: apron over the skirt 1.3 cm standing, 1.5 cm at the stride: PASS
+reynolds_mary_1904_maid LOD0: apron over the skirt -0.9 cm standing, -2.9 cm at the stride: PASS
+reynolds_mary_1904_maid LOD3: apron over the skirt 0.6 cm standing, 0.0 cm at the stride: PASS
+ryan_kate_1904_cook LOD0: apron over the skirt -0.8 cm standing, -3.1 cm at the stride: PASS
+ryan_kate_1904_cook LOD3: apron over the skirt 0.7 cm standing, -0.4 cm at the stride: PASS
+seated: the asset (0.000 mm), the bell back on foot; past maxLod the asset, a nearer level binds: PASS
+child_girl_1812 [frock_skirt, pinafore_apron]: standing exact; LOD0 clear 2.2 cm (asset -8.1), LOD1 clear 1.7 cm (asset -8.2), LOD2 clear 1.2 cm (asset -10.3), LOD3 clear 2.0 cm (asset -18.0); tubes on the legs: PASS
+child_girl_1904 [child_frock_skirt]: standing exact; LOD0 clear 2.9 cm (asset 0.6), LOD1 clear 2.9 cm (asset 0.5), LOD2 clear 2.0 cm (asset -1.1), LOD3 clear 1.3 cm (asset -3.3); tubes on the legs: PASS
+child_toddler_1812 [frock_skirt]: standing exact; LOD0 clear 3.4 cm (asset -1.4), LOD1 clear 3.1 cm (asset -1.4), LOD2 clear 3.1 cm (asset -6.8), LOD3 clear 2.6 cm (asset -7.5); tubes on the legs: PASS
+child_toddler_1904 [child_frock_skirt]: standing exact; LOD0 clear 3.3 cm (asset 0.6), LOD1 clear 2.7 cm (asset 0.9), LOD2 clear 2.7 cm (asset -1.9), LOD3 clear 2.6 cm (asset -2.1); tubes on the legs: PASS
+engage_1812 [sash_ends]: standing exact; LOD0 clear 5.2 cm (asset -0.3), LOD1 clear 4.8 cm (asset -0.3), LOD2 clear 4.8 cm (asset -0.3), LOD3 clear 4.3 cm (asset -0.7); tubes on the legs: PASS
+glessner_john_j_1904 [frock_coat_skirts]: standing exact; LOD0 clear 2.0 cm (asset -4.0), LOD1 clear 2.8 cm (asset -3.3), LOD2 clear 2.9 cm (asset -3.0), LOD3 clear 2.6 cm (asset -2.7); tubes on the legs: PASS
+lady_1812 [gown_skirt]: standing exact; LOD0 clear 3.3 cm (asset -12.8), LOD1 clear 3.5 cm (asset -12.4), LOD2 clear 3.0 cm (asset -11.9), LOD3 clear 2.6 cm (asset -12.6); tubes on the legs: PASS
+nelson_charles_1904_coachman [livery_coat_skirt]: standing exact; LOD0 clear 3.1 cm (asset -12.9), LOD1 clear 3.0 cm (asset -12.9), LOD2 clear 3.1 cm (asset -12.9), LOD3 clear 3.2 cm (asset -10.9); tubes on the legs: PASS
+nelson_christine_1904_errand [walking_skirt]: standing exact; LOD0 clear 2.3 cm (asset -17.2), LOD1 clear 2.0 cm (asset -17.0), LOD2 clear 3.2 cm (asset -16.4), LOD3 clear 2.4 cm (asset -16.5); tubes on the legs: PASS
+officer_first_infantry_1812 [coat_skirts, coat_turnbacks_white]: standing exact; LOD0 clear 2.3 cm (asset -7.7), LOD1 clear 2.3 cm (asset -7.7), LOD2 clear 2.2 cm (asset -7.6), LOD3 clear 2.8 cm (asset -8.1); tubes on the legs: PASS
+officer_first_infantry_1812_lieutenant [coat_skirts, coat_turnbacks_white]: standing exact; LOD0 clear 2.3 cm (asset -7.7), LOD1 clear 2.3 cm (asset -7.7), LOD2 clear 2.2 cm (asset -7.6), LOD3 clear 2.8 cm (asset -8.1); tubes on the legs: PASS
+peck_philip_1835 [tailcoat_tails]: standing exact; LOD0 clear 2.2 cm (asset -8.4), LOD1 clear 2.3 cm (asset -8.4), LOD2 clear 3.0 cm (asset -8.0), LOD3 clear 2.6 cm (asset -5.7); tubes on the legs: PASS
+potawatomi_boy_1812 [calico_shirt_tail]: standing exact; LOD0 clear 4.6 cm (asset 1.1), LOD1 clear 6.8 cm (asset 1.1), LOD2 clear 3.5 cm (asset 1.3), LOD3 clear 5.2 cm (asset 2.1); tubes on the legs: PASS
+potawatomi_girl_1812 [wrapped_skirt, wrapped_skirt_selvage]: standing exact; LOD0 clear 2.1 cm (asset -13.1), LOD1 clear 3.4 cm (asset -13.2), LOD2 clear 4.5 cm (asset -12.6), LOD3 clear 1.1 cm (asset -12.9); tubes on the legs: PASS
+potawatomi_man_1812 [trade_shirt_skirt, breechcloth, blanket_wrap, blanket_stripes]: standing exact; LOD0 clear 3.2 cm (asset -6.7), LOD1 clear 3.2 cm (asset -7.7), LOD2 clear 3.5 cm (asset -5.8), LOD3 clear 3.0 cm (asset -5.3); tubes on the legs: PASS
+potawatomi_woman_1812 [strouding_skirt, strouding_selvage]: standing exact; LOD0 clear 2.9 cm (asset -23.2), LOD1 clear 3.0 cm (asset -23.0), LOD2 clear 2.8 cm (asset -23.7), LOD3 clear 2.5 cm (asset -23.9); tubes on the legs: PASS
+private_first_infantry_1812 [coat_tails]: standing exact; LOD0 clear 3.0 cm (asset -1.3), LOD1 clear 2.9 cm (asset -1.6), LOD2 clear 3.2 cm (asset -1.4), LOD3 clear 3.0 cm (asset -1.0); tubes on the legs: PASS
+ryan_kate_1904_cook [cook_skirt, cook_apron_skirt]: standing exact; LOD0 clear 3.7 cm (asset -18.6), LOD1 clear 4.0 cm (asset -18.7), LOD2 clear 3.7 cm (asset -17.5), LOD3 clear 4.3 cm (asset -15.4); tubes on the legs: PASS
+surgeons_mate_first_infantry_1812 [coat_skirts, coat_turnbacks_white]: standing exact; LOD0 clear 2.3 cm (asset -7.7), LOD1 clear 2.3 cm (asset -7.7), LOD2 clear 2.2 cm (asset -7.6), LOD3 clear 2.8 cm (asset -8.1); tubes on the legs: PASS
+teen_girl_1904 [child_frock_skirt]: standing exact; LOD0 clear 3.2 cm (asset -13.7), LOD1 clear 1.2 cm (asset -14.1), LOD2 clear 0.6 cm (asset -13.1), LOD3 clear 0.7 cm (asset -11.9); tubes on the legs: PASS
+trader_1812 [tailcoat_tails]: standing exact; LOD0 clear 1.2 cm (asset -8.0), LOD1 clear 1.5 cm (asset -8.0), LOD2 clear 1.5 cm (asset -7.9), LOD3 clear 2.1 cm (asset -8.0); tubes on the legs: PASS
+woman_country_1812 [petticoat, apron]: standing exact; LOD0 clear 2.7 cm (asset -17.5), LOD1 clear 2.6 cm (asset -18.3), LOD2 clear 3.0 cm (asset -17.2), LOD3 clear 3.2 cm (asset -18.0); tubes on the legs: PASS
+woman_working_1812 [petticoat, apron]: standing exact; LOD0 clear 2.6 cm (asset -17.5), LOD1 clear 2.6 cm (asset -18.3), LOD2 clear 3.0 cm (asset -17.2), LOD3 clear 3.2 cm (asset -18.0); tubes on the legs: PASS
+glessner_frances_m_1904 LOD0 walk clip: least clearance 2.3 cm, hem opens up to 25.8 cm, ring whole: PASS
+williamson_mattie_1904_cook_study LOD0 walk clip: least clearance 2.8 cm, hem opens up to 19.0 cm, ring whole: PASS
+glessner_frances_m_1904 LOD0 gait layer (stride 1.19 m at 1.15 m/s): least clearance 2.2 cm, front hem to +22.6 cm, sway 0.04/1.27 deg: PASS
+walk clip / gait stride, least clearance (cm): child_girl_1812 L0 1.7/1.6, child_girl_1812 L2 0.6/-, child_girl_1904 L0 2.2/1.6, child_girl_1904 L2 1.1/-, child_toddler_1812 L0 3.4/3.0, child_toddler_1812 L2 2.3/-, child_toddler_1904 L0 3.0/2.9, child_toddler_1904 L2 0.4/-, engage_1812 L0 5.3/3.8, engage_1812 L2 5.1/-, flynn_mary_1835_dress_study L0 2.8/2.9, glessner_frances_m_1904 L0 2.3/2.2, glessner_john_j_1904 L0 2.8/2.3, glessner_john_j_1904 L2 2.3/-, lady_1812 L0 3.0/2.8, lady_1812 L2 2.8/-, nelson_charles_1904_coachman L0 2.7/3.4, nelson_charles_1904_coachman L2 2.8/-, nelson_christine_1904_errand L0 2.3/2.5, nelson_christine_1904_errand L2 2.2/-, officer_first_infantry_1812 L0 1.7/2.7, officer_first_infantry_1812 L2 1.7/-, officer_first_infantry_1812_lieutenant L0 1.7/2.7, officer_first_infantry_1812_lieutenant L2 1.7/-, peck_philip_1835 L0 1.8/3.3, peck_philip_1835 L2 2.2/-, potawatomi_boy_1812 L0 2.6/4.3, potawatomi_boy_1812 L2 2.7/-, potawatomi_girl_1812 L0 2.1/2.1, potawatomi_girl_1812 L2 2.6/-, potawatomi_man_1812 L0 2.2/3.7 (breechcloth, trade_shirt_skirt -0.1), potawatomi_man_1812 L2 2.0/- (breechcloth, trade_shirt_skirt -2.2), potawatomi_woman_1812 L0 1.8/2.5, potawatomi_woman_1812 L2 0.9/-, private_first_infantry_1812 L0 2.2/3.5, private_first_infantry_1812 L2 2.7/-, reynolds_mary_1904_maid L0 2.8/3.2, ryan_kate_1904_cook L0 2.8/3.2, ryan_kate_1904_cook L2 3.1/-, surgeons_mate_first_infantry_1812 L0 1.7/2.7, surgeons_mate_first_infantry_1812 L2 1.7/-, teen_girl_1904 L0 2.2/3.2, teen_girl_1904 L2 0.6/-, trader_1812 L0 1.1/2.4, trader_1812 L2 1.1/-, williamson_mattie_1904_cook_study L0 2.8/3.1, woman_country_1812 L0 2.6/2.8, woman_country_1812 L2 2.4/-, woman_working_1812 L0 2.6/2.6, woman_working_1812 L2 2.4/-: PASS
+shared geometry: the other figure untouched, 4 garments with their own weights, freed by teardown: PASS
+LOD1 → LOD2 → LOD1: state kept, legs inside after the swap (3.2 cm), panels reused: PASS
+deterministic: PASS
+cost: 47.9 µs walking, 12.4 µs standing, a figure a frame on the CPU (node); GPU: +16 bones in each of 3 garments' skeletons, 9481 vertices, 4 influences as before
+human skirt: PASS
+
+[1m== John J. Glessner's frock coat stops at the knee, is taken in at the waist, opens on the shirt front, has a white standing collar and a back vent, standing and walking, at every level (T-3553)[0m
+  lod0: hem -0.028 -> 0.033 m from the knee (standing -0.026 -> 0.03, walking worst -0.06 -> -0.004); waist girth 1.013 -> 0.944 m; shirt V 57.1 -> 91.5 cm2 at worst; lapels 218.3 cm2, faced 0 -> 96 % at worst (348 v in the silk); hip buttons 0.005 / 0.005 m proud, 0 -> 3 cm2 from behind at worst; poke 0 -> 0 cm2; collar 0.026 -> 0.046 m over the coat, 0.59 -> 0.799 linear; vent 0.557 m, 0.027 m apart at the hem, -0.008 at the top, foot 22.4 / top 2.7 cm2; 239 ms
+  lod1: hem -0.028 -> 0.033 m from the knee (standing -0.026 -> 0.03, walking worst -0.064 -> -0.005); waist girth 1.013 -> 0.941 m; shirt V 57.1 -> 81.9 cm2 at worst; lapels 220.3 cm2, faced 0 -> 94 % at worst (160 v in the silk); hip buttons 0.006 / 0.005 m proud, 0 -> 2.9 cm2 from behind at worst; poke 0 -> 0 cm2; collar 0.026 -> 0.046 m over the coat, 0.59 -> 0.799 linear; vent 0.499 m, 0.027 m apart at the hem, -0.009 at the top, foot 17.5 / top 4.8 cm2; 131 ms
+  lod2: hem -0.028 -> 0.033 m from the knee (standing -0.026 -> 0.03, walking worst -0.065 -> -0.014); waist girth 1.014 -> 1.014 m; shirt V 62.6 -> 79.9 cm2 at worst; lapels 199.1 cm2, faced 0 -> 96 % at worst (83 v in the silk); poke 0 -> 0 cm2; collar 0.026 -> 0.046 m over the coat, 0.59 -> 0.799 linear; vent as drawn; 43 ms
+  lod3: hem -0.028 -> 0.033 m from the knee (standing -0.026 -> 0.03, walking worst -0.062 -> -0.005); waist girth 1.013 -> 1.013 m; shirt V 62.4 -> 65.2 cm2 at worst; lapels 193.8 cm2, faced 0 -> 99 % at worst (42 v in the silk); poke 1 -> 0.9 cm2; collar 0.026 -> 0.046 m over the coat, 0.59 -> 0.799 linear; vent as drawn; 14 ms
+human-frockcoat: knee-length skirts, a waist, the shirt front in the lapels' V, a white standing collar and a centre-back vent on every level, standing and walking: PASS
+
+[1m== The driven team's generated walk and trot and their hoof-support domains reproduce byte for byte, hooves planted without slide (T-2803, T-3559)[0m
+horse walk v2, trot, canter and gallop v1: clips and hoof domains reproduce (walk stride 1 m, domain 0.35 x 0.89 m, stance slip 0 m; trot stride 1.5 m, domain 0.35 x 0.885 m, stance slip 0 m; canter stride 2 m, domain 0.35 x 0.89 m, stance slip 0 m; gallop stride 3.2 m, domain 0.35 x 0.89 m, stance slip 0 m)
+
+[1m== A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)[0m
+human mouth OK: pictured teeth are a strip behind the lips and a face with a smile gives it; everyone else has drawn teeth behind their own lips and talks with their jaw
+
+[1m== The face library's cuts are the bytes its source record pins, each under CC0 evidence and in the licence register; its sheet, tones and gains rebuild as the record and the kit hold them, under the mask the app draws (T-3553)[0m
+face library: 22 faces hold, for 35 bodies
+
+[1m== Personal portraits and owner-chosen Stirling references stay with their exact person and scene (T-3762)[0m
+{"ownPortraits":20,"labelledReferences":7,"preservedHeads":25,"newPhotoHeadFits":2,"existingGreySkins":2}
+PASS: all 29 existing/selected portrait references are applied or retained; exact IDs/scenes, head fits, age, height, stand-in labels, existing skins and visitor choices protected
+
+[1m== A person transfers to their driven vehicle without duplicate bodies or lifetime ownership (T-2804)[0m
+human driver transfer: one identity, real world position/card, no double update, late load isolation, exact restore/Light/disposal PASS
+
+[1m== …incompatible skeletons, missing slots and morphs, duplicate clips, non-metric scale, missing provenance and L1 refused by name[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | the contract
+   self-test |   ok   the committed contract holds to its own rules: clean
+   self-test |   ok   a bone declared twice: contract.duplicate_bone: bone 'pelvis' is declared twice
+   self-test |   ok   a bone whose parent is not declared: contract.unknown_parent: 'toe_l' names parent 'nowhere', which is not declared above it; contract.asymmetric: 'toe_l' has no twin 'toe_r'
+   self-test |   ok   a left bone with no right twin: contract.asymmetric: 'toe_l' has no twin 'toe_r'
+   self-test |   ok   a morph both required and optional: contract.morphs_vocabulary: morphs: a name is repeated, or both required and optional
+   self-test |   ok   the schema's clip pattern drifting from the contract's: contract.pattern_drift: the instance schema's clip pattern is not the contract's clips.name_pattern
+   self-test | GLB — conforming fixtures pass
+   self-test |   ok   a conforming lod0 body: clean
+   self-test |   ok   a conforming lod2 body without a face: clean
+   self-test |   ok   an ext_ leaf bone: clean
+   self-test | GLB — each named incompatibility is refused, by name
+   self-test |   ok   a missing contract bone (hand_l): skeleton.missing_bone: contract bone 'hand_l' is not a joint of the skin; skeleton.wrong_parent: 'thumb_01_l' hangs from 'lowerarm_l'; the contract says 'hand_l'; skeleton.wrong_parent: 'index_01_l' hangs from 'lowerarm_
+   self-test |   ok   a renamed bone (spine_02 -> spine2): skeleton.missing_bone: contract bone 'spine_02' is not a joint of the skin; skeleton.unknown_bone: 'spine2' is neither a contract bone nor an ext_* extension; skeleton.wrong_parent: 'spine_03' hangs from 'spine2'; the co
+   self-test |   ok   a reparented bone (calf_l under pelvis): skeleton.wrong_parent: 'calf_l' hangs from 'pelvis'; the contract says 'thigh_l'
+   self-test |   ok   a contract bone hung under an ext_ bone: skeleton.under_extension: 'neck_01' hangs under extension bone 'ext_collar'
+   self-test |   ok   a different declared skeleton: skeleton.incompatible: declares skeleton 'mixamo', the contract's is 'c4d_humanoid_v1'
+   self-test |   ok   more than four influences per vertex: skeleton.influences: 'body' carries JOINTS_1/WEIGHTS_1: more than 4 influences per vertex
+   self-test |   ok   a missing material slot (footwear): material.missing_slot: required material slot 'footwear' is on no primitive
+   self-test |   ok   a material on no contract slot (cloak): material.unknown_slot: material 'cloak' is not <slot> or <slot>__<variant> on a contract slot; material.missing_slot: required material slot 'skin' is on no primitive
+   self-test |   ok   lod0 without the face: morph.missing_required: lod0 owes the face: morph 'eyeBlinkLeft' is missing; morph.missing_required: lod0 owes the face: morph 'eyeBlinkRight' is missing; morph.missing_required: lod0 owes the face: morph 'jawOpen' is mi
+   self-test |   ok   a morph outside the vocabulary: morph.unknown: morph 'smileBig' is not in the contract's vocabulary (or ext_*); morph.missing_required: lod0 owes the face: morph 'eyeBlinkLeft' is missing
+   self-test |   ok   duplicate clip names: clip.duplicate: two clips are named 'idle'
+   self-test |   ok   a clip not in lower snake case: clip.bad_name: clip 'Walk' is not lower snake case <verb>[_<variant>]
+   self-test |   ok   a clip with no contract verb: clip.unknown_verb: clip 'dance': verb not in ['idle', 'walk', 'talk', 'gesture', 'work', 'sit', 'turn']
+   self-test |   ok   centimetres instead of metres: frame.height: rest height 178.000 — outside 0.45-2.3 m; non-metric scale? (a 1.75 m adult in centimetres reads 175)
+   self-test |   ok   metric positions hidden under a 0.01 armature: frame.node_scale: node 'c4d_armature' carries scale [0.01, 0.01, 0.01]; size belongs in vertex positions, not a transform; frame.height: rest height 178.000 — outside 0.45-2.3 m; non-metric scale? (a 1.75 m adult in cent
+   self-test |   ok   soles off the ground: frame.origin: the soles stand at y = 0.900; they belong at y = 0
+   self-test |   ok   a root bone moved off the origin: frame.origin: root bone stands at (2.000, 0.000, 0.000) m; it belongs at the origin, on the ground
+   self-test |   ok   a missing socket (socket_hand_r): socket.missing: socket 'socket_hand_r' is missing
+   self-test |   ok   no provenance block: provenance.missing: no scenes[].extras.chicago4d_human block (export the Blender scene's custom properties)
+   self-test |   ok   no licence: provenance.missing_field: chicago4d_human.license is missing or empty
+   self-test |   ok   a check_required licence: provenance.license: licence 'check_required' is not one the repository can honour (AGENTS.md rule 6)
+   self-test |   ok   attested with no source: provenance.attested_unsourced: an attested depiction names no source
+   self-test |   ok   a source that does not resolve: provenance.unknown_source: source 'no_such_source' does not resolve in data/sources/
+   self-test |   ok   reconstructed with no liberty: provenance.liberty_missing: a reconstructed depiction names no docs/LIBERTIES.md entry in `liberty`
+   self-test |   ok   a lod that disagrees with its file name: provenance.lod_mismatch: lod 1 but the file is lod0
+   self-test |   ok   KTX2 textures the renderer cannot open: delivery.refused_extension: KHR_texture_basisu: KTX2 textures: the renderer never calls setKTX2Loader (tools/web_derivatives.sh, BAKE_KTX2)
+   self-test |   ok   Draco geometry the renderer cannot open: delivery.refused_extension: KHR_draco_mesh_compression: Draco: the renderer never calls setDRACOLoader; Meshopt is this project's compression
+   self-test |   ok   a file not named <asset_id>.lod<N>.glb: provenance.file_name: 'fixture_body.glb' is not named <asset_id>.lod<0-3>.glb
+   self-test | GLB — a Meshopt derivative is read beside its master (T-1787)
+   self-test |   ok   a quantised body with no master: frame.quantised: positions are quantised (KHR_mesh_quantization), so the rest frame cannot be read from accessor bounds; keep the derivative in web/ beside its master
+   self-test |   ok   a quantised derivative whose master passes: clean
+   self-test |   ok   a derivative that renamed a clip: derivative.drift: clips differ from the master's; a derivative changes bytes, not names
+   self-test |   ok   a derivative whose master is in centimetres: frame.master: its master fixture_body.lod1.glb: frame.height: rest height 178.000 — outside 0.45-2.3 m; non-metric scale? (a 1.75 m adult in centimetres reads 175)
+   self-test |   ok   a derivative with no master beside it: frame.no_master: a quantised derivative with no master at /tmp/tmpp3uk0tix/fixture_body.lod1.glb
+   self-test | instances
+   self-test |   ok   a withheld 1835 instance bound to beaubien_mark: clean
+   self-test |   ok   current owner policy permits a shown portable instance: clean
+   self-test |   ok   current policy preserves review metadata without blocking display: clean
+   self-test |   ok   shown instance may not drop its person review metadata: instance.review_dropped: 'rc_fb_anderson_benjamin' is review_required on their record; the instance must say so too
+   self-test |   ok   explicit synthetic L1 gate still refuses shown: instance.l1: display `shown` while L1 stands: no human figure is drawn, for anyone (AGENTS.md)
+   self-test |   ok   a person the residents layer does not hold: instance.unknown_person: person 'nobody_at_all' does not resolve; this file never mints a person
+   self-test |   ok   review dropped for rc_fb_anderson_benjamin: instance.review_dropped: 'rc_fb_anderson_benjamin' is review_required on their record; the instance must say so too
+   self-test |   ok   a variant on no contract slot: instance.unknown_slot: variant on 'cloak', which is not a contract material slot
+   self-test |   ok   a clip with no contract verb: instance.unknown_verb: clip 'dance': verb not in the contract
+   self-test |   ok   a record missing `display`: instance.schema: (record): 'display' is a required property
+   self-test |   ok   walk_surface with no structure: instance.schema: placement: 'structure_id' is a required property
+   self-test |   ok   attested with no source: instance.attested_unsourced: an attested depiction names no source
+   self-test |   ok   reconstructed with no liberty: instance.liberty_missing: a reconstructed depiction names no LIBERTIES entry
+   self-test |   ok   a scene with no people layer: instance.no_people_layer: scene '1812' has no people layer to bind to
+   self-test |   ok   the same person standing twice in one scene: instance.duplicate_person: 'beaubien_mark' already stands in 1835 as 'hi_beaubien_mark_1835'
+   self-test | instance browser indexes
+   self-test |   ok   browser manifest is not treated as an instance: clean
+   self-test |   ok   every listed instance is still discovered: clean
+   self-test |   ok   records without a browser index refuse: instance.index_missing: 1835 has instances but no browser index
+   self-test |   ok   repeated ids: instance.index_duplicate: /tmp/tmp15hxnmyd/1835/index.json: repeated instance id
+   self-test |   ok   missing listed file: instance.index_missing_file: /tmp/tmp15hxnmyd/1835/index.json: hi_absent_1835 has no regular record file; instance.index_inventory: /tmp/tmp15hxnmyd/1835/index.json: listed ids and instance files differanonymous Python schema/semantic refusal checks passed
+   self-test | 
+   self-test |   ok   unlisted record: instance.index_inventory: /tmp/tmp15hxnmyd/1835/index.json: listed ids and instance files differ
+   self-test |   ok   index scene mismatch: instance.index_schema: /tmp/tmp15hxnmyd/1835/index.json: exact scene and safe instance-id list required
+   self-test |   ok   unsafe id: instance.index_schema: /tmp/tmp15hxnmyd/1835/index.json: exact scene and safe instance-id list required
+   self-test |   ok   non-list ids: instance.index_schema: /tmp/tmp15hxnmyd/1835/index.json: exact scene and safe instance-id list required
+   self-test |   ok   record id differs from filename: instance.index_record: /tmp/tmp15hxnmyd/1835/hi_existing_resident_1835.json: index, filename, id and scene must agree
+   self-test |   ok   record scene differs from directory: instance.index_record: /tmp/tmp15hxnmyd/1835/hi_existing_resident_1835.json: index, filename, id and scene must agree
+   self-test |   ok   malformed index: instance.index_schema: /tmp/tmp15hxnmyd/1835/index.json: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+   self-test |   ok   symlink record: instance.index_missing_file: /tmp/tmp15hxnmyd/1835/index.json: hi_existing_resident_1835 has no regular record file
+   self-test | human_contract self-test: OK (0 assertion(s) did not fire as required)
+
+[1m== the merge drivers this clone needs are registered (T-1548)[0m
+merge drivers OK — all four registered in this clone
+
+[1m== the tickets are here (kevinrhaas/chicago-tickets, cloned at tickets/)[0m
+tickets: up to date at 22e2e7ba (3693 tickets)
+
+[1m== publish the mirror the gate measures (site/4d/ is generated, T-0938)[0m
+AUDIO HOST POLICY PASS
+Glessner v4 package verified; 0 missing GLB(s) materialized.
+shipped derivatives: 1162 pair(s) carry the master's triangles, node identity and contract attributes; worst bounding-box disagreement 2.68 of 4 rungs; 0 asset(s) lose their material identity to the publish path (banked, K36(b)); 5 master passthrough(s), all of them decided (K38); and every one of them records the master it was made from, which is still the master in the tree (K39)
+Prairie Avenue browser published: /workspace/work/better-trees-refinement/site/4d/prairie-1904
+published 16 map images + viewer + media to site/pre-fire
+   prairie-1904/maps/  3.85 MB served from /prairie-1904/maps/
+   prairie-1904/research/public/  39.30 MB served from /prairie-1904/research/public/, 4 file(s) not at the root kept here
+   pre-fire/maps/images/  43.87 MB served from /pre-fire/maps/images/
+   pre-fire/media/  33.98 MB served from /pre-fire/media/
+   reference browsers: 121.01 MB not shipped twice (T-1828)
+audio: 123 verified remote deliveries; catalogue only in the site
+   architecture: 16 kits, 145 houses -> ../../site/4d/walk/architecture
+   changelog.js published to site/4d/js/changelog.js (T-0722)
+   changelog.js published to site/4d/walk/js/changelog.js (T-0722)
+   sheets (data/gltf): 75 shared by 132 GLB(s), 334.368 -> 115.376 MiB
+household notes deferred: 2003 household(s) on 425 record(s) → sidecars/<scene>/households/<id>.json
+boot sidecars packed: 1812 — 68 record(s) in 2 part(s), sharing 285 value(s) → sidecars/1812/boot/
+boot sidecars packed: 1835 — 765 record(s) in 16 part(s), sharing 1592 value(s) → sidecars/1835/boot/
+boot sidecars packed: 1871 — 36 record(s) in 1 part(s), sharing 78 value(s) → sidecars/1871/boot/
+boot sidecars packed: 1904 — 286 record(s) in 6 part(s), sharing 389 value(s) → sidecars/1904/boot/
+letter-list cohort: 773 records packed from 9.31 MiB of per-record files to 4.61 MiB in 23 shard(s) and a 666-string roster (T-0438)
+   humans: officer_first_infantry_1812_lieutenant not drawn in town, not published
+   humans: surgeons_mate_first_infantry_1812 not drawn in town, not published
+   sheets (data/humans/web): 327 shared by 142 GLB(s), 239.334 -> 49.085 MiB
+strip_page_comments: walk/index.html 90,890 -> 67,824 bytes (105 developer comments out, 0 placeholder(s) kept)
+entry pages: index.html, console/index.html, 1812/index.html, 1835/index.html, 1871/index.html, 1880/index.html, 1904/index.html
+1835: ground built in 1445 ms — 232 tiles, 10036 pieces, 30895134 bytes, 70 inputs → /workspace/work/better-trees-refinement/site/4d/data/prebuilt/1835
+1835: base built in 163 ms — 1 meshes, 7503 pieces, 3909436 bytes, 76 inputs → /workspace/work/better-trees-refinement/site/4d/data/prebuilt/1835
+1835: streets built in 2464 ms — 6 meshes, 1189 pieces, 30385004 bytes, 70 inputs → /workspace/work/better-trees-refinement/site/4d/data/prebuilt/1835
+1835: yards built in 2348 ms — 4 surfaces, 830 pieces, 31096884 bytes, 91 inputs → /workspace/work/better-trees-refinement/site/4d/data/prebuilt/1835
+1835: frontage built in 1178 ms — 127 meshes, 63321600 bytes, 78 inputs → /workspace/work/better-trees-refinement/site/4d/data/prebuilt/1835
+   build eafc387bcf  Nov 28, 2026, 12:54 PM CT
+   pack 1812: 5667 files, 372.7 MB
+   pack 1835: 8545 files, 461.0 MB
+   pack 1871: 5617 files, 411.9 MB
+   pack 1904: 6339 files, 504.2 MB
+published ../../site/4d  (23.54 MB)
+
+[1m== …arched apertures preserve whole-stone relief without false joints[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | PASS ashlar: 805 unchanged surface samples; 616 empty aperture samples
+   self-test | PASS brick: 805 unchanged surface samples; 616 empty aperture samples
+   self-test | PASS wall: 6 complete stones forwarded with aperture masks
+   self-test | PASS rock normals: area-weighted shallow facets; hard steep chips/sides; exact positions; separate stones
+   self-test | PASS curved rock normals: 57 rotated/compressed/clamped-envelope probes
+   self-test | PASS glass: 10 direction/winding cases; closed 4 mm volume; outward normals; source front and reconstructed rear/edges
+   self-test | PASS Prairie door: four upper-pane rays clear of wood; glass and lower wood panel retained
+   self-test | PASS turret: four false glass panels removed; real blades/gaps; exact inherited envelope
+   self-test | PASS turret dovecote: two tiers of open arched holes, piers and perches, apex kept
+   self-test | PASS light triangulation: diagonal-boundary notch, L/U outlines and collinear edges in both windings
+   self-test | PASS light arithmetic: 3.11 left-to-right sum inside the build, the native one restored after, even on failure
+   self-test | PASS frontage: both LODs, 1,108 access samples; no lawn/curb obstruction; sill and drive datums meet
+   self-test | PASS coursing: 5 courses end flush on both jambs; 11 alternating corner stones; 126 arris samples on the pitch line, interior mean 67 mm proud
+   self-test | PASS rock shading: 0.00% of 4131 shared facet corners crease (>5 degrees); limit 1%
+   self-test | PASS rock UV frame: 540 facet corners on the wall plane, 0 seams
+
+[1m== Glessner vines attach to masonry, clear openings and share their Light layout (T-2225)[0m
+PASS: connected roots/stems, clear openings, raised-wall support, no duplicate/degenerate faces; Full 55424, Light 56 added triangles
+
+[1m== Glessner courtyard treads, landing and rounded terminal stay solid[0m
+nine independent walk-line ray heights False [1.74, 1.569, 1.397, 1.226, 1.054, 0.883, 0.711, 0.539, 0.329]
+paired grille openings clear through both wall faces False
+landing meets the recessed door threshold across the leaf False
+stone threshold covers the coplanar reveal and sill False
+both coping edges follow independent section ordinates False
+closed post, below grade to rounded crown -0.04 1.6154000000000002
+nine independent walk-line ray heights True [1.74, 1.569, 1.397, 1.226, 1.054, 0.883, 0.711, 0.539, 0.329]
+paired grille openings clear through both wall faces True
+landing meets the recessed door threshold across the leaf True
+stone threshold covers the coplanar reveal and sill True
+both coping edges follow independent section ordinates True
+closed post, below grade to rounded crown -0.04 1.6154000000000002
+Light drum subtraction retains every exterior sample and refuses a central aperture 258 510
+
+[1m== the K01 structure versions are the bytes their version records build (T-3721)[0m
+k01_versions_emit --check: ok — every K01 version is the bytes its record builds
+
+[1m== the Potawatomi camp's groups are the bytes their records build (T-3342)[0m
+lodge_camp_emit --check: ok — every camp group is the bytes its record builds
+
+[1m== …and the bounded clone abandons a bad draw and re-rolls (T-0232)[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | SELF-TEST PASS: attempt 1 drew the injected bad draw and was abandoned at the 2s bound; a later attempt completed.
+   self-test | ::warning::checkout attempt 1 overran the 2s bound at 2s — re-rolling (2 attempt(s) left)
+   self-test | checkout attempt 2: ok in 0s (bound 2s)
+
+[1m== the haze closes before L17's ground apron ends, and both its literals agree (T-1635)[0m
+haze density 0.00089 — total at 2644.9 m
+1871 city haze density 0.00012 — total at 19616.6 m
+  e1830_natural: apron 2659.84 m  (total 14.9 m inside its edge)
+  e1834_harbor_cut: apron 2659.84 m  (total 14.9 m inside its edge)
+  e1871_postfire: apron 4669.84 m  (total 2024.9 m inside its edge)
+  e1871_prefire: apron 20000.00 m  (total 383.4 m inside its edge)
+
+[1m== reconciled PRs preserve resident identities and refuse back-projected trades[0m
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.075s
+
+OK
+
+[1m== the pre-fill lake shore below Twelfth still carries what its generator writes[0m
+OK lake_shore_below_twelfth.geojson: 82 vertices, N -2159.9 to past -3800.0, E 1298.9-1689.2, seam step -48.6 m against 107.0 m of documented erosion
+
+[1m== the 1812 South Branch apron re-derives from the box floor and T-2501's trace (T-2502)[0m
+OK the South Branch apron re-derives byte for byte: 421x161 at 5.0 m, ground at the site 0.1087 m, water 7.1%
+
+[1m== the 1904 Prairie Avenue street and parcel grid re-derives from its sheets (T-0474)[0m
+OK the 1904 Prairie Avenue grid re-derives: 14 carriageways, 31 block faces, 7 alleys, 182 parcels; prairie_1800 74.7 x 177.1 ft
+
+[1m== the 1904 front yards stand clear of every house, stoop, walk and door (T-3203, T-3223)[0m
+front yards: data/front_yards/1904.json is what the tool writes, and every planting clears every door, stoop, walk and fence ({'lots': 150, 'shrubs': 159, 'trees': 12, 'beds': 11, 'creeper_patches': 55, 'attested_plants': 38, 'lots_with_a_door': 129, 'schemes': {'corners': 71, 'group': 23, 'lawn': 35, 'pictured': 3, 'pictured bare': 7, 'stoop': 11}})
+
+[1m== the back-yard check refuses a terrace in a house, a walk in the next lot, a material and a door's structure it does not know (T-3488)[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    self-test | ok   a terrace laid over the house: ['calumet_1840 calumet_1840:rear_terrace:0: stands on a building, a fence or a stoop (130 cells)']
+   self-test |    self-test | ok   a walk run into the next lot: ['calumet_1840 calumet_1840:rear_terrace:0: runs out of its lot (188 cells)']
+   self-test |    self-test | ok   an unknown material: ['calumet_1840 calumet_1840:rear_terrace:0: names no material of the file']
+   self-test |    self-test | ok   a door on no structure: ['calumet_1840 calumet_1840:back_door: names no 1904 structure']
+   self-test |    self-test | ok   a back door stood out in the yard: ["calumet_1840 calumet_1840:back_door: not in its house's wall (a ray through the door strikes no wall)"]
+   self-test |    self-test | ok   prairie_2010 has its kitchen door on the rear wall: (0.95, 1.49)
+   self-test |    self-test | ok   prairie_2003 has its kitchen door on the rear wall: (0.95, 0.18)
+   self-test |    self-test | ok   prairie_2130 has its kitchen door on the rear wall: (0.95, 0.18)
+   self-test |    self-test | ok   prairie_2130's side lines read off its polygon over d 1-39 m: s 0.09..13.66
+   self-test |    self-test | ok   an unstable numpy sort is refused: ['line 1: for r in np.argsort(-dist[ok])[:200]:']
+   self-test | self-test: PASS
+
+[1m== …and a broken trace, a clockwise or out-of-lot outline, an unnamed or twice-named building still fails it[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   ok   trace: a rectangle is four corners
+   self-test |   ok   trace: its area is the pixel count
+   self-test |   ok   trace: an L is six corners
+   self-test |   ok   simplify: a staircase hypotenuse becomes a line
+   self-test |   ok   classify: brick, stone, frame, paper, ink
+   self-test |   ok   inside_tol: inside
+   self-test |   ok   inside_tol: within tolerance
+   self-test |   ok   inside_tol: refuses outside
+   self-test |   ok   assign: street building takes front and attached
+   self-test |   ok   assign: alley building takes the rear
+   self-test |   ok   assign: an untraced census id is reported
+   self-test |   ok   assign: a non-building use at the street takes its id
+   self-test |   ok   assign: two detached ids on one joined outline
+   self-test |   ok   assign: a one-part outline does not absorb a second id
+   self-test |   ok   grounds: a frontage over two lots reads them as one ground
+   self-test |   ok   contract: a good document passes
+   self-test |   ok   contract: refuses an outline outside its lot
+   self-test |   ok   contract: refuses a clockwise outline
+   self-test |   ok   contract: refuses an unnamed building
+   self-test |   ok   contract: refuses a census id assigned twice
+   self-test |   ok   px rules: the scans they were set on read at scale 1.0, unchanged
+   self-test |   ok   px rules: a scan 3.7x coarser scales lengths, areas by the square, and takes the line rule
+   self-test |   ok   classify: on a coarse scan a blurred one-pixel wall is line, its 2 px break closed
+   self-test |   ok   classify: on a fine scan the same wall reads as the brick it is drawn on
+   self-test |   ok   frontage shares: three frontages on one lot, north first in address order, each with its stable
+   self-test |   ok   frontage shares: two frontages on one drawn building stay one share
+   self-test | self-test: PASS
+
+[1m== today's street and house number read off the City's block ranges, both sides' parity (T-2741)[0m
+MODERN STREETS PASS — 2153 City segments; Prairie & 18th is a corner, 17xx/18xx S Prairie read off the block ranges with each side's parity, LaSalle spelt as signed, no street in the lake; 1904 context lines name a street past the grid; 1616 Prairie then and now off its traced lot, cross-street lots unnumbered
+
+[1m== the K06 window kit builds every window as a closed recess over an enclosed room, one glass layer deep (T-2297)[0m
+ok   the K06 window kit: 28 variants, each a recess with a closed reveal, its stages in depth order, one glass layer per line of sight over an enclosed room, no doubled face; 72-900 triangles an opening; the specimen GLB is the generator's bytes
+
+[1m== …and an 8 in exposure, a masonry-thick wall, sunken corner boards, lined-up joints, an open batten joint, a floating course or a covered piercing still fails it[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | /workspace/work/better-trees-refinement/chicago/4d/generators/archetypes/k14_condition.py:66: RuntimeWarning: overflow encountered in scalar add
+   self-test |   h = (np.asarray(i, dtype=np.int64).astype(np.uint64) * np.uint64(0x9E3779B1)
+   self-test | self-test | ok   a clapboard laid 8 in to the weather -> refused: scale: clapboard exposure 0.2 m is outside the reconstruction rules' range [0.1, 0.16]
+   self-test | self-test | ok   a masonry wall's thickness under clapboard -> refused: scale: the wall is 0.36 m thick, outside the K01 frame range [0.12, 0.22] — a masonry wall's thickness on a timber facade
+   self-test | self-test | ok   corner boards thinner than the clapboard butts -> refused: k16.wall.clapboard_corner: proud: the corner_board face on front stands 0.0200 m out, not 0.005 m proud of the clapboard it stops (0.0245 m) — the cladding would run over it
+   self-test | self-test | ok   joints a hand's width apart course over course -> refused: k16.wall.clapboard_corner: stagger: clapboard joints at s 2.100 and 2.200 on front stand 0.100 m apart in neighbouring courses, under 0.6 m
+   self-test | self-test | ok   battens narrower than their gap allows -> refused: k16.wall.board_and_batten: batten: the gap between boards at s 0.250-0.262 has no batten bearing 0.02 m on both boards — an open joint
+   self-test | self-test | ok   decorative shingles as a wall's walling -> refused: data: k16.gable.gothic_shingle uses shingle as 'wall', which breaks the restriction (['gable', 'tower', 'dormer'])
+   self-test | self-test | ok   a wall over budget -> refused: k16.wall.clapboard_corner: costs: 776 triangles, over its wall budget of 100
+   self-test | self-test | ok   a reconstructed sample with no note -> refused: data: k16.porch.lattice_post is reconstructed with no note
+   self-test | self-test | ok   every board the same tone -> refused: k16.wall.clapboard_corner: wear: every board carries the same paint tone — no per-board wear
+   self-test | self-test | ok   a clapboard with no butt to cast a shadow -> refused: k16.wall.clapboard_corner: lapped: the clapboard butt at y 0.6950 on front is 0.0040 m deep, under min_shadow_m 0.012 — no shadow line
+   self-test | self-test | ok   a piercing whose cut edge is missing -> refused: pierced: the piercing at (0.436, 1.893) has no cut edge along (0.485266, 1.956229)->(0.510187, 1.923156) at z 0.3 — not cut through the board
+   self-test | self-test | ok   a piercing covered by a board face -> refused: pierced: a bargeboard face covers the piercing at (0.436, 1.893) — the hole is not open
+   self-test | self-test | ok   a course standing off the course below -> refused: lapped: the clapboard course with its butt at y 1.0400 on front does not rest on the course below (its underside at z 0.0145, the face below at [0.00848])
+   self-test | self-test | ok   a clapboard longer than its board -> refused: stagger: a clapboard on front runs 2.507 m, longer than the 2.4 m board
+   self-test | self-test | ok   joints with no end-grain faces -> refused: end grain: the clapboard joint at s 1.220 (course at y 0.810, front) has no end-grain face on its left board
+   self-test | self-test | ok   a batten face drawn twice -> refused: doubled: a batten face and a batten face are coplanar and overlap (plane (0.0, 0.0, 1.0, 0.041)) — z-fighting, a face drawn twice
+   self-test | self-test | ok   a face mapped at twice its size -> refused: metric: a lattice face maps 2.000 UV units per metre, not 1
+   self-test | self-test | ok   clapboard bound to the masonry material -> refused: timber: the clapboard faces are bound to foundation (masonry) — masonry on a timber facade
+   self-test | self-test | ok   stained joinery painted the body colour -> refused: timber: ['painted', 'stained'] share the colour (0.78, 0.71, 0.56) — the classes must read apart
+   self-test | self-test | ok   a house whose wall beside the gable is not a clapboard wall -> refused: house: shortall_gregory_house_1638_prairie_front/as_standing_1904 does not build (ParamError: shortall_gregory_house_1638_prairie_front/as_standing_1904: wing_wall must be a kit 'clapboard_wall' variant, not 'batten_wall')
+   self-test | self-test | ok   a house gable so wide its shingles break the gable budget -> refused: costs: 11782 triangles, over its gable budget of 9000
+   self-test | self-test | ok   a whole house whose block's walls do not run round it in order -> refused: house: dexter_house_1721_prairie_frame_house/as_standing_1904 does not build (ParamError: dexter_house_1721_prairie_frame_house/as_standing_1904: frame_house: pav_east: walls must run south, east, north in that order, not north, east, south)
+   self-test | self-test | ok   a whole house whose corners take no return -> refused: house: dexter_house_1721_prairie_frame_house/as_standing_1904 does not build (ParamError: dexter_house_1721_prairie_frame_house/as_standing_1904: frame_house: return_m (each corner's return) must lie in 0.2-1.0 m)
+   self-test | self-test | ok   the committed kit passes (0 failures)
+   self-test | PASS — 24 of 24 self-test cases refused as they should be
+
+[1m== a K08 oriel may be round and stand on a rear wing's wall (T-1890)[0m
+ok   gable_oriel is a round oriel on the r3 range (r3, {'kind': 'bow', 'chord_m': 2.7, 'rise_m': 0.6})
+ok   it stands on the range's 5.0 m floor (5.0)
+ok   its six corbel courses reach back from the bow's 0.6 m crown and still bear on the wall ({'courses': 6, 'course_height_m': 0.2, 'step_m': 0.0857, 'reach_m': 0.6, 'bearing_m': 0.0857, 'bottom_m': 3.8})
+ok   the corbel's foot at 3.8 m (3.8)
+ok   its wall top at 9.2 m (9.2)
+ok   the corbel is built
+ok   a stone balustrade stands round its top
+ok   p_gable's principal storey carries three round-arched lights
+ok   p_gable carries no floor balcony of its own, and no light behind the oriel
+ok   a round oriel rising past half its chord: refused (bays: gable_oriel sizes a round oriel's plan by chord_m (1.0-4.0 m) an...)
+ok   a round oriel 4.5 m on its chord: refused (bays: gable_oriel sizes a round oriel's plan by chord_m (1.0-4.0 m) an...)
+ok   a bow's keys beside a canted plan's: refused (bays: gable_oriel sizes a round oriel's plan by chord_m (1.0-4.0 m) an...)
+ok   an oriel off the range's floors: refused (bays: gable_oriel is an oriel; its base_m stands on one of the upper f...)
+ok   a bay on a rear wing's wall: refused (bays: gable_oriel is a bay on k01.wall.wing.r3.south; a rear wing's wa...)
+ok   the kit's canted oriel reaches 0.75 m, its front's 0.75 m
+test_k08_round_oriel: all passed
+
+[1m== a K01 front laid by front_bays may name its basement lights' own centres (T-3725)[0m
+ok   2123 names its light beside the bow at 5.32 m ([5.32])
+ok   one area light in the front, at 5.32 m ([5.32])
+ok   sized as the record's lights
+ok   without at_m, under the bay at 5.75 m as before ([5.75])
+ok   lights out of order is refused (basement_lights.at_m [7.0, 5.32]: square lights, centres north to south, inside the front )
+ok   lights crowding each other is refused (basement_lights.at_m [5.32, 6.3]: square lights, centres north to south, inside the front )
+ok   a light past the front's end is refused (basement_lights.at_m [9.2]: square lights, centres north to south, inside the front by 0.3)
+ok   a light under the stoop is refused (basement_lights.at_m: a light stands under the stoop)
+ok   a light whose lintel cuts the bow's junction is refused (bays: front_bow's junction at s 0.840..4.740 cuts the opening at s 5.2 on k01.wall.street_)
+
+PASS — basement lights off their bays: 0 failure(s)
+
+[1m== a bay light's lintel may carry the front's carved crest (T-1886)[0m
+ok   refused: a crest narrower than 0.4 m
+ok   refused: a crest taller than 0.6 m
+ok   refused: a crest prouder than 0.2 m
+ok   refused: a crest with a key it does not take
+ok   refused: a crest on a round-headed light
+ok   refused: a crest over voussoirs
+ok   refused: a crest on a frame bay
+ok   refused: a crest rising past its storey
+ok   1816 has its two canted bays
+ok   front_canted: no crest on the basement's barred lights
+ok   front_canted: every light of the two storeys over it crested as the front's hoods are
+ok   front_canted: 6 crests laid, one per light (6)
+ok   front_canted: the crests are carving
+ok   front_canted: no crest stands taller than its 0.35 m over the highest lintel
+ok   front_canted: every crest stands on a lintel, none below one
+ok   south_canted: no crest on the basement's barred lights
+ok   south_canted: every light of the two storeys over it crested as the front's hoods are
+ok   south_canted: 6 crests laid, one per light (6)
+ok   south_canted: the crests are carving
+ok   south_canted: no crest stands taller than its 0.35 m over the highest lintel
+ok   south_canted: every crest stands on a lintel, none below one
+ok   refused: a crest's past_band that is not true
+ok   refused: a crest let past the band on the top storey
+ok   1936 has one bay whose crests are let past its band (the tower)
+ok   the storey over the tower pair is blind
+ok   the tower pair's crests rise past the storey's band into the blind stage
+ok   and stop under the blind stage's top
+ok   refused: a crest let past the band onto a light of the storey over it
+ok   1816 builds
+
+all checks passed
+
+[1m== a main-mansard dormer may be a flat-capped stone wall wider than its light, its light in a lugged architrave (T-1890)[0m
+ok   1801's mansard carries one flat-capped wall dormer (1)
+ok   it stands on the street face from v 3.800 to 6.400 (3.8-6.4: the hooded dormer to the pavilion)
+ok   its one light's middle at v 5.250, south of the face's
+ok   its cap takes the kit's dormer overhang and fascia
+ok   its eave at 11.336 m (the prints' triangulated 11.1-11.75 m)
+ok   a hipped head on the main mansard is still refused
+ok   a wall dormer over 3.5 m across is refused
+ok   a face narrower than its light and surround is refused
+ok   a light shifted off its face is refused
+ok   a face wider than its light on a round head is refused
+ok   its light stands in a lugged architrave with a projecting sill (HABS photograph 2, the Taylor print)
+ok   an architrave head taller than the frieze under the cap is refused
+ok   an architrave whose lugs or sill run off the face is refused
+ok   a sill standing out less than the band is refused
+ok   an architrave missing a key is refused
+ok   an architrave on a round head is refused
+ok   the built face stands 0.1 m in from the fascia from v 3.8 to the pavilion's cheek (432 vertices)
+ok   the built architrave stands 0.06 m proud, its lugs 0.81 m either side of the light's middle
+ok   the built sill stands 0.12 m proud and runs past the band
+ok   its glass stands where the record puts the light (middle v 5.250)
+
+all wall-dormer checks pass
+
+[1m== a flat-topped projection stands on a K01 wing's gable end, and a wing's gables are stone-coped (T-3337)[0m
+ok   the north bay stands on the rear range's north wall (K01's south), a gable end
+ok   that wall is the range's gable end
+ok   the bay lies inside its wall (s 1.90-7.00 of 9.40 m)
+ok   its flat top stands at the range's wall top (9.60 m)
+ok   its top is flat, under its balustrade
+ok   the range's lights stand clear of it ([1.0, 8.2])
+ok   middle_range's south gable registers its coping
+ok   middle_range's south coping's apex 16.022 m stands its plumb depth over the ridge (16.022 m)
+ok   middle_range's north gable registers its coping
+ok   middle_range's north coping's apex 16.022 m stands its plumb depth over the ridge (16.022 m)
+ok   rear_range's south gable registers its coping
+ok   rear_range's south coping's apex 15.481 m stands its plumb depth over the ridge (15.481 m)
+ok   rear_range's north gable registers its coping
+ok   rear_range's north coping's apex 15.481 m stands its plumb depth over the ridge (15.481 m)
+ok   garage's south gable registers its coping
+ok   garage's south coping's apex 15.977 m stands its plumb depth over the ridge (15.977 m)
+ok   garage's north gable registers its coping
+ok   garage's north coping's apex 15.977 m stands its plumb depth over the ridge (15.977 m)
+ok   the finials rise past the highest coped apex
+ok   a pitched projection on a gable end: refused (bays: north_bay stands on k01.wall.wing.rear_range.south, a gable end: the gable's walling rises whe...)
+ok   a tower on a gable end: refused (bays: t stands on k01.wall.wing.middle_range.south, a gable end: the gable's walling rises where the...)
+ok   a flat projection run past a gable end's end: refused (bays: north_bay stands on k01.wall.wing.rear_range.south, a gable end: the gable's walling rises whe...)
+ok   a coping out of its bounds: refused (rear_wings: rear_range's coping: a 0.1-0.3 m stone, 0.15-0.6 m back from the face, 0.2-0.5 m kneeler...)
+ok   a coping naming no end: refused (rear_wings: rear_range's coping.ends names its gable ends, south and/or north...)
+ok   a coping on a rear end: refused (rear_wings: rear_range's coping.ends names its gable ends, south and/or north...)
+ok   a coping on a hip: refused (rear_wings: middle_range's coping is laid on a gable facing a flank (south or north)...)
+ok   a coping on a flat deck: refused (rear_wings: garage's coping is laid on a gable facing a flank (south or north)...)
+test_k01_wing_coping: all passed
+
+[1m== a K01 house's mansarded sections join its mansard under one rail of cresting (T-1881)[0m
+ok   every mansarded section is joined (['p_18th', 'p_block', 'p_entry', 'p_rear'])
+ok   each section's curb stands at the house's 16.6 m
+ok   no section lays a rail of its own
+ok   one joined rail of 14 runs
+ok   every side of the joined curb (18) carries rail or finials closing it ([])
+ok   every run ends at a finial ([])
+ok   the entry's deck runs to the north block's south curb (no notch)
+ok   refused: a section's own cresting on a joined mansard (p_entry's mansard is joined to the house's: the house's deck rail runs round it)
+ok   refused: a section whose curb is not the house's (p_18th: a joined section's curb (16.96 m) stands at the house's (16.6 m))
+ok   refused: a back reach past 2 m (pullman_house_1729_prairie|p_18th: a joined mansard runs back 0-2 m behind its wall plane)
+ok   refused: an open end that is not left or right (pullman_house_1729_prairie|p_entry: a mansard opens its left or right end 0-2 m past its e)
+ok   refused: a section clear of the house's curb (the joined curb is not one loop (a section stands clear of the house's curb))
+
+ok: 0 failure(s)
+
+[1m== a K01 house's round-headed lights stand under eared, crested hoods and its corner under a pilaster (T-3255)[0m
+ok   1701's record hoods the front and the south flank (K01's north wall)
+ok   the front's round heads carry no key block under the crest
+ok   every round-headed light on those walls is hooded (11 of 11)
+ok   no light on another wall is hooded
+ok   every crest stands under the 10.0 m eave
+ok   no two hoods on k01.wall.street_front overlap ear over ear 
+ok   no two hoods on k01.wall.side.north overlap ear over ear 
+ok   the flank's rear pairs meet ear to ear half way between their lights
+ok   one corner pilaster, on the front's south corner
+ok   one k01.corner_pilaster instance is registered
+ok   it stands on the corner from the record's foot to its head
+ok   its shaft's faces stand 0.1 m proud of the front and of the flank, round the corner
+ok   refused: an unknown key (eared_round_heads takes ['band_m', 'crest', 'drop_m', 'ear_m', 'proud_m', 'walls'], its crest ['height_m', 'proud_m', 'width_m'])
+ok   refused: a wall with no round light (eared_round_heads.walls: k01.wall.side.south has no round-headed light to dress)
+ok   refused: a crest into the eave (eared_round_heads: the crest over the light at s 2.4 on k01.wall.street_front reaches 9.70 m, inside 0.3 m of the 10.00 m eave)
+ok   refused: an unknown corner (corner_pilasters.corners names one or more of ['rear_north', 'rear_south', 'street_north', 'street_south'], once each)
+ok   refused: a pilaster over the eave (corner_pilasters: from_m 2.0 at or under the principal floor (2.0 m), to_m 10.5 under the 10.00 m eave, two metres of shaft between base and capital)
+ok   refused: a key block named beside an eared front (street_front_round_heads takes storeys [k, ...] and either key {width_m, height_m, proud_m} or hood (neither under eared_round_heads), and may name head, rise_over_span and (T-3283) door)
+
+PASS: test_k01_dressings — 0 failure(s)
+
+[1m== a K01 rear wing carries the house's mansard on over it (T-3713)[0m
+ok   2115's rear range is roofed with the house's mansard
+ok   its wall top 10.7 m is the main eave 10.7 m
+ok   two of the north flank's dormers stand on the face carried over the range ([-0.55, -4.0])
+ok   a mansard wing naming its own eave: refused (rear_wings: rear_range's roof is the house's mansard carried over it: it stands on the main rear wall and name...)
+ok   a mansard wing under the main eave: refused (rear_wings: rear_range's wall top 10.2 m is not the main eave 10.7 m its mansard rises from...)
+ok   a dormer past the range's rear hip: refused (mansard.dormers[4].along_m -5.5: its face stands clear of the hips only for -4.56-17.21 m...)
+ok   a flank dormer behind the main body over a flat wing: refused (mansard.dormers[3].along_m -1.0: its face stands clear of the hips only for 1.30-17.21 m...)
+ok   the range lays no wing slate of its own
+ok   the house's slate runs on over the range's rear (u < -4.36), above the eave
+ok   its north flank's foot is the main roof's fascia line, carried on behind the main body
+test_k01_wing_mansard: all passed
+
+[1m== …and flanks left in brick, a corner off the front's beds, a headless opening, a doubled face or a refused record built anyway still fails it[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    self-test | ok   the flanks left in brick: 'round' fails (7 walls (3 wing walls, 0 timber) in limestone_bedford; not coursed: [')
+   self-test |    self-test | ok   the flanks left in brick: 'no brick' fails (brick vertices under the 9.2 m eave: {'brick': 229, 'brick_unit_hard_b)
+   self-test |    self-test | ok   a flank's courses off the front's beds: 'level' fails (20 front beds; course lines off them: [2.53, 3.04, 3.55, 4.0, 4.45, 4.)
+   self-test |    self-test | ok   the rear and wing openings left headless: 'dressed' fails (0 flat arches; openings with no stone head: ['k01.wall.wing.rear_range)
+   self-test |    self-test | ok   a stone's face laid twice: 'closed' fails (1 coincident triangle(s) of 34384)
+   self-test |    self-test | ok   a refused record built anyway: 'refused' fails (built)
+   self-test |    self-test | ok   the unbroken kit holds every rule
+   self-test | ok   K01 all-stone house self-test: 7/7
+
+[1m== …and a hole, a floating or sunken shaft, an uncut or grey flue, a short stack, a missing cricket or flashing, or a light tier off its stack still fails it[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    self-test | ok   a missing triangle opens the stack: refused by 'closed'
+   self-test |    self-test | ok   one triangle wound inward: refused by 'closed'
+   self-test |    self-test | ok   the stack laid in the roof without the union: refused by 'crossing'
+   self-test |    self-test | ok   a shaft stood a metre clear of its roof: refused by 'one shell'
+   self-test |    self-test | ok   a shaft dropped through the roof so it shows below the covering: refused by 'seated'
+   self-test |    self-test | ok   flues left uncut: a cap with no openings: refused by 'flue'
+   self-test |    self-test | ok   a flue painted mid-grey: refused by 'flue'
+   self-test |    self-test | ok   a service stack cut down to barely clear its ridge: refused by 'draught'
+   self-test |    self-test | ok   the cricket behind a wide stack taken away: refused by 'cricket'
+   self-test |    self-test | ok   one side of a stack left without its flashing: refused by 'flashing'
+   self-test |    self-test | ok   a light tier that stops short of the pots' height: refused by 'light'
+   self-test |    self-test | ok   a light tier moved 0.2 m off its stack: refused by 'light'
+   self-test |    self-test | ok   a carved stack over its budget: refused by 'budget'
+   self-test |    self-test | ok   a specimen that is not the generator's bytes: refused by 'specimen'
+   self-test |    self-test | ok   the unbroken kit holds every rule
+   self-test | ok   K15 chimney kit self-test: 15/15
+
+[1m== …and a black facade, a moss layer, a plume into the wind, a widening trail or a 40-year repaint still fails it[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    self-test | ok   a floor of 0.30: refused by 'floor'
+   self-test |    self-test | ok   a soot band that lightens the wall: refused by 'range'
+   self-test |    self-test | ok   full age at 400 years, so a 38-year wall reads new: refused by 'old work visible, not ruined'
+   self-test |    self-test | ok   soot at 0.30, a black facade the floor would only hide: refused by 'floor'
+   self-test |    self-test | ok   every layer at half strength, a black facade: refused by 'old work visible, not ruined'
+   self-test |    self-test | ok   a damp layer with no note: refused by 'provenance'
+   self-test |    self-test | ok   a moss layer: refused by 'never'
+   self-test |    self-test | ok   a 40-year repaint cycle: refused by 'paint'
+   self-test |    self-test | ok   damp 0.70 m, off the K03 wall: refused by 'K03'
+   self-test |    self-test | ok   no response for Bedford limestone: refused by 'fabrics'
+   self-test |    self-test | ok   a sill trail that widens to its foot: refused by 'trails'
+   self-test |    self-test | ok   a plume blown west, into the wind: refused by 'plume'
+   self-test |    self-test | ok   a damp band that shrinks with age: refused by 'age'
+   self-test |    self-test | ok   full age at 4 years, so new work arrives sooted: refused by 'new work clean'
+   self-test |    self-test | ok   the unbroken kit holds every rule
+   self-test | ok   K14 condition kit self-test: 15/15
+
+[1m== …and a DirectX map filed as OpenGL, the reverse, or a mirrored red still fails it[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    ok   an OpenGL map passes as normal_gl
+   self-test |    ok   a DirectX map passes as normal_dx
+   self-test |    ok   a DirectX map filed as normal_gl is refused (T-2299)
+   self-test |    ok   an OpenGL map filed as normal_dx is refused (T-2299)
+   self-test |    ok   a map with red mirrored is refused under either name
+   self-test |    ok   an empty library is refused, not passed
+   self-test |    ok   the committed library is handed as named, all 27 materials
+
+[1m== the traced North Branch still carries what its generator writes[0m
+OK   data/terrain/epochs/e1834_harbor_cut/branches.geojson matches tools/trace_north_branch.py literals (6 features, splice row 1252)
+
+[1m== the NA re-read of the north-side slough still lands on the committed centreline[0m
+--check: re-derives
+
+[1m== …and that reading's assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | FAIL chips[2].against_the_facsimile_rgb: 149.9, re-derives to 137.9
+   self-test | FAIL separation_rgb[0][2]: 137.2, re-derives to 312.8
+   self-test | FAIL separation_rgb[1][2]: 141.5, re-derives to 313.1
+   self-test | FAIL separation_rgb[2][0]: 137.2, re-derives to 312.8
+   self-test | FAIL separation_rgb[2][1]: 141.5, re-derives to 313.1
+   self-test | FAIL separation_rgb[2][3]: 104.4, re-derives to 271.2
+   self-test | FAIL separation_rgb[2][4]: 146.9, re-derives to 283.9
+   self-test | FAIL separation_rgb[2][5]: 24.5, re-derives to 192.4
+   self-test | FAIL separation_rgb[2][6]: 30.1, re-derives to 213.9
+   self-test | FAIL separation_rgb[2][7]: 141.5, re-derives to 224.2
+   self-test | FAIL separation_rgb[2][8]: 112.4, re-derives to 247.7
+   self-test | FAIL separation_rgb[3][2]: 104.4, re-derives to 271.2
+   self-test | FAIL separation_rgb[4][2]: 146.9, re-derives to 283.9
+   self-test | FAIL separation_rgb[5][2]: 24.5, re-derives to 192.4
+   self-test | FAIL separation_rgb[6][2]: 30.1, re-derives to 213.9
+   self-test | FAIL separation_rgb[7][2]: 141.5, re-derives to 224.2
+   self-test | FAIL separation_rgb[8][2]: 112.4, re-derives to 247.7
+   self-test | FAIL legend_chips_on_the_master.classes: [[1, 2], [3, 6, 7], [4], [5], [8], [9]], re-derives to [[1, 2], [3], [4], [5], [6], [7], [8], [9]] at 35.0 RGB units
+   self-test | FAIL east 728-779: rays do not re-derive from median_rgb and local_paper_rgb
+   self-test | FAIL west 707-710: rays do not re-derive from median_rgb and local_paper_rgb
+   self-test | FAIL west 715-717: rays do not re-derive from median_rgb and local_paper_rgb
+   self-test | FAIL west 922-939: rays do not re-derive from median_rgb and local_paper_rgb
+   self-test | FAIL west 948-951: rays do not re-derive from median_rgb and local_paper_rgb
+   self-test | FAIL west 1247-1251: rays do not re-derive from median_rgb and local_paper_rgb
+   self-test | FAIL separation_rgb[0][1]: 0.0, re-derives to 19.8
+   self-test | FAIL legend_chips_on_the_master.classes: [[1]], re-derives to [[1, 2], [3, 6, 7], [4], [5], [8], [9]] at 35.0 RGB units
+   self-test | FAIL chips[0].facsimile_median_rgb: not the committed facsimile chip
+   self-test | FAIL chips[1].facsimile_median_rgb: not the committed facsimile chip
+   self-test | FAIL chips[2].facsimile_median_rgb: not the committed facsimile chip
+   self-test | FAIL chips[3].facsimile_median_rgb: not the committed facsimile chip
+   self-test | FAIL chips[4].facsimile_median_rgb: not the committed facsimile chip
+   self-test | FAIL chips[5].facsimile_median_rgb: not the committed facsimile chip
+   self-test | FAIL chips[6].facsimile_median_rgb: not the committed facsimile chip
+   self-test | FAIL chips[7].facsimile_median_rgb: not the committed facsimile chip
+   self-test | FAIL chips[8].facsimile_median_rgb: not the committed facsimile chip
+   self-test | FAIL worst_against_the_facsimile_rgb: does not re-derive from the chips
+   self-test | FAIL the two sheets' chips now agree to within 0.0 RGB units — the reason this file re-reads the legend no longer holds
+   self-test | FAIL stretches: [['east', [728, 779]], ['west', [707, 710]], ['west', [715, 717]], ['west', [922, 939]], ['west', [948, 951]]], but the committed baseline's are [['east', [728, 779]], ['west', [707, 710]], ['west', [715, 717]], ['west', [922, 939]], ['west', [948, 951]], ['west', [1247, 1251]]]
+   self-test | FAIL west 707-710: rays do not re-derive from median_rgb and local_paper_rgb
+   self-test | FAIL east 728-779: identified_as 'class 3+6+7', the rule gives None
+   self-test | FAIL east [728, 779]: identified as 'class 3+6+7' — T-1082's refusal has been overturned without the research note moving with it
+   self-test | FAIL east 728-779: nearest_facsimile_band {'distance_m': 5.0, 'class': [8]}, re-derives to {'distance_m': 481.3, 'class': [8]}
+   self-test | FAIL a facsimile band now stands 5.0 m from a stretch — position may be able to identify these washes after all, and this file says it cannot
+   self-test | FAIL ruling.trace_changed: true, but this reading moves no boundary
+   self-test | north branch bank wash: 9 master chips in 6 separable colours, worst 223.2 RGB from the facsimile's; 6 stretches, nearest facsimile band 234.7 m; the east stretch stays refused
+   self-test | self-test: the record passes its own gate, and nine breakages all fire
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | SELF-TEST OK - 10 foldings, 3 rulings, 134 terms, 13 commercial families ruled
+
+[1m== inferred infill records match the 665-roof programme[0m
+verified 48 inferred anonymous South Division records (39 principal, 9 ancillary)
+
+[1m== …and its validator refuses bad ground[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | PASS self-test: refuses a shed moved into Market Street
+   self-test | PASS self-test: refuses a shed moved into Washington Street
+   self-test | PASS self-test: refuses a shed moved down the bank into the branch
+   self-test | PASS self-test: refuses a shed turned to face Market Street
+   self-test | PASS self-test: refuses a brickyard seated by the lumber landing
+   self-test | PASS self-test: refuses a family the recipe did not order
+
+[1m== …and its validator refuses stores on one spot or off the frontage[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    self-test | PASS: refuses two stores under one id
+   self-test |    self-test | PASS: refuses a store moved into its street
+   self-test |    self-test | PASS: refuses two stores on one spot
+   self-test |    self-test | PASS: refuses a store across a house's dooryard
+   self-test | PASS: generate_core_row_fill_1835 self-test
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    fires: a cell dropped from the reading
+   self-test |    fires: one number used twice
+   self-test |    fires: a cell that stops obeying the run
+   self-test |    fires: block 1 counted onto a cell
+   self-test |    fires: a crop box off the raster
+   self-test |    fires: `Kinzie Block` promoted to a read figure
+   self-test |    fires: the named cell losing the note that says it is one
+   self-test |    fires: a numeral graded `documented`
+   self-test |    fires: a hard read that stops saying it was hard
+   self-test |    fires: a gore that has grown to a block
+   self-test |    fires: the gore's figures claimed to sit inside their cell
+   self-test |    fires: blocks 1 and 2 quietly stopping being refused
+   self-test |    fires: the refusal forgetting whose the two figures are
+   self-test |    fires: a figure moved inside the Addition's boundary
+   self-test |    fires: a figure annexed to this plat
+   self-test |    fires: the identification drifting off the ground T-1061 refused
+   self-test |    fires: a corpus notice turning up that names block 1 of the Addition
+   self-test |    fires: the refusal losing the ruling it states
+   self-test | kinzie addition numerals self-test: 18 of 18 assertions fire when broken
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | self-test: moving Clinton 40 m or Lake 30 m at the clip the crops are cut from breaks the crop check while moving Lake's carried west end does not, a read window slid out of its box measures the overhang that slide produces, and a tier band read backwards breaks the boustrophedon, as they must
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | wabansia block numerals self-test: 12 broken inputs, each caught by its own assertion
+
+[1m== the Michigan St tract is still seated on the two committed lines it was hung from[0m
+michigan st tract: 4 line(s) and the seating re-derive from data/traces/michigan_st_tract_grid.json
+
+[1m== …and a note naming the wrong wall still fails[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | self-test: 45 notes read, every broken claim refused
+
+[1m== …and a duplicate, a two-card far end and a two-word entry still write no tie[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   ok   a mother's row ties to the one card claiming the child
+   self-test |   ok   two cards claiming the far row write no tie, and say so
+   self-test |   ok   a far row nobody carries writes nothing
+   self-test |   ok   an entry printing both child words writes no tie
+   self-test |   ok   a child's row takes the entry's word and gives the parent's role back
+   self-test |   ok   a generated card whose own row households/ carries is a duplicate, and is not tied
+   self-test |   ok   a sponsor is not kin
+   self-test |   ok   a non-register row reads as no record id
+   self-test |   ok   kin is slotted immediately before persons
+   self-test | self-test | 0 failure(s)
+
+[1m== inferred placeholder GLBs match their records[0m
+verified 0 flagged placeholder GLBs; 607 superseded by a canonical bake
+
+[1m== …and the gap on every interval, the datum test cutting both ways, the count no residual touches and both anchors' price still fire[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | SELF-TEST PASS — the derived lines, the two controls, the gap on every interval, the datum test discriminating both ways, the spread held inside the residual, the count that closes it anyway, the whole-division figure with and without the riverfront, both anchors priced and the seating counted
+
+[1m== the School Section's block grid, streets and reservations re-derive[0m
+OK  school section grid: 142 blocks, 27 streets, 4 reservations re-derive
+
+[1m== the 1812 shore cottonwoods re-derive from the 1835 grove[0m
+generate_shore_grove_1812: 58 stems re-derive
+
+[1m== explicit barn cupolas seat on the roof while absent cupolas leave legacy outbuildings unchanged (T-2388)[0m
+PASS cupola: occurrence-only exact, 156 reconstructed vertices, seated cap, eight invalid variants refused
+
+[1m== nothing placed in the town stands in a doorway (T-1984)[0m
+doorways: 736 doors against 3831 placed objects — 0 object(s) standing in a doorway
+
+[1m== …and the yard-by-household rule's guarantees fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   ok    every class x house has a row — []
+   self-test |   ok    every row names a woodpile the rule defines — []
+   self-test |   ok    rule ids are unique — ['Y-W1', 'Y-W2', 'Y-W3', 'Y-W4', 'Y-W5', 'Y-W6']
+   self-test |   ok    cottage: a July pile is dealt at or under a full cord's 1.22 m — 0.6-1.1
+   self-test |   ok    house: a July pile is dealt at or under a full cord's 1.22 m — 0.7-1.2
+   self-test |   ok    merchant: a July pile is dealt at or under a full cord's 1.22 m — 0.75-1.22
+   self-test |   ok    keeper: a July pile is dealt at or under a full cord's 1.22 m — 0.9-1.22
+   self-test |   ok    the deal is deterministic
+   self-test |   ok    the deal differs house to house
+   self-test |   ok    a dropped cell is caught — [('merchant', 'log')]
+   self-test |   ok    a fabric class is read first
+   self-test |   ok    a works class keeps a tradesman's house
+   self-test |   ok    a tavern by its function is a keeper's
+   self-test |   ok    nothing known is a tradesman's, and says so
+   self-test | 
+   self-test | SELF-TEST PASS
+
+[1m== the 1812 worn trails and yards re-derive from the terrain and the footprints[0m
+WORN GROUND 1812 PASS — 45 trails, 16021 m, and 18 worn yards
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   ok   : a stack exactly on the ordinance's floor passes
+   self-test |   fires: a stack a millimetre under it fails
+   self-test |   fires: a stack level with its own roof fails
+   self-test |   fires: one short stack among compliant ones still fails
+   self-test |   ok   : the floor is eighteen inches exactly (0.4572 m)
+   self-test |   ok   : four shafts/caps recovered from split-face triangle vertices
+   self-test |   ok   : whole-cap highest roof gives exact conservative clearance
+   self-test |   ok   : all four locally compliant offset stacks pass
+   self-test |   ok   : one short offset stack fails while three taller stacks remain compliant
+   self-test |   ok   : a distant higher roof does not replace each stack's actual roof
+   self-test |   ok   : a stack one millimetre below the local floor still fails beside a higher roof
+   self-test |   ok   : clipped triangles catch off-centre ridge missed by five point samples
+   self-test |   ok   : missing roof fails closed
+   self-test |   ok   : missing roof coverage at a cap corner fails closed
+   self-test |   ok   : record/mesh chimney count disagreement fails closed
+   self-test |   ok   : truncated binary fails closed
+   self-test |   ok   : out-of-range indices fail closed
+   self-test |   ok   : normalized POSITION fails closed
+   self-test |   ok   : sparse POSITION fails closed
+   self-test |   ok   : nonfinite POSITION fails closed
+   self-test |   ok   : nonidentity node transforms fail closed
+   self-test |   ok   : wrong scene roots fail closed
+   self-test | SELF-TEST PASS — the ordinance gate fires when broken (4 cases)
+
+[1m== the freight shed's cargo openings set out once and are read three times[0m
+F1's cargo openings
+
+  ok    a cargo door lets F1 reach the bottom of its own 10-13 ft eave band   — eave_floor 2.43 m vs the band's 3.048 m
+  ok    …which the wagon door it replaces did not   — wagon floor 3.08 m
+  ok    a cargo opening is wider than a stable door and narrower than a wagon's   — 2.2 m clear
+  ok    …and lower than both the wagon door and the wall it stands in   — 2.35 m clear
+  ok    the frames and the holes in the boarding are the same rectangles   — frames [(1.187, 3.3870000000000005), (4.734, 6.934)] vs holes [(1.187, 3.3870000000000005), (4.734, 6.934)]
+  ok    a two-bay shed has two openings and not one   — 2 span(s)
+  ok    the piers at the corners and between the bays are equal   — 1.0270 / 1.0270 / 1.0270 m
+  ok    no opening runs off the end of its elevation
+  ok    a single door still stands in the middle of its wall   — (3.6305, 4.4905)
+  ok    three cargo bays on F1's narrowest front are refused
+  ok    two wagon doors are refused on a front two cargo doors fit
+  ok    half a doorway is refused
+  ok    two cargo bays build on every F1 front from the band's median up   — median front 7.0104 m, top 8.5344 m
+
+F1's cargo openings OK — 2.2 x 2.35 m clear, eave floor 2.43 m
+
+[1m== W1's forge stack clears the by-law on every plan its family band admits[0m
+THE FORGE STACK (T-1680)
+
+  ok    every W1 plan in the band stands its head inside the 18 in - 4 ft bracket   — least 0.780 m above the apex, floor 0.457 m
+  ok    the stack is three blocks — hearth, flue, head   — 3 box(es)
+  ok    the flue gathers in from the hearth on both axes   — hearth (0.72, 1.3), flue (0.6, 0.72)
+  ok    the head oversails the flue   — flue 0.72 m, head 0.88 m across the wall
+  ok    the hearth stands on the ground
+  ok    a gable's stack takes an end wall on the ridge's axis   — 9.0x7.0 -> left, 7.0x9.0 -> back
+  ok    the stack never stands on the wall the main door is cut into   — back and front tried in turn
+  ok    a chimney on a privy is refused   — chimneys 1 on a 2
+  ok    a second flue is refused   — chimneys 2 outside 0
+  ok    a fractional count is refused   — chimneys True is not a whole number
+  ok    a stack with no wall to stand against is refused   — chimneys 1, but every elevation this stack could stand against is open (
+  ok    a record that counts no chimney gets no stack
+
+W1's forge stack OK — head 0.780 m clear of the apex at the tightest plan in the band
+
+[1m== the shop-bay counts read as the specification's own words[0m
+135 committed frame_storefront phase(s); 8 family bay range(s) in the crosswalk
+
+  ok    the crosswalk still names a bay count beside a centre door — witnesses ['D4', 'H1']
+  ok    D4's centre-door bay counts are odd, so the door is one of them — 3-5
+  ok    H1's centre-door bay counts are odd, so the door is one of them — 5-5
+  ok    the door-exclusive reading contradicts every witness it is tried on — 2 witness(es)
+  ok    every storefront out of its family's bay band has that family on the record — 45 in band
+  ok    carpenter_south_water_store: the floor is one the frontage forced, not the rule skipped — front 7.62 m, one window and the door is 42.7% of it
+  ok    frederick_thomas_shop: the floor is one the frontage forced, not the rule skipped — front 9.14 m, one window and the door is 35.6% of it
+  ok    goss_cobb_saddlery: the floor is one the frontage forced, not the rule skipped — front 9.14 m, one window and the door is 35.6% of it
+  ok    inf_grocery_west: the floor is one the frontage forced, not the rule skipped — front 6.10 m, one window and the door is 53.3% of it
+  ok    john_holbrook_store: the floor is one the frontage forced, not the rule skipped — front 9.14 m, one window and the door is 35.6% of it
+  ok    pruyne_kimball_drugstore: the floor is one the frontage forced, not the rule skipped — front 7.62 m, one window and the door is 42.7% of it
+  ok    recon_1835_blk_lake_clark_c1_01: the floor is one the frontage forced, not the rule skipped — front 5.34 m, one window and the door is 60.8% of it
+  ok    recon_1835_blk_lake_clark_c2_02: the floor is one the frontage forced, not the rule skipped — front 6.17 m, one window and the door is 52.7% of it
+  ok    recon_1835_blk_lake_clark_c3_03: the floor is one the frontage forced, not the rule skipped — front 6.53 m, one window and the door is 49.8% of it
+  ok    recon_1835_blk_lake_franklin_c2_01: the floor is one the frontage forced, not the rule skipped — front 6.14 m, one window and the door is 53.0% of it
+  ok    recon_1835_blk_lake_market_c2_01: the floor is one the frontage forced, not the rule skipped — front 6.08 m, one window and the door is 53.5% of it
+  ok    recon_1835_blk_randolph_clark_c2_01: the floor is one the frontage forced, not the rule skipped — front 6.50 m, one window and the door is 50.0% of it
+  ok    recon_1835_blk_south_water_clark_c2_06: the floor is one the frontage forced, not the rule skipped — front 5.75 m, one window and the door is 56.5% of it
+  ok    recon_1835_blk_south_water_dearborn_c1_08: the floor is one the frontage forced, not the rule skipped — front 5.30 m, one window and the door is 61.3% of it
+  ok    recon_1835_blk_south_water_dearborn_c2_07: the floor is one the frontage forced, not the rule skipped — front 6.38 m, one window and the door is 51.0% of it
+  ok    recon_1835_blk_south_water_dearborn_c3_01: the floor is one the frontage forced, not the rule skipped — front 6.24 m, one window and the door is 52.1% of it
+  ok    recon_1835_blk_south_water_dearborn_c3_02: the floor is one the frontage forced, not the rule skipped — front 5.74 m, one window and the door is 56.7% of it
+  ok    recon_1835_blk_south_water_franklin_c2_08: the floor is one the frontage forced, not the rule skipped — front 6.41 m, one window and the door is 50.7% of it
+  ok    recon_1835_blk_south_water_franklin_c2_09: the floor is one the frontage forced, not the rule skipped — front 6.04 m, one window and the door is 53.9% of it
+  ok    recon_1835_blk_south_water_franklin_c2_10: the floor is one the frontage forced, not the rule skipped — front 5.88 m, one window and the door is 55.3% of it
+  ok    recon_1835_blk_south_water_lasalle_c1_08: the floor is one the frontage forced, not the rule skipped — front 5.59 m, one window and the door is 58.1% of it
+  ok    recon_1835_blk_south_water_lasalle_c2_11: the floor is one the frontage forced, not the rule skipped — front 5.72 m, one window and the door is 56.8% of it
+  ok    recon_1835_blk_south_water_lasalle_c3_12: the floor is one the frontage forced, not the rule skipped — front 6.08 m, one window and the door is 53.5% of it
+  ok    recon_1835_blk_south_water_lasalle_c3_13: the floor is one the frontage forced, not the rule skipped — front 5.78 m, one window and the door is 56.3% of it
+  ok    recon_1835_blk_south_water_wells_c2_01: the floor is one the frontage forced, not the rule skipped — front 5.79 m, one window and the door is 56.1% of it
+  ok    recon_1835_blk_south_water_wells_c3_02: the floor is one the frontage forced, not the rule skipped — front 6.45 m, one window and the door is 50.4% of it
+  ok    recon_1835_canal_trade_c3_001: the floor is one the frontage forced, not the rule skipped — front 6.02 m, one window and the door is 54.0% of it
+  ok    recon_1835_core_c1_004: the floor is one the frontage forced, not the rule skipped — front 4.88 m, one window and the door is 66.6% of it
+  ok    recon_1835_core_c1_008: the floor is one the frontage forced, not the rule skipped — front 5.35 m, one window and the door is 60.7% of it
+  ok    recon_1835_core_c1_012: the floor is one the frontage forced, not the rule skipped — front 4.95 m, one window and the door is 65.7% of it
+  ok    recon_1835_core_c1_015: the floor is one the frontage forced, not the rule skipped — front 5.11 m, one window and the door is 63.6% of it
+  ok    recon_1835_core_c1_019: the floor is one the frontage forced, not the rule skipped — front 5.24 m, one window and the door is 62.0% of it
+  ok    recon_1835_core_c1_023: the floor is one the frontage forced, not the rule skipped — front 5.59 m, one window and the door is 58.2% of it
+  ok    recon_1835_core_c1_027: the floor is one the frontage forced, not the rule skipped — front 5.52 m, one window and the door is 58.9% of it
+  ok    recon_1835_core_c1_031: the floor is one the frontage forced, not the rule skipped — front 5.42 m, one window and the door is 60.0% of it
+  ok    recon_1835_core_c1_035: the floor is one the frontage forced, not the rule skipped — front 5.52 m, one window and the door is 58.9% of it
+  ok    recon_1835_core_c1_039: the floor is one the frontage forced, not the rule skipped — front 5.76 m, one window and the door is 56.4% of it
+  ok    recon_1835_core_c1_043: the floor is one the frontage forced, not the rule skipped — front 5.30 m, one window and the door is 61.4% of it
+  ok    recon_1835_core_c1_047: the floor is one the frontage forced, not the rule skipped — front 5.35 m, one window and the door is 60.8% of it
+  ok    recon_1835_core_c1_051: the floor is one the frontage forced, not the rule skipped — front 4.90 m, one window and the door is 66.4% of it
+  ok    recon_1835_core_c1_055: the floor is one the frontage forced, not the rule skipped — front 5.54 m, one window and the door is 58.7% of it
+  ok    recon_1835_core_c1_059: the floor is one the frontage forced, not the rule skipped — front 5.84 m, one window and the door is 55.7% of it
+  ok    recon_1835_core_c2_001: the floor is one the frontage forced, not the rule skipped — front 6.50 m, one window and the door is 50.0% of it
+  ok    recon_1835_core_c2_005: the floor is one the frontage forced, not the rule skipped — front 5.78 m, one window and the door is 56.3% of it
+  ok    recon_1835_core_c2_007: the floor is one the frontage forced, not the rule skipped — front 6.12 m, one window and the door is 53.1% of it
+  ok    recon_1835_core_c2_010: the floor is one the frontage forced, not the rule skipped — front 6.53 m, one window and the door is 49.8% of it
+  ok    recon_1835_core_c2_014: the floor is one the frontage forced, not the rule skipped — front 5.84 m, one window and the door is 55.6% of it
+  ok    recon_1835_core_c2_017: the floor is one the frontage forced, not the rule skipped — front 6.09 m, one window and the door is 53.4% of it
+  ok    recon_1835_core_c2_020: the floor is one the frontage forced, not the rule skipped — front 5.77 m, one window and the door is 56.4% of it
+  ok    recon_1835_core_c2_022: the floor is one the frontage forced, not the rule skipped — front 6.54 m, one window and the door is 49.8% of it
+  ok    recon_1835_core_c2_025: the floor is one the frontage forced, not the rule skipped — front 6.05 m, one window and the door is 53.8% of it
+  ok    recon_1835_core_c2_028: the floor is one the frontage forced, not the rule skipped — front 5.75 m, one window and the door is 56.6% of it
+  ok    recon_1835_core_c2_030: the floor is one the frontage forced, not the rule skipped — front 6.03 m, one window and the door is 53.9% of it
+  ok    recon_1835_core_c2_033: the floor is one the frontage forced, not the rule skipped — front 6.48 m, one window and the door is 50.1% of it
+  ok    recon_1835_core_c2_036: the floor is one the frontage forced, not the rule skipped — front 6.49 m, one window and the door is 50.1% of it
+  ok    recon_1835_core_c2_038: the floor is one the frontage forced, not the rule skipped — front 5.98 m, one window and the door is 54.4% of it
+  ok    recon_1835_core_c2_041: the floor is one the frontage forced, not the rule skipped — front 5.82 m, one window and the door is 55.9% of it
+  ok    recon_1835_core_c2_044: the floor is one the frontage forced, not the rule skipped — front 6.29 m, one window and the door is 51.7% of it
+  ok    recon_1835_core_c2_046: the floor is one the frontage forced, not the rule skipped — front 6.01 m, one window and the door is 54.1% of it
+  ok    recon_1835_core_c2_049: the floor is one the frontage forced, not the rule skipped — front 6.43 m, one window and the door is 50.6% of it
+  ok    recon_1835_core_c2_052: the floor is one the frontage forced, not the rule skipped — front 5.84 m, one window and the door is 55.7% of it
+  ok    recon_1835_core_c2_054: the floor is one the frontage forced, not the rule skipped — front 6.02 m, one window and the door is 54.0% of it
+  ok    recon_1835_core_c2_057: the floor is one the frontage forced, not the rule skipped — front 6.03 m, one window and the door is 53.9% of it
+  ok    recon_1835_core_c3_002: the floor is one the frontage forced, not the rule skipped — front 6.30 m, one window and the door is 51.6% of it
+  ok    recon_1835_core_c3_006: the floor is one the frontage forced, not the rule skipped — front 5.76 m, one window and the door is 56.4% of it
+  ok    recon_1835_core_c3_009: the floor is one the frontage forced, not the rule skipped — front 6.53 m, one window and the door is 49.8% of it
+  ok    recon_1835_core_c3_011: the floor is one the frontage forced, not the rule skipped — front 6.53 m, one window and the door is 49.8% of it
+  ok    recon_1835_core_c3_013: the floor is one the frontage forced, not the rule skipped — front 5.84 m, one window and the door is 55.6% of it
+  ok    recon_1835_core_c3_016: the floor is one the frontage forced, not the rule skipped — front 6.50 m, one window and the door is 50.0% of it
+  ok    recon_1835_core_c3_018: the floor is one the frontage forced, not the rule skipped — front 5.89 m, one window and the door is 55.2% of it
+  ok    recon_1835_core_c3_021: the floor is one the frontage forced, not the rule skipped — front 5.96 m, one window and the door is 54.5% of it
+  ok    recon_1835_core_c3_024: the floor is one the frontage forced, not the rule skipped — front 6.05 m, one window and the door is 53.7% of it
+  ok    recon_1835_core_c3_026: the floor is one the frontage forced, not the rule skipped — front 6.16 m, one window and the door is 52.8% of it
+  ok    recon_1835_core_c3_029: the floor is one the frontage forced, not the rule skipped — front 5.90 m, one window and the door is 55.1% of it
+  ok    recon_1835_core_c3_032: the floor is one the frontage forced, not the rule skipped — front 6.06 m, one window and the door is 53.7% of it
+  ok    recon_1835_core_c3_034: the floor is one the frontage forced, not the rule skipped — front 5.78 m, one window and the door is 56.3% of it
+  ok    recon_1835_core_c3_037: the floor is one the frontage forced, not the rule skipped — front 5.99 m, one window and the door is 54.3% of it
+  ok    recon_1835_core_c3_040: the floor is one the frontage forced, not the rule skipped — front 6.51 m, one window and the door is 50.0% of it
+  ok    recon_1835_core_c3_042: the floor is one the frontage forced, not the rule skipped — front 6.27 m, one window and the door is 51.8% of it
+  ok    recon_1835_core_c3_045: the floor is one the frontage forced, not the rule skipped — front 6.53 m, one window and the door is 49.8% of it
+  ok    recon_1835_core_c3_048: the floor is one the frontage forced, not the rule skipped — front 6.21 m, one window and the door is 52.3% of it
+  ok    recon_1835_core_c3_050: the floor is one the frontage forced, not the rule skipped — front 6.31 m, one window and the door is 51.5% of it
+  ok    recon_1835_core_c3_053: the floor is one the frontage forced, not the rule skipped — front 6.11 m, one window and the door is 53.2% of it
+  ok    recon_1835_core_c3_056: the floor is one the frontage forced, not the rule skipped — front 5.81 m, one window and the door is 55.9% of it
+  ok    recon_1835_core_c3_058: the floor is one the frontage forced, not the rule skipped — front 6.30 m, one window and the door is 51.6% of it
+  ok    recon_1835_gifford_c1_010: the floor is one the frontage forced, not the rule skipped — front 6.40 m, one window and the door is 50.8% of it
+  ok    recon_1835_gifford_c2_001: the floor is one the frontage forced, not the rule skipped — front 6.40 m, one window and the door is 50.8% of it
+  ok    recon_1835_gifford_c2_009: the floor is one the frontage forced, not the rule skipped — front 5.80 m, one window and the door is 56.1% of it
+  ok    recon_1835_gifford_c2_011: the floor is one the frontage forced, not the rule skipped — front 4.90 m, one window and the door is 66.4% of it
+  ok    recon_1835_gifford_c2_016: the floor is one the frontage forced, not the rule skipped — front 4.60 m, one window and the door is 70.7% of it
+  ok    recon_1835_gifford_c3_002: the floor is one the frontage forced, not the rule skipped — front 7.60 m, one window and the door is 42.8% of it
+  ok    recon_1835_gifford_c3_003: the floor is one the frontage forced, not the rule skipped — front 7.60 m, one window and the door is 42.8% of it
+  ok    recon_1835_gifford_c3_005: the floor is one the frontage forced, not the rule skipped — front 7.30 m, one window and the door is 44.5% of it
+  ok    recon_1835_gifford_c3_006: the floor is one the frontage forced, not the rule skipped — front 7.30 m, one window and the door is 44.5% of it
+  ok    recon_1835_gifford_c3_007: the floor is one the frontage forced, not the rule skipped — front 7.60 m, one window and the door is 42.8% of it
+  ok    recon_1835_gifford_c3_008: the floor is one the frontage forced, not the rule skipped — front 7.60 m, one window and the door is 42.8% of it
+  ok    recon_1835_gifford_c3_012: the floor is one the frontage forced, not the rule skipped — front 5.40 m, one window and the door is 60.2% of it
+  ok    recon_1835_gifford_c3_013: the floor is one the frontage forced, not the rule skipped — front 5.50 m, one window and the door is 59.1% of it
+  ok    recon_1835_gifford_c3_014: the floor is one the frontage forced, not the rule skipped — front 5.60 m, one window and the door is 58.1% of it
+  ok    recon_1835_gifford_c3_015: the floor is one the frontage forced, not the rule skipped — front 5.30 m, one window and the door is 61.3% of it
+  ok    recon_1835_gifford_c3_017: the floor is one the frontage forced, not the rule skipped — front 5.60 m, one window and the door is 58.1% of it
+  ok    recon_1835_north_c3_064: the floor is one the frontage forced, not the rule skipped — front 6.37 m, one window and the door is 51.0% of it
+  ok    recon_1835_north_c3_066: the floor is one the frontage forced, not the rule skipped — front 6.16 m, one window and the door is 52.8% of it
+  ok    recon_1835_south_c3_015: the floor is one the frontage forced, not the rule skipped — front 6.41 m, one window and the door is 50.7% of it
+  ok    recon_1835_south_c3_040: the floor is one the frontage forced, not the rule skipped — front 5.86 m, one window and the door is 55.5% of it
+  ok    recon_1835_west_007: the floor is one the frontage forced, not the rule skipped — front 4.88 m, one window and the door is 66.7% of it
+  ok    recon_1835_west_020: the floor is one the frontage forced, not the rule skipped — front 6.10 m, one window and the door is 53.3% of it
+  ok    recon_1835_blk_south_water_franklin_c4_01: the count it states is inside C4's authored band — 4 facade bays vs 4-6
+  ok    recon_1835_blk_south_water_franklin_c4_01: the frontage holds the count it states — 6.502 m of opening on a 9.319 m front leaves 1.408 m each end, minimum 0.60 m
+  ok    recon_1835_canal_trade_c4_002: the frontage holds the count it states — 6.502 m of opening on a 9.563 m front leaves 1.530 m each end, minimum 0.60 m
+  ok    recon_1835_north_c4_067: the count it states is inside C4's authored band — 4 facade bays vs 4-6
+  ok    recon_1835_north_c4_067: the frontage holds the count it states — 6.502 m of opening on a 9.622 m front leaves 1.560 m each end, minimum 0.60 m
+
+  3 front(s) state their own count, so the 45% default did not decide them:
+        recon_1835_blk_south_water_franklin_c4_01 C4: 4 facade bays, 69.8% of the front; the default would have said 2 (floor_within_fraction)
+        recon_1835_canal_trade_c4_002 : 4 facade bays, 68.0% of the front; the default would have said 2 (floor_within_fraction)
+        recon_1835_north_c4_067 C4: 4 facade bays, 67.6% of the front; the default would have said 2 (floor_within_fraction)
+
+  107 front(s) reach the floor, 96 of them OVER the 45% ceiling: 49.8% to 70.7% of the frontage in opening
+
+shop-bay reading OK — 45 storefront(s) inside their authored band, 3 of them on a count the record states, 107 on the floor (96 of them over the ceiling), 2 crosswalk witness(es) for the door-inclusive reading
+
+[1m== …and the executor's own refusals still fire on an unbuildable deal[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   self-test: ok
+
+[1m== …and the derivation, both gates and the ruling's own record still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | 20 of 20 assertion(s) pass
+
+[1m== the North Division's timber stands on the waterline, and its ground reaches the memo's line[0m
+
+[1m== the corporate boundary of 7 November 1833 still re-derives, and decides nobody by extrapolation[0m
+OK: the corporate boundary of 7 November 1833 re-derives from the committed streets and the committed shoreline — 43 vertices, 218.2 ha, 712 structure(s) inside it and 60 outside, and no extrapolated leg decides one of them.
+
+[1m== the slough crossing spans open water, and nothing else stands in the cut[0m
+slough_log_bridge: 4.80 m of open water under an 8.0 m span, abutments dry, the reach to the river unbroken, nothing damming the course, nothing else rooted in the cut
+lasalle_slough_crossing: 5.55 m of open water under an 12.0 m span, abutments dry, the reach to the river unbroken, nothing damming the course, nothing else rooted in the cut
+north_water_slough_crossing: 6.65 m of open water under an 12.0 m span, abutments dry, the reach to the river unbroken, nothing damming the course, nothing else rooted in the cut
+
+[1m== no building has newly been drawn standing in a platted street[0m
+   6 cleared and 1 shallower than the baseline — re-run with --write-baseline to bank the repair
+
+[1m== north water street is still the line its own derivation produces, and still dry[0m
+north_water: derived line committed, 26 bends, one in water and it is north_water_slough_crossing's deck midpoint
+  clearance: the open reach clears 11.5 m, and the two ends 5.0 m -- the terminus at the fork and the crossing's approaches (T-0372)
+
+[1m== the North Division tier is still the wedge the plat letters, and still refuses to publish a northing[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | measure_north_division_tier_depth.py --self-test
+   self-test | 
+   self-test |   ok    the northing fit lands on the easting fit's scale, within 0.1 % — two axes, seven controls, no shared arithmetic
+   self-test |   ok    every fit control corridor is reproduced within 2 m
+   self-test |   ok    each control's drawn corridor is an 80 ft street within 1.2 m
+   self-test |   ok    the lower lot row comes out the 180 ft the sheet letters in every block, within 5 ft — the check that the fit survives its extrapolation
+   self-test |   ok    ...and to 1 ft in the mean
+   self-test |   ok    the lower row is the CONSTANT one: it varies by under 8 ft across the tier
+   self-test |   ok    the upper row is the WEDGE: it grows by more than 50 ft, west to east, monotonically
+   self-test |   ok    so the tier IS a wedge — 117 m deep at Franklin, 131 m at Wolcott — and the swing T-1436 called an error is the plat's own
+   self-test |   ok    the alley between the rows is a real alley, 18-24 ft in every block
+   self-test |   ok    the south face is ONE straight line across those five blocks, to half a metre
+   self-test |   ok    the North Branch block does NOT sit on it, which is why it is held out
+   self-test |   ok    the held-out Kinzie line is MISSED, by more than 10 m at its worst — the shear that forbids publishing absolute northings up here
+   self-test |   ok    ...and the miss runs with easting, monotonically, which is what makes it a shear and not scatter
+   self-test |   ok    block 1's lettered 260 is the upper row PLUS the alley, within 3 ft
+   self-test |   ok    ...and 260 + 180 closes on the drawn total within 6 ft
+   self-test |   ok    the reading records that block 6's middle lines are NOT readable, and why
+   self-test |   ok    the reading states it publishes depths, not northings
+   self-test | 
+   self-test | self-test OK — every assertion holds
+
+[1m== no principal frontage is more uniform than the record it reconstructs[0m
+no principal frontage is more uniform than its own record (3 principal street(s) measured)
+
+[1m== the platted deal's roofs still name the keepers it seated there[0m
+OK: 218 roof(s) across south_water, randolph, lake, washington, west, indiana_north, school_section_tier name the keeper the platted deal seated there, 12 refused in writing and 0 owed to nobody
+
+[1m== the group rows add up by division too, and every division over one declares it[0m
+
+   the matrix adds up by group and by division; 40 of the 40 (group, division) cells hold roofs they have room for, and the 0 that do not are declared, at 0 roof(s) between them.
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | SELF-TEST: the storey count is truncated again; the C2 checks must fire.
+   self-test |   ok   thirty-six committed C2 records state a story-and-a-half
+   self-test |   FAIL ...and every one of them RESOLVES at 1.5, not at 1 — recon_1835_blk_lake_clark_c2_02=1, recon_1835_blk_lake_franklin_c2_01=1, recon_1835_blk_lake_market_c2_01=1, recon_1835_blk_randolph_clark_c2_01=1, recon_1835_blk_south_water_clark_c2_06=1, recon_1835_blk_south_water_dearborn_c2_07=1, recon_1835_blk_south_water_franklin_c2_08=1, recon_1835_blk_south_water_franklin_c2_09=1, recon_1835_blk_south_water_franklin_c2_10=1, recon_1835_blk_south_water_lasalle_c2_11=1, recon_1835_blk_south_water_wells_c2_01=1, recon_1835_core_c2_001=1, recon_1835_core_c2_005=1, recon_1835_core_c2_007=1, recon_1835_core_c2_010=1, recon_1835_core_c2_014=1, recon_1835_core_c2_017=1, recon_1835_core_c2_020=1, recon_1835_core_c2_022=1, recon_1835_core_c2_025=1, recon_1835_core_c2_028=1, recon_1835_core_c2_030=1, recon_1835_core_c2_033=1, recon_1835_core_c2_036=1, recon_1835_core_c2_038=1, recon_1835_core_c2_041=1, recon_1835_core_c2_044=1, recon_1835_core_c2_046=1, recon_1835_core_c2_049=1, recon_1835_core_c2_052=1, recon_1835_core_c2_054=1, recon_1835_core_c2_057=1, recon_1835_gifford_c2_001=1, recon_1835_gifford_c2_009=1, recon_1835_gifford_c2_011=1, recon_1835_gifford_c2_016=1
+   self-test |   FAIL ...and none of them cuts its shopfront through the attic floor — [('recon_1835_blk_lake_clark_c2_02', 3.05, 3.0), ('recon_1835_blk_lake_franklin_c2_01', 2.998, 2.588), ('recon_1835_blk_lake_market_c2_01', 3.05, 2.774), ('recon_1835_blk_randolph_clark_c2_01', 3.05, 2.739), ('recon_1835_blk_south_water_clark_c2_06', 3.05, 2.731), ('recon_1835_blk_south_water_dearborn_c2_07', 3.05, 2.773), ('recon_1835_blk_south_water_franklin_c2_08', 3.05, 2.923), ('recon_1835_blk_south_water_franklin_c2_09', 3.031, 2.621), ('recon_1835_blk_south_water_franklin_c2_10', 3.05, 2.927), ('recon_1835_blk_south_water_lasalle_c2_11', 3.05, 2.679), ('recon_1835_blk_south_water_wells_c2_01', 3.05, 2.99), ('recon_1835_core_c2_001', 3.05, 2.648), ('recon_1835_core_c2_005', 3.05, 2.95), ('recon_1835_core_c2_007', 3.05, 2.831), ('recon_1835_core_c2_010', 2.904, 2.494), ('recon_1835_core_c2_014', 3.05, 2.644), ('recon_1835_core_c2_017', 2.986, 2.576), ('recon_1835_core_c2_020', 3.05, 2.834), ('recon_1835_core_c2_022', 3.036, 2.626), ('recon_1835_core_c2_025', 3.05, 2.733), ('recon_1835_core_c2_028', 3.05, 2.749), ('recon_1835_core_c2_030', 3.05, 2.733), ('recon_1835_core_c2_033', 3.05, 2.737), ('recon_1835_core_c2_036', 3.05, 3.006), ('recon_1835_core_c2_038', 2.914, 2.504), ('recon_1835_core_c2_041', 3.05, 2.752), ('recon_1835_core_c2_044', 3.05, 2.733), ('recon_1835_core_c2_046', 2.973, 2.563), ('recon_1835_core_c2_049', 3.05, 2.955), ('recon_1835_core_c2_052', 3.05, 2.915), ('recon_1835_core_c2_054', 2.909, 2.499), ('recon_1835_core_c2_057', 2.901, 2.491), ('recon_1835_gifford_c2_001', 2.947, 2.537), ('recon_1835_gifford_c2_009', 3.05, 2.717), ('recon_1835_gifford_c2_011', 3.05, 3.007), ('recon_1835_gifford_c2_016', 3.05, 2.684)]
+   self-test |   ok   the 1.5-storey eave floor still carries a shop opening
+   self-test |   ok   ...and one centimetre under it does not
+   self-test |   ok   a record with no shopfront is not held to the shopfront's floor
+   self-test |   ok   C1, C2 and C3 front their gables, as their entries say
+   self-test |   ok   C4 does NOT — its entry offers a side gable or a hip
+   self-test |   ok   the question is not asked of a family it is not about
+   self-test |   ok   the committed C4 record no longer fronts its gable
+   self-test |   ok   builds: a hip over a two-storey store (C4's own levels)
+   self-test |   ok   refused: a hip over one storey
+   self-test |   ok   refused: a hip over a store-residence
+   self-test |   ok   no STORE record carries a hoist door — C3's note forbids inferring one from height
+   self-test |   ok   builds: a hoist door on a two-storey gable with a goods door
+   self-test |   ok   refused: a hoist door over one storey
+   self-test |   ok   refused: a hoist door with no goods door
+   self-test |   ok   refused: a hoist door under a hip, which has no gable to hang it in
+   self-test |   ok   refused: a hoist door whose loading side is an eaves wall — the beam has no gable
+   self-test |   ok   builds: ...and the same record with the goods door moved to the gable it has
+   self-test |   ok   every committed F2 record could carry the hoist its entry offers
+   self-test |   ok   …and every one of them does carry it, which is what L280 records
+   self-test |   ok   knee_wall_m and hoist_door are declared consumed
+   self-test | 
+   self-test | 2 check(s) FAILED
+   self-test | self-test OK — the assertions fire when 1.5 storeys is read as 1.
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   fires  2 a read declaration the renderer no longer contains
+   self-test |   fires  3 an unread figure the renderer reads
+   self-test |   fires  4 a new figure nobody reads
+   self-test |   fires  5 a banked figure that left the data
+   self-test |   fires  6 a banked count that moved in a finished layer (flora/manifest:vocabulary.forms_unimplemented)
+   self-test |   fires  3a the renderer opens a layer declared unread
+   self-test |   fires  3a a layer with declared reads that nothing opens
+   self-test |   quiet  6 a banked count that moved in a layer still being written (residents/household:arrival_year.replaceable_by.kind) — must not fire
+   self-test |   ok     the comment stripper removes a line comment
+   self-test |   ok     the comment stripper keeps a string that looks like one
+   self-test |   ok     the comment stripper removes a block comment
+   self-test |   ok     the renderer text no longer contains the comment that names an unread field
+   self-test |   ok     the reverse scan sees a read it should see
+   self-test |   ok     the reverse scan does not see a field nobody reads
+   self-test |   ok     the parent-qualified form is used for an ambiguous leaf
+   self-test |   ok     destination derivation does not claim an occupation provenance read
+   self-test |   ok     occupation provenance remains detectable in both access forms
+   self-test |   ok     the layer scan sees the layer the renderer does open
+   self-test |   ok     every declared layer is a layer this file walks
+   self-test |   ok     the layer scan does not see a layer a source does not open
+   self-test | SELF-TEST PASS
+
+[1m== the fort's stockade is still pointed[0m
+  ok    the pickets are pointed — 0.312 m of head, 8.4 % of a 3.7 m picket
+  ok    759 posts carry one apex each (4554 verts, 6 per post)
+  ok    the point is CUT FROM the picket, not stacked on it — mesh 3.7 m against the record's 3.7 m (reconstructed)
+
+[1m== the ways the fort plates draw are still the ways the town was built to[0m
+
+[1m== the NA Wright registration's adjudication still matches its own measurement[0m
+OK: data/traces/gcp/wright_1834_nara_hup_fit_adjudication.json matches its own measurement (4 models, 9 traces)
+
+[1m== 1871 research overlay preserves the original map pixels and current plan[0m
+geography-features-1871.svg is current
+
+[1m== 1871 buildings, crossings and generated surfaces are spatially coherent[0m
+1871 context PASS: 38,598 footprints, 17 kits, 22 walkable bridges, 523 supported quay bays; visible floor agreement, safe bank access, field support, exclusion masks, non-overlap, 30mm mesh agreement, provenance and every generated hash verified
+
+[1m== Jaunt schema, destinations and reachable state graph (T-1253)[0m
+JAUNTS PASS — 25 jaunts; 38709 catalog bytes
+JAUNTS PASS — 145 jaunts; 151074 catalog bytes
+JAUNTS PASS — 20 jaunts; 29112 catalog bytes
+JAUNTS PASS — 106 jaunts; 127360 catalog bytes
+
+[1m== 1904 jaunt stops at torn-down houses say when (demolition notes)[0m
+JAUNT DEMOLITIONS PASS — 172 1904 stops at torn-down houses each give the year, with a claim
+
+[1m== Glessner's Prairie lights stand on HABS sheet 6, Taylor 2135 refitted on them (T-2858)[0m
+Glessner's Prairie front stands on sheet 6, Taylor 2135 refitted
+
+[1m== cloud play drag look: ?look=drag turns by dragging, asks for no lock (T-3794)[0m
+test_drag_look: under ?look=drag the view turns by dragging, no lock is asked for, a plain click stays a click
+
+[1m== the 1812 ground mesh meets its heightfield (T-2003)[0m
+   terrain fit — e1830_natural, against the heightfield the walker samples
+
+   mesh      vertices   compared   lattice     mean        rms         max |Δ|
+   master      608111     607261   float           0.0 mm     1.4 mm      2.5 mm
+   shipped     608111     607261   156.3 mm       -1.6 mm    46.4 mm     80.2 mm
+
+   master within 30.0 mm: yes (2.5 mm); shipped derivative 80.2 mm off on a quantised lattice, conformed at load — see R-BUG3c
+   shipped POSITION: 16-bit POSITION, which is what tools/web_derivatives.sh asks for (16) (lattice 156.3 mm)
+
+[1m== …and the anchor-ground rules still hold on synthetic ground[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | measure_anchors self-test: all rules hold
+
+[1m== ticket queue (faults in the tickets repo are reported, not charged to this diff)[0m
+ticket queue OK — 3693 tickets, 43 in the queue, 1 waiting on the owner
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | self-test: each assertion, broken deliberately
+   self-test |   caught  a derivative with no master — assets/web/ghost__phase.glb has no master in assets/gltf — the site ships geometry the dataset n
+   self-test |   caught  a master with no derivative — assets/gltf/orphan__phase.glb has no derivative in assets/web — the site cannot ship a building 
+   self-test |   caught  the shipped file was simplified — agency_striker_log_house__log_1830.glb: the master has 458 triangles and the shipped file has 44
+   self-test |   caught  the shipped file lost its structure_id — agency_striker_log_house__log_1830.glb: node names, node extras or mesh names differ between the
+   self-test |   caught  the shipped file lost _CONFIDENCE — agency_striker_log_house__log_1830.glb: the shipped file lost _CONFIDENCE, which docs/GLB-CONTRA
+   self-test |   caught  the building collapsed to a two-metre box — agency_striker_log_house__log_1830.glb: the shipped bounding box is 0.2 mm from the master's, 80
+   self-test |   caught  compression made the shipped file bigger than its master — agency_striker_log_house__log_1830.glb: the shipped derivative is 46,553 bytes and the master it
+   self-test |   held  the epoch exclusion: terrain__e1830_natural.glb grown past its master fires nothing (R-W6 owns that file's bit depth)
+   self-test |   caught  a new asset loses its material names — agency_striker_log_house__log_1830.glb: the shipped file's materials do not resolve to the maste
+   self-test |   skipped  a banked asset was repaired and not banked — nothing in this tree to mutate
+   self-test |   caught  a master was copied over its compressed derivative — agency_striker_log_house__log_1830.glb: assets/web/agency_striker_log_house__log_1830.glb is byt
+   self-test |   caught  a decided passthrough was regenerated and not banked — first_fort_dearborn_parade__first_fort_1803.glb: banked in web_derivative_baseline.json as a dec
+   self-test |   caught  the master was rebuilt after the derivative was made — agency_striker_log_house__log_1830.glb: the shipped derivative was made from a master with sha25
+   self-test |   caught  a derivative nothing recorded a master for — agency_striker_log_house__log_1830.glb: nothing records which master assets/web/agency_striker_l
+   self-test |   caught  a textured derivative shipped its images as JPEG — agency_striker_log_house__log_1830.glb: the shipped derivative carries 3 PNG/JPEG image(s), whic
+   self-test | SELF-TEST PASS
+
+[1m== shared sheets: one copy, the repack exact, a changed sheet or byte refused (T-3232)[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | PASS  one sheet three GLBs share is written once (3 GLBs, 1 sheet)
+   self-test | PASS  the published bytes fall (6252 -> 4304)
+   self-test | PASS  an image one GLB holds stays embedded, the file untouched
+   self-test | PASS  the GLB names the sheet beside it
+   self-test | PASS  every block keeps its alignment
+   self-test | PASS  a versioned GLB reaches the one sheet up the tree
+   self-test | PASS  the gate reads every rewrite back to its source (clean)
+   self-test | PASS  a sheet whose bytes changed is refused
+   self-test | PASS  a repack that loses a mesh byte is refused
+   self-test | PASS  a rewrite that changes what the GLB says is refused
+   self-test | PASS  a sheet nothing names is refused
+   self-test | PASS  another directory's GLBs share their own sheet beside them (2 GLBs, 1 sheet)
+   self-test | PASS  and read back to their own sources (clean)
+   self-test | PASS  without --streams a stream stays where it is
+   self-test | PASS  with --streams the shared stream ships once (2 GLBs, 1 sheet, 5800 -> 3772 bytes)
+   self-test | PASS  and each reads back to its source (clean)
+   self-test | PASS  a PNG re-deflates smaller, pixel for pixel (8292 -> 125)
+   self-test | PASS  and never grows
+   self-test | PASS  one changed pixel is not the same picture
+   self-test | PASS  the stream left the binary chunk for the sheet
+   self-test | share_glb_sheets self-test: all passed
+
+[1m== the shipped walk page: developer comments out, placeholders and raw text untouched[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | strip_page_comments self-test: ok (the source page sheds 105 comments, 22990 bytes)
+
+[1m== the bake builds the ref it was given, and the nightly still builds dev[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   ok    a dispatch against a branch bakes THAT BRANCH
+   self-test |   ok    a push to a branch bakes that branch, not dev
+   self-test |   ok    the nightly bakes dev
+   self-test |   ok    a run whose ref is main bakes dev — nothing may PR into main
+   self-test |   ok    a push to dev bakes dev
+   self-test |   ok    with no dev ref, the nightly bakes what it was given
+   self-test |   ok    with no dev ref, a dispatch bakes its own branch
+   self-test |   ok    a bare branch name is a branch name
+   self-test |   ok    refs/heads/ is stripped
+   self-test |   ok    the tiers are read from .github/pipeline.json
+   self-test |   ok    a base whose PR has merged is dead
+   self-test |   ok    …and so is one whose only PR was closed unmerged
+   self-test |   ok    …and one with several, all finished
+   self-test |   ok    a base with an open PR is live
+   self-test |   ok    …even when an earlier PR from it was closed
+   self-test |   ok    a branch that has NOT opened its PR yet is live — the T-0454 dispatch
+   self-test |   ok    dev is live and has no PR of its own — the nightly must never be skipped
+   self-test |   ok    main is a tier too, so the rule never calls the production tier dead
+   self-test |   ok    the states are read case-insensitively, as the API spells them
+   self-test |   ok    a push to a branch whose PR has merged does not start a bake
+   self-test |   ok    …nor does a dispatch against one
+   self-test |   ok    …and the decline names the ref it declined and says it is not a failure
+   self-test |   ok    a branch with an open PR still bakes
+   self-test |   ok    a branch with no PR yet still bakes — the T-0454 dispatch
+   self-test |   ok    an unanswerable PR question bakes rather than declines
+   self-test |   ok    the nightly always starts, whatever a PR question would have said
+   self-test |   ok    …a push to dev always starts
+   self-test |   ok    …a dispatch on main bakes dev and starts
+   self-test |   ok    …and none of those three asked GitHub anything
+   self-test |   ok    the workflow no longer hard-checks-out dev
+   self-test |   ok    the workflow asks this script which ref to bake
+   self-test |   ok    the PR base follows the ref that was baked, not a literal dev
+   self-test |   ok    …and the base comes from the bake job's own output
+   self-test |   ok    the workflow asks whether the baked ref is still live
+   self-test |   ok    …and open-pr refuses to open a PR into a base that is not
+   self-test |   ok    …and it asks AGAIN at the moment the PR is opened, not only at job start
+   self-test |   ok    the warranted job asks whether the bake should start at all
+   self-test |   ok    …and a decline turns the job's bake output off
+   self-test |   ok    …and a crashed or garbled answer bakes rather than declines
+   self-test |   ok    …and the bake arms auto-merge on the PR it opens
+   self-test |   ok    a push bake is gated on the branch's own diff, not just the push's
+   self-test |   ok    …and it asks with the three-dot form, which is what the branch OWNS
+   self-test |   ok    …and it is a separate job, so the Blender runner is never claimed to skip
+   self-test |   ok    …and an unanswerable diff bakes rather than skips
+   self-test | SELF-TEST PASS — the bake builds the ref it was given, the nightly still builds dev, and the workflow still asks (44 cases)
+
+[1m== a lap that could not ask never reports that it found nothing[0m
+pr-lap.sh — a lap that could not ask never reports that it found nothing
+  ok    a failed PR-list call fails the lap — exit 1
+  ok    …and says the lap could not see its PRs
+  ok    …and never claims it found nothing to do
+  ok    a genuinely empty queue is not an error — exit 0
+  ok    …and still prints the summary
+  ok    LAP_ONLY that matches nothing fails the lap — exit 1
+  ok    …and names the number it could not find
+  ok    …and says `hold` is filtered before this point — the case that cost an hour
+  ok    LAP_ONLY that matches proceeds past the guard
+  ok    no GraphQL-backed `gh pr|issue` call is left in the lap — every gh call is `gh api`
+  ok    the lap does not run check.sh itself — CI gates the push — CI is the gate
+  ok    the lap still rebuilds the derived layer somewhere — 3 call site(s)
+  ok    …on a path a CLEAN merge reaches, not only inside the conflict branch — guarded by REDERIVED, not by $REAL
+  ok    …with the mirror published BEFORE the rebuild that reads it — publish then rebuild
+  ok    …and the per-PR flag is cleared at the top of the loop, before it is set — reset@6056 set@11358
+  ok    the label filter excludes `hold` and nothing else — filters hold
+  ok    a script that cannot name its repository refuses — exit 2
+  ok    …naming `--repo owner/name` as the way to say which — ::error::/tmp/repo-name-AUnJNc/pr-lap.sh: cannot tell which repository to act on — pass --repo owner/name. The default is this checkout's or
+  ok    …and disowning $GITHUB_REPOSITORY by name, so the reason is readable
+  ok    …and it never reached the repository the environment named — no gh call at all
+  ok    nothing outside a comment reads $GITHUB_REPOSITORY — echo "::error::$0: cannot tell which repository to act on — pass --repo owner/name. The default is this checkout's origin remote and NEVER \$GITHUB_REPOSITORY (T-1655, T-1656); it resolved to '${repo}'."
+  ok    …and `--repo` is how a caller names it instead
+
+all passed
+
+[1m== the merger merges what GitHub calls clean, and nothing else[0m
+merge-ready.sh — merges what GitHub calls clean, and nothing else
+  ok    a `clean` PR is merged — api -X PUT repos/kevinrhaas/chicago/pulls/1319/merge -f merge_method=squash -f sha=deadbeefdeadbeefdeadbeefdeadbeefdeadbeef
+  ok    …by squash, as every other merge in this repo is
+  ok    …with the head sha pinned, so a push mid-read loses the race
+  ok    …and the run says so
+  ok    a clean batch PR is merged with a merge commit, never squashed — api -X PUT repos/kevinrhaas/chicago/pulls/2420/merge -f merge_method=merge -f sha=deadbeefdeadbeefdeadbeefdeadbeefdeadbeef
+  ok    a `blocked` PR is NOT merged — its gate has not passed
+  ok    …and is reported as waiting rather than skipped in silence
+  ok    a `dirty` PR is left for the lap
+  ok    …and says which tool owns it
+  ok    one clean PR among four is merged, and only it — 1 merge call(s)
+  ok    …and it is 1319
+  ok    …and the summary counts the rest honestly — merge-ready: merged=1 waiting-on-checks=2 needs-a-lap=1 refused=0 being-lapped=0
+  ok    a PR still computing is not merged
+  ok    …and it was asked more than once before giving up
+  ok    a failed PR-list call fails the run — exit 1
+  ok    …and never reports an empty queue it never saw
+  ok    a genuinely empty queue is not an error — exit 0
+  ok    …and still prints the summary
+  ok    a dry run exits cleanly — exit 0; #1319  WOULD MERGE — a pull request
+
+merge-ready: merged=1 waiting-on-checks=0 needs-a-lap=0 refused=0 being-lapped=0
+  (`clean` is GitHub's own verdict: the branch merges AND every required check passed.)
+  ok    a dry run merges nothing
+  ok    …and says what it would have done — exit 0; #1319  WOULD MERGE — a pull request
+
+merge-ready: merged=1 waiting-on-checks=0 needs-a-lap=0 refused=0 being-lapped=0
+  (`clean` is GitHub's own verdict: the branch merges AND every required check passed.)
+  ok    MERGE_ONLY that matches nothing fails the run — exit 1
+  ok    …and names the number
+  ok    …and says `hold` is filtered before this point
+  ok    …and merged nothing while failing
+  ok    drafts are filtered out of the candidate list
+  ok    `hold` is filtered out of the candidate list
+  ok    no GraphQL-backed `gh pr|issue` verb is used — the budget that fails
+  ok    the only state it merges on is `clean`
+  ok    the workflow triggers on a push to dev — a trigger that fires from dev
+  ok    …and carries no `schedule`, which would never fire from a non-default branch
+  ok    …nor `workflow_run`, which has the same default-branch restriction
+  ok    …and still offers a manual dispatch
+  ok    the watch loop disarms the -e GitHub turns on for it
+  ok    …and the blocked-count never fails the step when it counts nothing
+  ok    the label filter excludes `hold` and nothing else — filters hold
+  ok    a script that cannot name its repository refuses — exit 2
+  ok    …naming `--repo owner/name` as the way to say which — ::error::/tmp/repo-name-v7qcgG/merge-ready.sh: cannot tell which repository to act on — pass --repo owner/name. The default is this checkout
+  ok    …and disowning $GITHUB_REPOSITORY by name, so the reason is readable
+  ok    …and it never reached the repository the environment named — no gh call at all
+  ok    nothing outside a comment reads $GITHUB_REPOSITORY — echo "::error::$0: cannot tell which repository to act on — pass --repo owner/name. The default is this checkout's origin remote and NEVER \$GITHUB_REPOSITORY (T-1655, T-1656); it resolved to '${repo}'."
+  ok    …and `--repo` is how a caller names it instead
+  ok    with no --repo, the repository is the checkout’s own origin remote — api --paginate repos/kevinrhaas/chicago/pulls?state=open&base=dev&per_page=100 --jq .[] | select(.draft==false)
+  ok    …and not one call names the repository the environment named
+  ok    …and the script runs on to its own summary — exit 0
+
+all passed
+
+[1m== the tickets repo: claim is a pushed lock, done waits on the merge, ask stays in the queue[0m
+1. the claim is the lock
+  ok    run A claims T-1501
+  ok    …and the claim is on the remote at once
+  ok    run B, pulling after the push, is refused
+  ok    run A claims T-1502
+  ok    run B's stale tree still reads T-1502 open
+  ok    a stale claim of the same ticket cannot land — the push conflicts and is refused
+  ok    …and run A still holds it on the remote
+2. a dead claim is stolen
+  ok    list --workable prints a dead claim as TAKEABLE, with its age, in its queue place
+  ok    …and a fresh claim as claimed, with its age, and not takeable
+  ok    …and says a dead claim is workable and claim steals it
+  ok    the fresh claim is still protected: claim refuses it
+  ok    a dead claim whose work sits in an open PR titled with it is REFUSED, naming the PR (T-2138)
+  ok    …and the dead claim is left where it was, not stolen
+  ok    a claim from three weeks ago is stolen
+3. done is review until the PR merges
+  ok    done sets review with the PR
+  ok    …and keeps the queue line
+  ok    settle: a merged PR makes its ticket done, closed on the merge instant
+  ok    settle: …and takes its queue line
+  ok    settle: a PR closed unmerged reopens its ticket with a note
+3b. settle moves a chain on: a ticket blocked on the merged one takes its place
+  ok    settle: a ticket blocked on exactly the merged ticket reopens, with a note
+  ok    …in the merged ticket's queue line, above the line that was below it
+  ok    …while one whose block names more than the ticket stays blocked and listed
+3c. a chain whose merged ticket had lost its line opens below band 9, not at the foot
+  ok    settle: the successor of a merged ticket with no line opens at the head of the band below band 9
+4. new tickets: the folder of 250, and a collision renumbered
+  ok    new lands in the folder its number belongs to
+  ok    B minted on a stale read and was renumbered on push, not landed twice
+  ok    …and its queue line was renumbered with it
+  ok    …and front matter agrees with the file name
+5. ask keeps the ticket in the queue, and the loop steps over it
+  ok    ask: decision pending, question and options in the ticket
+  ok    ask: the ticket keeps its queue line, with its question directly under it
+  ok    list --workable leaves it out and names it as waiting on the owner
+  ok    claim refuses a ticket waiting on the owner
+  ok    once answered it is claimable, and the claim drops the question line
+  ok    tickets.json carries each ticket's path and PR url
+5b. sync: a hand edit pushes under its own message, and a dirty clone still pulls
+  ok    sync -m names the commit, and does not try to pull over the edit
+  ok    check counts an asked decision as waiting on the owner
+5c. a command commits only what it was asked to change (T-2280)
+  ok    done refuses over a local edit to a ticket it was not asked to change, naming each file
+  ok    …and pushes nothing: the remote is where it was, T-1502 still claimed
+  ok    …and discards nothing: both edits are still on disk
+  ok    an edit to the ticket the command names still rides it
+5d. --force never takes a live claim; --steal does, and says why (T-3832)
+  ok    T-1503 is a live claim of run A
+  ok    claim --force on a live claim is REFUSED
+  ok    …saying --force never takes one, and naming --steal as the way
+  ok    …and the claim on the remote is still run A's
+  ok    --steal with no --why is refused before anything is read
+  ok    --steal --why takes the live claim
+  ok    …and says so on the console, never silently
+  ok    …and the reason rides the claim's commit on the tickets repo
+6. no tickets is a failure, not a pass
+  ok    check with no tickets/ at all fails and names the fix
+
+test_ticket_repo_mode: all hold
+
+[1m== a queue line blocked on a finished ticket is refused, and a closed one's is not[0m
+
+[1m== a queue line blocked on a ticket that has finished[0m
+  ok    the check FAILS
+  ok    it names the ticket that is wrong
+  ok    it names the blocker AND that the blocker is done
+  ok    it carries the blocker's PR, which is the receipt — - T-0002-fixture.md: in the queue, blocked_on T-0001, which is done (PR #1257) — the dependency is SATISFIED, so clear the field. A stale one reads as a live block to anything choosing work.
+  ok    it says the dependency is satisfied rather than merely old
+  ok    a DONE ticket's stale blocked_on is history, and passes
+  ok    …and it is not merely unmentioned in a failing run: nothing fires at all — ticket queue OK — 3 tickets, 1 in the queue, 0 waiting on the owner
+  ok    a queue line blocked on an OPEN ticket passes — that is the field doing its job
+  ok    a blocked_on holding a QUESTION rather than an id is untouched
+
+[32mstale-block guard OK — it fires on a live queue line and stays quiet elsewhere[0m
+
+[1m== …and its own assertions fire when a member loses its owner, its gate or its reason[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | THE CLOSING SET FAILED:
+   self-test |   - resident_index: no step in tools/derived_manifest.json runs tools/no_such_tool.py, so the lap never rebuilds a member of the closing set. Add the step, or declare a written exemption here.
+   self-test |   - resident_index: tools/check.sh never runs tools/no_such_tool.py with --check, so nothing asserts this member re-derives.
+   self-test | THE CLOSING SET FAILED:
+   self-test |   - resident_index: the manifest step resolves ['chicago/4d/data/residents/index.json'], and this set says ['chicago/4d/data/town_census.json']. One of them is out of date.
+   self-test | THE CLOSING SET FAILED:
+   self-test |   - published_residents: the exemption states no reason
+   self-test | THE CLOSING SET FAILED:
+   self-test |   - resident_index: tools/check.sh never runs tools/rebuild_resident_index.py with --check, so nothing asserts this member re-derives.
+   self-test | CLOSING SET SELF-TEST PASS — 0 failure(s), 17 case(s)
+
+[1m== ...and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   ok    a block the stage owns survives the mint's re-derivation
+   self-test |   ok    a block only the stage has is carried in too
+   self-test |   ok    and it is seated where the stage seats it, so the byte comparison holds
+   self-test |   ok    the mint's own fields are untouched
+   self-test |   ok    a value NO stage marks is not carried - it is the mint's to derive
+   self-test |   ok    a record with nothing to carry comes back unchanged
+   self-test |   ok    every mint that re-derives a household still carries
+
+[1m== ...and a guessed date, a borrowed name and a rising persistence curve are refused[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   ok    a bare year is read at 1 January
+   self-test |   ok    a year and month are read at the 1st
+   self-test |   ok    a full date is read as itself
+   self-test |   ok    an unreadable date is refused rather than guessed
+   self-test |   ok    a row whose evidence brackets the scene date pins no day before it
+   self-test |   ok    a row whose evidence stops before the scene is priced off where it stops
+   self-test |   ok    a plain readable date still outranks the derived reach
+   self-test |   ok    the same household and lag redraw the same presence
+   self-test |   ok    two households of the same lag draw independently
+   self-test |   ok    persistence is 1 at the scene date and falls with the lag
+   self-test |   ok    the name key is surname and first initial
+   self-test |   ok    a name with no surname yields no key
+   self-test |   ok    a retired readmission's row is not minted again
+   self-test |   ok    a normalised reading is capitalised, not re-read
+   self-test |   ok    the model reads its three horizons off the committed crosswalks
+   self-test |   ok    the fitted rate is a decay and not a growth
+   self-test |   ok    the programme carries this stage and gives it to this ticket
+   self-test |   ok    the programme's readmission pass is the one these cards wear
+   self-test |   ok    every class is either spent here or owned by a named ticket
+   self-test |   ok    R4 and R6 are not this stage's to spend
+
+[1m== ...and a moved sleeping class, a named house and a seated visitor are refused[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   ok    the deal is equal and spends the whole cohort
+   self-test |   ok    a cohort divisible by six deals evenly
+   self-test |   ok    the point adopted sits inside T-1352's bracket
+   self-test |   ok    the reserved slots are the register's own floor and are not minted
+   self-test |   ok    every dealt class is a row of the committed cohort model
+   self-test |   ok    a class the model no longer prints is refused
+   self-test |   ok    the draw reaches only the two eastern pools
+   self-test |   ok    no minted household claims a residence
+   self-test |   ok    every minted household is marked transient
+   self-test |   ok    every minted household says where it slept
+   self-test |   ok    only the first LANDING_TENTS camps name the landing, the rest the shore
+   self-test |   ok    nobody is dealt to the open sky the store houses spared them
+   self-test |   ok    no roofed party names a house
+   self-test |   ok    the draw is reproducible
+   self-test |   ok    no invented name is a name the rest of the layer bears
+   self-test |   ok    every party's head is an adult
+
+[1m== ...and the establishment, the enlistment window and all four refusals still fire[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   OK: the establishment, the enlistment window, the seed rule and all three refusals still fire when broken (four of them)
+
+[1m== resident roles re-derive, and the 1835 view is the roles that reach it[0m
+743 role(s) stand on the cards, and every one of them re-derives
+
+[1m== the residency-tested residents re-derive from the register[0m
+   OK: 5 resident(s) minted by the residency test, 156 candidate(s) refused
+
+[1m== no new tool carries a --check mode the gate never runs[0m
+
+[1m== …and every condition under that verdict fires when it is broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | RESEARCH SIGN-OFF SELF-TEST PASS — 0 failure(s), 11 case(s), live verdict GO
+
+[1m== …and each of its rules still fires, and hands on only to live work[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   ok:   a notice carrying a firm stops the build (T-1508)
+   self-test |   ok:   a firm notice answers the probe with no, and does not raise at it
+   self-test |   ok:   an unread family column stops the build rather than taking a rule
+   self-test |   ok:   a unit the register enriches is spent, not ruled stops the build
+   self-test |   ok:   a register action with no rule stops the build
+   self-test |   ok:   a claim the register carries nobody for stops the build
+   self-test |   ok:   the probe and the rule agree on what a press appearance is
+   self-test |   fires: an in-window printing whose compiled record tiers nothing to the claim
+   self-test |   fires: a post-scene printing whose compiled record tiers nothing to the claim
+   self-test |   holds: no business reading the layer compiled a record from is left over
+   self-test | REMAINDER RULING SELF-TEST PASS — 0 failure(s), 43 rule(s), 888 unit(s)
+
+[1m== …and its corpus, outcome and read-beside rules still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | DEPARTURE RULING SELF-TEST PASS — 0 failure(s), 6 unit(s), 2 outcome(s)
+
+[1m== the fifth non-overlapping 75-person research cohort is fixed[0m
+   resident research pass five: 1 member(s) have moved out of the stratum they were drawn from since the freeze, which is the research landing and not staleness
+      - simons_e: postal-list person no longer marked letter_list_only
+resident research pass five: 75 people, the frozen reservation is intact
+
+[1m== …and that gate's own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | export_resident_research_package self-test ok — 24 assertions
+
+[1m== …and its two readings of a printed name are still two[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    DRIFT: data/residents/households/hh_abbott_constant.json does not say its collision
+   self-test |    1 standing card(s) carry a mint-time refusal and do not say it
+   self-test |    OK: all 79 standing card(s) a mint-time refusal lands on say so
+   self-test |    OK: 9 collision(s), 1 admission(s), both readings behave
+
+[1m== the 1 April 1834 return's 193 lines still reach what the concordance says they reach[0m
+ok  letter_list_1834_04_01_concordance.json: 193 lines, 218 letters, 30 dropped by the 1 April transcription, 2 of them by every claim the corpus holds
+
+[1m== the 1833 tax roll still admits the man who proves it is not a residence check[0m
+the 1833 tax list is a property roll (T-1117): its entry 110 is 'Wolcott, Alexander', dead 1830-10-25 on fdn0742, so the list admits a man who was not in the town — 53 household(s) rest on it alone today and none of them may read `present` on it
+
+[1m== …and pair-level coverage still refuses a ruling that names only one card[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    pair-level coverage: 3 case(s) pass
+
+[1m== the 1904 roadways are ground decals drawn in their stacking order, fades over them (T-3389)[0m
+ok   decal
+ok   order
+the 1904 pavings: every roadway a ground decal drawn in its stacking order (4 levels), every fade over them
+
+[1m== the research domains hold one shape[0m
+  12 domain(s); 10722 record(s), 8566 claim(s), 426 declared coverage item(s), 12 inventoried and not asserted read
+OK: the 12 domains hold their shape
+
+[1m== the directory forename rule's own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | name_agreement --self-test: 18 cases hold
+
+[1m== …and every garbled forename in them is repaired, cited, and none is left unnamed[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | norris 1844 --self-test: 11 forename repairs hold against the second hand and 4 against the page image (each read twice, on a reproducible crop), 0 left damaged on purpose
+   self-test | norris 1844 --self-test: 8 printed lines hold the three split rules, and no entry in 2073 begins an address at a capital or keeps an unspaced comma inside a forename
+   self-test | norris 1844 --self-test: the case rule re-read against the whole volume — 45 of 2073 entries move and every one of them had a case-blind address beginning at a one-letter initial
+   self-test | norris 1844 --self-test: the between rule re-read against the whole volume — 175 entries move, every one of them had an address beginning at a `b`, and 11 of them recover the residence the old cut had buried
+   self-test | norris 1844 --self-test: 503 entries carry a place of business read out of the trade line, none of them moves an address, and every one says on the claim that it is not a residence
+   self-test | norris 1844 --self-test: 53 surnames read off the page image on their own word box, 42 of them carrying the name separator away with them; 2 places the second hand is wrong and the committed reading stands
+   self-test | norris 1844 --self-test: the street rule re-read against the whole volume — 7 entries move and every one of them had a street inside its forename; 5 streets are refused an address and each says why on the claim
+   self-test | norris 1844 --self-test: 5 surnames lifted out of the margin's ink against the second hand and the volume's own alphabetical run, and 1 turned line(s) the scanner un-indented read with the entry above rather than as a man
+   self-test | norris 1844 --self-test: 69 names read past the end of the name — 44 capped at the prefix, 7 refused firm_branch, and 18 healed at the source
+
+[1m== …and no back-projected face has grown a grade, a roof or an 1835 link[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | back_project_addresses --self-test: ok (0 problem(s))
+
+[1m== …and a roll bounds a presence, a tax roll bounds property, and neither reaches the scene[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   ok:   a day-precision list reaches its own day
+   self-test |   ok:   a bare year reaches 31 December
+   self-test |   ok:   a month reaches its last day
+   self-test |   ok:   an unreadable list date is refused rather than guessed
+   self-test |   ok:   a tax row bounds property and not presence
+   self-test |   ok:   a tax row puts no body in the town
+   self-test |   ok:   a poll row bounds a presence
+   self-test |   ok:   a year-precision poll bounds only the year's end
+   self-test |   ok:   no row reaches the scene date
+   self-test |   ok:   every derived bound is inferred and none is attested
+   self-test |   ok:   no derived bound covers the scene date
+   self-test |   ok:   every tax bound refuses to place a body
+   self-test |   ok:   every presence bound reaches before the scene date is over
+   self-test |   ok:   every bound names the archival source and only it
+   self-test |   ok:   every bound names a record the roll actually holds
+   self-test |   ok:   the applier changes exactly one key
+   self-test |   ok:   the applier is idempotent
+   self-test |   ok:   the block lands in its slot and not at the end of the record
+   self-test |   ok:   a rewrite carries the land register's group through untouched
+   self-test |   19 check(s), 0 failure(s)
+
+[1m== …and Fergus 1839's later lists are on the 97 cards they name[0m
+fergus 1839 later lists: 108 ruling(s) on 104 card(s), no strays, none written twice
+
+[1m== Fergus's death notices are on the cards the crosswalk names[0m
+old-settler deaths: 64 death notice(s) on 64 card(s), 45 roster merge(s) still cited, no strays
+
+[1m== the Second Presbyterian roll is on the cards its crosswalk matches[0m
+Second Presbyterian roll: 82 matched ruling(s) on 82 card(s), no strays, none written twice, no refusal spent; 4 roll line(s) met by more than one townsperson, named on all 9 of their cards
+
+[1m== the school-section sale still reads the way T-1017 ruled it[0m
+   ok    data/research/land_sales/school_section_sale_1833.json re-derives — 337 rows, 105 buyers, 46.7% upheld against 15.7% elsewhere, and 11 buyers the layer has no surname for
+
+[1m== Fergus's 1843 civic account rebuilds from its committed text, at the declared count[0m
+fergus 1843 civic: 388 claims, and they match the committed text and the count coverage.json declares
+
+[1m== …and its crosswalk to the four pools of 1835 names rebuilds too[0m
+fergus 1839 election crosswalk: matches the committed file
+
+[1m== Norris's 1844 firms re-derive their dating against 1835[0m
+norris 1844 businesses: matches the committed file
+
+[1m== every Newberry lead is ruled on, anchored, and re-derives from the cards[0m
+newberry lead rulings: 1033 leads on 1430 cards, 0 merges
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | second presbyterian: the numeral, the name and the ladder all fire
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | trade_census_1835 self-tests pass (24 guards)
+
+[1m== the American's four self-contradictions still read as declared[0m
+  ok    4 American contradiction(s) still read as declared, the Democrat still settles none of the three it is silent on, and each is built from one ruling the printings bear out
+
+[1m== every in-window trade has a workplace or a stated reason it has none[0m
+31 raised houses and the ledger re-derive.
+
+[1m== the location reconciliation rows re-derive, and no row resolves past its evidence[0m
+1910 rows re-derive; households {'structure': 34, 'lot': 0, 'face': 0, 'division': 90, 'none': 1335}; businesses {'structure': 64, 'street_only': 52, 'unplaceable': 60}
+
+[1m== the 1835 population profile re-derives from the resident layer, on every axis[0m
+2884 persons in 1459 households profiled on 11 axes; 2878 carry a sex, 63 a dated age, 329 a role; reconstructed 1446
+
+[1m== every re-family move in the order book stands on a card that says the same thing, and no card claims one the rule does not yield (T-1563)[0m
+OK: the book's re-family ledger carries 142 move(s), each on a card that says the same thing; 0 of the rule's 142 still owed — none
+
+[1m== the 1835 staffing join re-derives, and holds from both ends[0m
+OK: the 1835 staffing join re-derives — 146 workplaces on 113 cards, joined both ways, 51 printed names left unmatched
+
+[1m== the 1835 staffing mint order re-derives, and spends no bucket it cannot reach[0m
+data/reconstruction/1835_staffing_mint_order.json re-derives — 127 hand(s) wanted, 0 slot(s) outstanding
+
+[1m== every empty trade roof is kept by a keeper of its trade, or says why none is left[0m
+trade roofs (T-1989): 0 seated, 6 with no keeper to offer, of 9; 26 keepers owed a house of their own
+  recon_1835_blk_west_randolph_des_plaines_w2_01  W2  nobody: 0 keepers of its trade in the west, 3 more held by their count
+  recon_1835_forks_freight_f2_001  F2  nobody: 0 keepers of its trade in the west, 1 more held by their count
+  recon_1835_north_w5_040  W5  nobody: 0 keepers of its trade in the north
+  recon_1835_north_w3_062  W3  nobody: 0 keepers of its trade in the north
+  recon_1835_north_w2_065  W2  nobody: 0 keepers of its trade in the north, 5 more held by their count
+  recon_1835_north_c3_066  C3  nobody: 0 keepers of its trade in the north, 6 more held by their count
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   fires: an address whose block number contradicts the committed numbering — the address puts block 16 on blk_south_water_clark and the committed num
+   self-test |   fires: an address on a block the plat has not numbered — block 99 carries no committed number — data/traces/thompson_block_number
+   self-test |   fires: an address on a lot the block does not have — blk_south_water_dearborn has 0 lot(s) numbered 9
+   self-test |   fires: an address citing no printing — lot_address_block_16_lot_7 cites no printing of its address
+   self-test |   fires: a claim id that names no corpus source — the address cites 'the_tribune_1871#c1', which names no corpus source
+   self-test |   fires: an address that reads its advertiser as the occupant — lot_address_block_16_lot_7 reads its advertiser as the occupant — the no
+   self-test |   fires: an address that reads its advertiser as the owner — lot_address_block_16_lot_7 reads its advertiser as the owner, which no p
+   self-test |   fires: an address graded above the tier its lot lines support — lot_address_block_16_lot_7 grades its seating `inferred` — the lot lines
+   self-test |   fires: two addresses on one roof — lot_address_twin is the second address on recon_1835_blk_south_water_dea
+   self-test |   ok:    1 address(es) seated on 1 roof(s)
+
+[1m== the letter lists' suspected misreadings stay a worklist and not evidence[0m
+   ok    data/research/residents/letter_list_reading_suspicions.json re-derives — 16 suspicion(s), none of them evidence
+
+[1m== the 1835 hay-stacking limit still re-derives from committed street lines[0m
+OK   data/reconstruction/1835_hay_limits.json re-derives exactly (198.9 acres, 441 structures inside)
+
+[1m== every building summary record is graded, sourced, within its lengths and free of ids[0m
+OK: 38 summary record(s), 332 graded fact(s), 3 style module(s), 4 scene file(s) compiled in memory
+
+[1m== every time-stream caption is graded, sourced, at most 70 characters and free of ids[0m
+  1812: 10 captions (10 attested); fast-load three: 1816, 1871, 1830; held back: [1832, 1833, 1834, 1835, 1836]
+  1835: 9 captions (9 attested); fast-load three: 1837, 1871, 1860; held back: none
+  1871: 8 captions (8 attested); fast-load three: 1933, 1909, 1893; held back: none
+  1904: 11 captions (11 attested); fast-load three: 1966, 1909, 1933; held back: none
+TIMESTREAM PASS — every deck graded, sourced, within its lengths and free of ids
+
+[1m== …and a planted path, snake_case id, 'tier', 'ticket', 'order book' and a stale allowlist entry are each refused[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    ok   the committed visitor UI passes ([])
+   self-test |    ok   a file path in the string table is refused
+   self-test |    ok   a snake_case id in the string table is refused
+   self-test |    ok   the word tier in the string table is refused
+   self-test |    ok   the word ticket in the string table is refused
+   self-test |    ok   the words order book in the string table is refused
+   self-test |    ok   a ticket number in the string table is refused
+   self-test |    ok   the words order book under the researcher namespace are allowed (Researcher mode holds it)
+   self-test |    ok   and under a researcher segment inside an app's own section
+   self-test |    ok   a ticket number in a Researcher-mode string is still refused
+   self-test |    ok   a snake_case id in a Researcher-mode string is still refused
+   self-test |    ok   a file path in a Researcher-mode string is still refused
+   self-test |    ok   the word ticket in a Researcher-mode string is still refused
+   self-test |    ok   the word tier in a Researcher-mode string is still refused
+   self-test |    ok   a namespace merely starting with `researcher` is not Researcher mode's
+   self-test |    ok   a path in a page's <code> is refused, with its line
+   self-test |    ok   a title attribute is read
+   self-test |    ok   an alt attribute is read
+   self-test |    ok   a data-researcher subtree and its own attributes may name the order book
+   self-test |    ok   the exemption ends with the marked element
+   self-test |    ok   scripts, styles and comments are not visible text
+   self-test |    ok   a ticket number and a path in Researcher-mode text are refused
+   self-test |    ok   a ticket as a link behind plain words, in Researcher mode, is allowed
+   self-test |    ok   a ticket link with no label is refused
+   self-test |    ok   a ticket link outside Researcher mode is refused
+   self-test |    ok   a link to anything else is not a ticket link
+   self-test |    ok   a ticket link labelled with its number is refused
+   self-test |    ok   a Go to row's limit naming a structure id is refused (the T-2620 finding)
+   self-test |    ok   a firm not trading at the scene date is not read (its row says so instead)
+   self-test |    ok   a business named by its id is refused
+   self-test |    ok   a liberty's field naming a ticket is refused (492 of 623 did, T-2825)
+   self-test |    ok   a liberty's field naming a record id is refused
+   self-test |    ok   a liberty's title is read
+   self-test |    ok   a field the list never prints as a row (Recorded, Revised, Covers) is not read
+   self-test |    ok   a subject's compiled name that is still an id is refused
+   self-test |    ok   a ground claim's note naming a file is refused
+   self-test |    ok   an open question's research note is read by its label
+   self-test |    ok   a claim's id is the data's, not a sentence, and is not read
+   self-test |    ok   a household note naming a ticket, read with no overlay, is refused
+   self-test |    ok   …and read through its overlay it passes ('Seated by other work off the Bacon household; see the directories data.')
+   self-test |    ok   an overlay with no edit for the sentence leaves the leak in place, and it is refused
+   self-test |    ok   a bare id's name that is still an id is refused
+   self-test |    ok   a named building whose title says its production step is refused
+   self-test |    ok   …and its compiled plain name passes ('1600 Prairie Avenue — brick corner house')
+   self-test |    ok   an allowlist entry that matches nothing is refused as stale
+   self-test |    ok   without the allowlist the leaks it holds are reported
+   self-test |    ok   the allowlist is empty, or every entry is a surface T-2825 is still fixing
+   self-test |    ok   css/skins.css hides a [data-researcher] element while Researcher mode is off
+   self-test |    ok   a stylesheet without that rule is refused
+   self-test |    ok   every allowlist entry names its owning ticket and its reason
+   self-test |    every planted fault refused
+
+[1m== the person associations still re-derive, and are still on their cards[0m
+ok  person associations: 0 row(s) on 0 person(s), 335 refusal(s), 76 already held
+  refused  agency_held        2
+  refused  church             183
+  refused  civic_seat         50
+  refused  land_purchased     93
+  refused  school             7
+
+[1m== World smoke keeps exact structure batches and both source-owned Green Tree yard readings (T-1790)[0m
+world smoke contracts: exact batch key set and both yard readings pass/refute
+
+[1m== Scoped teamster measurements retain every unmodified native fixture row and reject inventory drift (T-1789)[0m
+TAP version 13
+# Subtest: default full modes remain available; scoped mode names the actual three recipe IDs
+ok 1 - default full modes remain available; scoped mode names the actual three recipe IDs
+  ---
+  duration_ms: 3.189325
+  type: 'test'
+  ...
+# Subtest: partial sets, duplicates, wrong IDs, unknown arguments and scoped check are refused
+ok 2 - partial sets, duplicates, wrong IDs, unknown arguments and scoped check are refused
+  ---
+  duration_ms: 16.572684
+  type: 'test'
+  ...
+# Subtest: 248 baseline files plus 16 explicit additions select 24 source/web LODs and retain 240
+ok 3 - 248 baseline files plus 16 explicit additions select 24 source/web LODs and retain 240
+  ---
+  duration_ms: 108.59793
+  type: 'test'
+  ...
+# Subtest: any changed unscoped byte binding or failed baseline verdict prevents native scope
+ok 4 - any changed unscoped byte binding or failed baseline verdict prevents native scope
+  ---
+  duration_ms: 19.800807
+  type: 'test'
+  ...
+# Subtest: added, missing, duplicate and unbound files cannot disappear behind a scope
+ok 5 - added, missing, duplicate and unbound files cannot disappear behind a scope
+  ---
+  duration_ms: 77.117579
+  type: 'test'
+  ...
+# Subtest: merging updates only the measured rows, preserves old rows/date, and records the scope honestly
+ok 6 - merging updates only the measured rows, preserves old rows/date, and records the scope honestly
+  ---
+  duration_ms: 24.171267
+  type: 'test'
+  ...
+# Subtest: missing, duplicated, failed, stale or mispaired native rows cannot be merged
+ok 7 - missing, duplicated, failed, stale or mispaired native rows cannot be merged
+  ---
+  duration_ms: 9.219309
+  type: 'test'
+  ...
+# Subtest: any asset mutation or inventory change during native measurement is refused
+ok 8 - any asset mutation or inventory change during native measurement is refused
+  ---
+  duration_ms: 32.846772
+  type: 'test'
+  ...
+# Subtest: the one reviewed Charles scope replaces only four near rows and holds FAR/all other SHAs
+ok 9 - the one reviewed Charles scope replaces only four near rows and holds FAR/all other SHAs
+  ---
+  duration_ms: 20.661582
+  type: 'test'
+  ...
+# Subtest: settler scope replaces all eight rows and retains every other current inventory SHA binding
+ok 10 - settler scope replaces all eight rows and retains every other current inventory SHA binding
+  ---
+  duration_ms: 12.749854
+  type: 'test'
+  ...
+# Subtest: settler cannot hide missing or extra files, other-family changes, or partial native results
+ok 11 - settler cannot hide missing or extra files, other-family changes, or partial native results
+  ---
+  duration_ms: 14.305462
+  type: 'test'
+  ...
+# Subtest: bound baseline and closed actual-capture metadata remain distinct
+ok 12 - bound baseline and closed actual-capture metadata remain distinct
+  ---
+  duration_ms: 1.799099
+  type: 'test'
+  ...
+# Subtest: unknown, stale, extra, duplicate and failed input bindings cannot run
+ok 13 - unknown, stale, extra, duplicate and failed input bindings cannot run
+  ---
+  duration_ms: 1.249429
+  type: 'test'
+  ...
+# Subtest: runtime projection resources use their own lineage and the exact four WEBs
+ok 14 - runtime projection resources use their own lineage and the exact four WEBs
+  ---
+  duration_ms: 1.184219
+  type: 'test'
+  ...
+# Subtest: finite real clip schedule and budgets refuse invented poses or extra work
+ok 15 - finite real clip schedule and budgets refuse invented poses or extra work
+  ---
+  duration_ms: 0.672774
+  type: 'test'
+  ...
+# Subtest: paired before cameras require complete matching poses, dimensions and observer source
+ok 16 - paired before cameras require complete matching poses, dimensions and observer source
+  ---
+  duration_ms: 2.872051
+  type: 'test'
+  ...
+# Subtest: signed posterior gaps distinguish outer cloth, breakthrough and missing cover
+ok 17 - signed posterior gaps distinguish outer cloth, breakthrough and missing cover
+  ---
+  duration_ms: 0.361634
+  type: 'test'
+  ...
+# Subtest: actual native Three CPU skin/raycast controls keep DoubleSide posterior gap under rigid pose
+ok 18 - actual native Three CPU skin/raycast controls keep DoubleSide posterior gap under rigid pose
+  ---
+  duration_ms: 55.862517
+  type: 'test'
+  ...
+# Subtest: native Three synthetic breakthrough is reported, never promoted to garment fit
+ok 19 - native Three synthetic breakthrough is reported, never promoted to garment fit
+  ---
+  duration_ms: 5.450605
+  type: 'test'
+  ...
+# Subtest: wrong actual native material role is refused
+ok 20 - wrong actual native material role is refused
+  ---
+  duration_ms: 1.180435
+  type: 'test'
+  ...
+# Subtest: coarse triangles crossing the seat do not turn the close-up into a whole-body frame
+ok 21 - coarse triangles crossing the seat do not turn the close-up into a whole-body frame
+  ---
+  duration_ms: 1.155562
+  type: 'test'
+  ...
+# Subtest: omitted posterior skin is unavailable diagnostic evidence, never model failure or fit approval
+ok 22 - omitted posterior skin is unavailable diagnostic evidence, never model failure or fit approval
+  ---
+  duration_ms: 4.887177
+  type: 'test'
+  ...
+# Subtest: opt-in readiness waits for delayed helper attachment while legacy readiness stays unchanged
+ok 23 - opt-in readiness waits for delayed helper attachment while legacy readiness stays unchanged
+  ---
+  duration_ms: 0.458647
+  type: 'test'
+  ...
+# Subtest: the five approved Prairie roles add exactly 40 rows and preserve every previous asset
+ok 24 - the five approved Prairie roles add exactly 40 rows and preserve every previous asset
+  ---
+  duration_ms: 1233.905974
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1664.125344
+
+[32mCHECK PASS[0m — part 5/8: 186 steps, none red.
+  53 of them are self-tests that prove a gate by breaking it; their
+  assertions fire on purpose and every line of it is prefixed 'self-test |'.
+  This is part 5 of 8; the other 1279 steps are in the other parts. The gate is
+  green only when every part is: tools/check.sh --part 1/8 through --part 8/8.
