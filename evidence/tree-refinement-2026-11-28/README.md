@@ -1,3 +1,5 @@
+The user asked to retry after the GitHub outage. GitHub accepted the [official integration retry](https://github.com/kevinrhaas/chicago/actions/runs/46227211886), scoped only to PR #2443. The request and watcher are saved in `official-lap-retry-46227211886/`. The PR was made eligible for the official lap; after its push the watcher restores draft and acquires a new own lap before fresh release qualification. No merge is claimed. Re-read the live PR head and checks before acting. The source and completed verification checkpoint below remain intact.
+
 # Better Trees — source and complete local Native saved
 
 The application branch is pushed at `1bc22d6243c36c60f3ee2002cafc5ebfab95cc5d`. **PR #2443 is not merged.**
