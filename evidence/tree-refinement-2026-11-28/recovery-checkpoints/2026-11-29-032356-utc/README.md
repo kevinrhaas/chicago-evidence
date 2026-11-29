@@ -72,3 +72,7 @@ Saved setup helpers include the permission-preservation and atomic-write repairs
 ## Observed Actions blocker
 
 Upstream Dev Native run [46218355005](https://github.com/kevinrhaas/chicago/actions/runs/46218355005) cancelled all eight jobs before assigning a runner. Its check annotation says: **“GitHub Actions has encountered an internal error when running your job.”** Raw run/job/check/annotation records are in `actions-error/`. Local validation continues; fresh Actions gates are required before merging.
+
+## Updated local progress — 2026-11-29T03:41:07.919745+00:00
+
+10 successful calls cover 18/32 residues. The original gate remains in progress; capped/partial calls do not count. `resume-state.json` and `native-progress/` contain this newer snapshot. The immutable first-checkpoint commit still preserves the earlier snapshot.
