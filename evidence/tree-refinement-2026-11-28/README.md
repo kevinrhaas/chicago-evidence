@@ -1,50 +1,48 @@
-# Better Trees — recovery checkpoint saved
+# Better Trees — source and complete local Native saved
 
-The work is saved for continuation while GitHub Actions is unreliable. **PR #2443 is not merged.**
-The exact uncommitted integration tree, a verified recovery pack, 6 completed Native calls,
-partial active logs and the resume checklist are in [the recovery checkpoint](recovery-checkpoints/2026-11-29-032356-utc/README.md).
-Local checks continue; no complete Native pass is claimed for the working tree yet.
+The application branch is pushed at `1bc22d6243c36c60f3ee2002cafc5ebfab95cc5d`. **PR #2443 is not merged.**
 
-## Earlier published feature-head checkpoint
+Complete local Native proof, exact pushed heads and resume steps are in [the latest recovery checkpoint](recovery-checkpoints/2026-11-29-041405-utc-local-native-complete/README.md). Fresh current-head Actions and published release checks remain required.
 
-The record below preserves its earlier source identity and timestamp. Its statement about the
-older current-Dev sweep is historical; that sweep was retired as partial. The recovery checklist
-above describes the active work.
+# Better Trees — local Native complete, source pushed
 
-# Better Trees refinement — complete feature-head CI, current Dev Native pending
+Saved 2026-11-29T04:14:05.742517+00:00. [PR #2443](https://github.com/kevinrhaas/chicago/pull/2443),
+T-3740, T-3833, T-3834 and T-3835. Dev only; merge remains conditional on green checks.
 
-[PR #2443](https://github.com/kevinrhaas/chicago/pull/2443) carries T-3740, T-3833, T-3834 and T-3835.
-Qualified feature head: `e16b16d95772db1b06b5a3346b63c0b7540a7466`, tree `cdb6c2403e042e17af7bde31fb476ad6a072e8dc`. **Not merged.**
+The complete original local Native gate passed **1467 unique checks**
+on tree `9f5d54b7edd6bc790053ffc76a0847e2b0606a3b`, with all 32 residues covered exactly once. Its receipts,
+raw transcripts and timings are in `complete-native/`; timed-out larger parts are retained
+but never count positively. This gate preceded manual commit `a64c23204ae2a44bb1d8834f8af2eccf7760c2f1`
+and binds its exact tree `9f5d54b7edd6bc790053ffc76a0847e2b0606a3b`.
 
-All 12 selected release workflows passed. Complete original CI Native covers
-1466 checks, all eight parts and the required summary. All 15 published smoke
-sections passed at both viewports: 1565 assertions, zero failures. The original stock
-matrix passed and all 15 ZIPs are retained: two still-frame reports, twelve normal memory
-profiles and the deliberate memory-refusal self-test. Three desktop timing rows have
-registered limits and passed; the three phone timing rows are unheld measurements under
-the unchanged stock policy. No measuring tool, limit or CPU alias changed.
+The application branch has been pushed, then updated through GitHub's standard branch-update
+API to current head **`1bc22d6243c36c60f3ee2002cafc5ebfab95cc5d`**, tree `1ab7c121244ddc9255227d3b30ee2653efdf0ce9`, Dev base `dcafae6359d3f257566351d6c29337c993f12ac9`.
+All functional tree changes and upstream declarations are preserved. This automatic update
+requires fresh current-head CI and published release checks; no local before-commit pass is
+invented for it. **No Dev merge is claimed by this checkpoint.**
 
-Forty feature-head seasonal/entrance views and the 14 actual visual inspections remain in
-`current-head-seasonal-views/` and the release records. All four seasons and all supported
-years are covered at both viewports. The 1904 winter yard's very dark shadow faces remain
-a recorded visual limitation; photographic fidelity is not claimed.
+GitHub reported an internal Actions error and cancelled jobs before assigning runners.
+The exact observed run/job/check/annotation records are saved. The source and this Native
+proof are stored directly in Git repositories, independently of Actions artifact retention.
 
-Dev subsequently received T-3849's independent launch-page change and its verified literal
-changelog fold. The complete combined working source is being checked through Native on
-isolated workspaces before merge. The original tree checks remain bound to their actual
-feature head. The prepared composition, byte-identical commuting feature patch, unchanged
-assets/data/generator trees and the sole extra walk-JavaScript changelog fold are recorded
-in `release/tree-refinement-h4-current-dev-composition-source.json`. **The current-Dev
-composition Native has not completed and is not claimed as a pass here.**
+A supplemental cloud launch-screen browser test also failed at its ready/progress assertion
+on both the integration and pristine Dev. The entire portal and the test have identical Git
+objects in those two sources; this is inherited. Its actual negative logs and upstream control
+are retained in `records/`. It is outside Native and is never counted as a pass. Recheck this
+on the current release head before merge; no application test or assertion was changed.
 
-`current-head-ci/` retains all original raw job metadata/transcripts and source-bound stock
-ZIPs. The explicit redundant phone dispatch is retained as cancelled and never counted
-as positive coverage. `current-dev-composition-native-setup-negative/` preserves the real
-missing local-driver prerequisite failures, their interruption, canonical setup repair,
-and disk-full refusal before restart. The storage receipt identifies exact recovery-input
-reuse and incomplete generated-output cleanup; no source or assertion was weakened.
+To resume, first read the actual PR head/reviews/checks and `resume-state.json`; later work may
+have advanced it. The current H6 source is in the second private checkout, while manually
+qualified H5 stays in the first. Do not fetch/reset the protected earlier seasons checkout.
+Re-read lap ownership before renewal/release. Never force a different owner's marker.
 
-Earlier H2 feature qualification, partial H3 integration, build recovery, manual observations
-and their negative/retirement records remain explicitly labelled in their existing folders.
-No earlier result is relabelled as a new run. `manifest.json` binds all retained files by
-SHA-256 and size. Actual merge, ticket settlement and served Dev verification remain pending.
+When Actions is healthy, use the saved H6 release plan/helpers to obtain complete original
+Native CI, all 15 published smoke sections at both viewports, the original 15-report stock
+matrix and moving/upload gates. Run supported preflight and fresh four-season review. Retain
+accepted run identities and reconcile delayed requests before retrying. Only after green,
+refresh the release guard and use the expected-head squash to Dev; verify actual parent/tree,
+settle all four canonical tickets, release the exact owned lap, verify served Dev and save final
+evidence. No production promotion, weakened limits, CPU aliases or sub-agents are authorized.
+
+The earlier recovery checkpoint retains a verified Git pack for the uncommitted working tree.
+The current source now also resides in the application repository at the exact head above.
