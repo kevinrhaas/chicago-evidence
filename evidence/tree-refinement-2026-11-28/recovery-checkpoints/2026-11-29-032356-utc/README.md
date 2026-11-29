@@ -68,3 +68,7 @@ The pack was verified against the exact object-set difference between the workin
 remote source snapshots. `manifest.json` binds every checkpoint file except itself by SHA-256/size.
 
 Saved setup helpers include the permission-preservation and atomic-write repairs. Earlier interrupted runs remain recorded with their actual errors.
+
+## Observed Actions blocker
+
+Upstream Dev Native run [46218355005](https://github.com/kevinrhaas/chicago/actions/runs/46218355005) cancelled all eight jobs before assigning a runner. Its check annotation says: **“GitHub Actions has encountered an internal error when running your job.”** Raw run/job/check/annotation records are in `actions-error/`. Local validation continues; fresh Actions gates are required before merging.
