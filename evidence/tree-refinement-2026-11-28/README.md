@@ -2,11 +2,11 @@
 
 The application branch is pushed at `1bc22d6243c36c60f3ee2002cafc5ebfab95cc5d`. **PR #2443 is not merged.**
 
-Complete local Native proof, exact pushed heads and resume steps are in [the latest recovery checkpoint](recovery-checkpoints/2026-11-29-041405-utc-local-native-complete/README.md). Fresh current-head Actions and published release checks remain required.
+Complete local Native proof, exact pushed heads and resume steps are in [the latest recovery checkpoint](recovery-checkpoints/2026-11-29-042603-utc-local-review-complete/README.md). Fresh current-head Actions and published release checks remain required.
 
 # Better Trees — local Native complete, source pushed
 
-Saved 2026-11-29T04:14:05.742517+00:00. [PR #2443](https://github.com/kevinrhaas/chicago/pull/2443),
+Saved 2026-11-29T04:26:03.037444+00:00. [PR #2443](https://github.com/kevinrhaas/chicago/pull/2443),
 T-3740, T-3833, T-3834 and T-3835. Dev only; merge remains conditional on green checks.
 
 The complete original local Native gate passed **1467 unique checks**
@@ -24,6 +24,15 @@ invented for it. **No Dev merge is claimed by this checkpoint.**
 GitHub reported an internal Actions error and cancelled jobs before assigning runners.
 The exact observed run/job/check/annotation records are saved. The source and this Native
 proof are stored directly in Git repositories, independently of Actions artifact retention.
+
+The updated H6 head also passed the supported preflight partition 2/32 and canonical
+publication checks. Eight fresh Full 1871 views cover spring, summer, fall and winter at
+desktop and phone sizes, with actual dates, context handoff and zero page/shader errors
+verified. Four summer/winter images were individually inspected; their hashes and findings
+are in the manual review ledger. These are diagnostic views, with no performance claim.
+The preflight partition is not represented as a complete H6 Native pass. Fresh H6 CI,
+all published smoke sections and the original stock matrix remain pending.
+
 
 A supplemental cloud launch-screen browser test also failed at its ready/progress assertion
 on both the integration and pristine Dev. The entire portal and the test have identical Git
