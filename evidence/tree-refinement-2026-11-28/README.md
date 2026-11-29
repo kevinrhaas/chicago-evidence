@@ -1,7 +1,7 @@
 # Better Trees — official integration progress saved
 
 PR #2443 is **not merged**. Current pushed application head: `0c9aba565618e38db5a6a7aabf2bb734b5a7d959`.
-Saved at 2026-11-29T09:36:13.445336+00:00; this snapshot is not a final release qualification.
+Saved at 2026-11-29T10:18:53.573148+00:00; this snapshot is not a final release qualification.
 
 The exact manually authored source is pushed and pinned at
 `0c9aba565618e38db5a6a7aabf2bb734b5a7d959`, tree `0f51dbeef8bf2922d5fc7717b7e31d3b82e41e61`, Dev base `948008ab13a1c8735546cd99bb4ef30951f75532`. Complete original
@@ -66,6 +66,6 @@ or protected earlier seasons checkout.
 Prepared H7 helpers are retained separately. Unless an actual H7 source proof
 exists, these are preparation only, with no final-head or qualification claim.
 
-Latest detailed snapshot: [official-progress/2026-11-29-093613-utc](official-progress/2026-11-29-093613-utc/README.md).
+Latest detailed snapshot: [official-progress/2026-11-29-101853-utc](official-progress/2026-11-29-101853-utc/README.md).
 
 Earlier complete proofs and raw records remain in their original source-labelled folders.
