@@ -2,12 +2,36 @@
 
 The application branch is pushed at `1bc22d6243c36c60f3ee2002cafc5ebfab95cc5d`. **PR #2443 is not merged.**
 
-Complete local Native proof, exact pushed heads and resume steps are in [the latest recovery checkpoint](recovery-checkpoints/2026-11-29-042603-utc-local-review-complete/README.md). Fresh current-head Actions and published release checks remain required.
+Complete local Native proof, exact pushed heads and resume steps are in [the latest recovery checkpoint](recovery-checkpoints/2026-11-29-045543-utc-resume-handoff/README.md). Fresh current-head Actions and published release checks remain required.
 
 # Better Trees — local Native complete, source pushed
 
-Saved 2026-11-29T04:26:03.037444+00:00. [PR #2443](https://github.com/kevinrhaas/chicago/pull/2443),
+Saved 2026-11-29T04:55:43.250012+00:00. [PR #2443](https://github.com/kevinrhaas/chicago/pull/2443),
 T-3740, T-3833, T-3834 and T-3835. Dev only; merge remains conditional on green checks.
+Current Dev advanced to `dfad092828c163df041f689842f4da17ac7bb3cc` across 143 paths,
+including building/people work, shared declarations and Native/smoke registration. GitHub
+reports this PR **dirty**. A fresh integration and source-bound requalification are required.
+The tree source itself is fully pushed; no Dev merge is claimed. The PR is a draft labelled
+`resume`, with a machine-readable handoff comment. Its exact owned lap was released for
+the next run; read the release receipt rather than renewing the old marker.
+
+The local collector was paused; already-requested remote workflows were not cancelled.
+`current-head-ci-partial/` retains the original completed raw logs, job metadata and
+available stock ZIPs. All eight Native parts passed on the same H6 checkout, while its
+required summary is separately recorded; the full smoke/matrix suite is incomplete.
+These results do not qualify the later Dev composition. The timestamped handoff JSON
+records the observed statuses and the 7 stock reports retained at that point.
+
+To resume, re-read the live refs/checks and acquire a new own lap. Reconcile and retain
+the nine already-accepted H6 workflow IDs before retrying any request. Keep H4, manual H5
+and platform H6 immutable; use a new private integration checkout for actual current Dev.
+Follow the current canonical manifest/regen sequence, preserve every own and upstream
+delta and run full Native before any manually authored integration commit. Old manifest
+step numbers and old policy-reference hashes belong to their original sources: newer Dev
+changed registered assertions, so establish the accepted upstream baseline without
+weakening assertions, budgets, CPU mappings or timing limits. Fresh release checks must
+bind the resulting source before readiness or merge. All four tickets remain in review.
+
 
 The complete original local Native gate passed **1467 unique checks**
 on tree `9f5d54b7edd6bc790053ffc76a0847e2b0606a3b`, with all 32 residues covered exactly once. Its receipts,
@@ -30,8 +54,11 @@ publication checks. Eight fresh Full 1871 views cover spring, summer, fall and w
 desktop and phone sizes, with actual dates, context handoff and zero page/shader errors
 verified. Four summer/winter images were individually inspected; their hashes and findings
 are in the manual review ledger. These are diagnostic views, with no performance claim.
-The preflight partition is not represented as a complete H6 Native pass. Fresh H6 CI,
-all published smoke sections and the original stock matrix remain pending.
+The preflight partition is not represented as a complete H6 Native pass. Complete release
+qualification requires full current-head Native CI, every published smoke section and the
+original stock matrix. Any completed Native CI is recorded separately below.
+
+Four additional spring/fall images were individually inspected. All eight seasonal images have now been viewed, with source-bound findings and remaining stylized details recorded.
 
 
 A supplemental cloud launch-screen browser test also failed at its ready/progress assertion
