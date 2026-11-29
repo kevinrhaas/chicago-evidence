@@ -1,0 +1,53 @@
+diff --git a/chicago/4d/tools/test_gardens.mjs b/chicago/4d/tools/test_gardens.mjs
+index 5eaa3320cb..507842e7a3 100644
+--- a/chicago/4d/tools/test_gardens.mjs
++++ b/chicago/4d/tools/test_gardens.mjs
+@@ -184,5 +184,48 @@ for (const season of Object.keys(SEASON_CROPS)) {
+   ok(Number.isFinite(town.reach_m) && town.reach_m <= 200, '1835 draws its plants no farther than 200 m');
+ }
+ 
++// T-3866: packed, rooted motion at every LOD/season; ground and supports stay
++// still while leaves, supple stalks and winter canes retain their own freedom.
++{
++  let packedBytes = 0;
++  for (const season of ['summer', 'spring', 'fall', 'winter']) {
++    for (const kind of Object.keys(KINDS)) {
++      for (const lod of LEVELS) {
++        const t = growTemplate(kind, 0, lod, 1, season);
++        if (!t) continue;
++        for (const geo of [t.leaves, t.solid]) {
++          if (!geo) continue;
++          const a = geo.getAttribute('aGardenWind');
++          ok(a?.array instanceof Uint8Array && a.itemSize === 1 && !a.normalized,
++            `${season} ${kind} ${lod}: wind is one packed byte per vertex`);
++          ok(a.count === geo.getAttribute('position').count, `${season} ${kind} ${lod}: missing wind vertices`);
++          if (kind === 'pole_bean') ok([...a.array].every(v => v % 2 === 0), 'a planted pole or its climbing vine cannot bend away');
++          geo.dispose();
++        }
++      }
++    }
++  }
++  for (const kind of Object.keys(KINDS)) for (const lod of LEVELS) {
++    for (let v = 0; v < (VARIANTS_OF[kind] ?? 3); v++) {
++      const t = growTemplate(kind, v, lod, 1);
++      for (const geo of [t.leaves, t.solid]) if (geo) { packedBytes += geo.getAttribute('aGardenWind').array.byteLength; geo.dispose(); }
++    }
++  }
++  const corn = growTemplate('corn', 0, 'near', 1), bean = growTemplate('pole_bean', 0, 'near', 1);
++  ok(corn.solid.getAttribute('aGardenWind').array.some(v => v === 0), 'corn soil hills stay still');
++  ok(corn.solid.getAttribute('aGardenWind').array.some(v => v === 1), 'corn stalks, ears and tassels move together');
++  ok(corn.leaves.getAttribute('aGardenWind').array.some(v => v > 1), 'corn tips can flutter');
++  ok(bean.solid.getAttribute('aGardenWind').array.every(v => v === 0), 'bean supports remain rigid');
++  ok(bean.leaves.getAttribute('aGardenWind').array.some(v => v > 0), 'bean leaf tips still move on their petioles');
++  for (const kind of ['muskmelon', 'watermelon', 'squash', 'cucumber', 'cabbage', 'beet', 'carrot', 'onion']) {
++    const t = growTemplate(kind, 0, 'near', 1);
++    const a = t.solid?.getAttribute('aGardenWind');
++    if (a) ok(a.array.some(v => v === 0), `${kind}: heavy fruit, heads, roots or soil stay fixed`);
++    t.leaves?.dispose(); t.solid?.dispose();
++  }
++  for (const t of [corn, bean]) { t.leaves?.dispose(); t.solid?.dispose(); }
++  console.log(`garden wind: ${packedBytes} added template bytes; ${bytes - packedBytes} before, ${bytes} after; original ceiling ${TEMPLATE_BYTES}`);
++}
++
+ console.log(`test_gardens: PASS (${checks} checks; far ${far} tris, templates ${(bytes / 1e6).toFixed(2)} MB; `
+   + `far spring ${seasonFar.spring}, fall ${seasonFar.fall}, winter ${seasonFar.winter})`);

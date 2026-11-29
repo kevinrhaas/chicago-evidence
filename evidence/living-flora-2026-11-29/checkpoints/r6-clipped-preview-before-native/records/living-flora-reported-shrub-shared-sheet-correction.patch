@@ -1,0 +1,181 @@
+--- /workspace/work/living-flora-reported-shrub-revisions/r5-before-stock-shared-sheet-equivalence/run_living_flora_reported_shrubs.py
++++ /workspace/work/run_living_flora_reported_shrubs.py
+@@ -10,6 +10,7 @@
+ import os
+ import re
+ import signal
++import struct
+ import subprocess
+ import time
+ from pathlib import Path
+@@ -65,6 +66,25 @@
+     # Import is deferred; it does not invoke its publisher/snapshot main().
+     from snapshot_living_flora_published import inventory as snapshot_inventory
+     rows, _ = snapshot_inventory(root)
++    return rows
++
++
++def shared_sheet_refs(pub, site):
++    data = pub.read_bytes()
++    assert data[:4] == b'glTF' and struct.unpack_from('<I', data, 4)[0] == 2
++    length, kind = struct.unpack_from('<II', data, 12)
++    assert kind == 0x4e4f534a
++    doc = json.loads(data[20:20+length])
++    rows = []
++    for buffer in doc.get('buffers', []):
++        uri = buffer.get('uri')
++        if uri is None:
++            continue
++        relative = Path(uri)
++        assert not relative.is_absolute() and '..' not in relative.parts and relative.parts[0] == 'sheets'
++        sheet = (pub.parent/relative).resolve()
++        assert sheet.is_relative_to(site/'data/gltf/sheets') and sheet.stat().st_size == buffer['byteLength']
++        rows.append(ref(sheet))
+     return rows
+ 
+ 
+@@ -114,7 +134,11 @@
+         assert ref(row['derivative']['path']) == row['derivative']
+         assert Path(row['published']['path']) == site/'data/gltf'/row['name']
+         assert ref(row['published']['path']) == row['published']
+-        assert row['derivative']['sha256'] == row['published']['sha256']
++        if row['comparison'] == 'bytes':
++            assert row['derivative']['sha256'] == row['published']['sha256']
++        else:
++            assert row['comparison'] == 'original shared-sheet checker equivalence'
++        assert shared_sheet_refs(Path(row['published']['path']), site) == row['external_sheets']
+     actual_entries = inventory(site)
+     assert actual_entries == json.loads(Path(b['publication_inventory']['path']).read_text())
+     assert ref(b['publication_inventory']['path']) == b['publication_inventory']
+@@ -133,8 +157,25 @@
+         assert actual_entries['.']['sha256'] == snap['publication_merkle_sha256']
+         for rel, sha in snap['published_sha256'].items():
+             assert digest(site/rel) == sha == actual_entries[rel]['sha256']
++    # The original publisher externalizes shared texture buffers. Its unchanged
++    # read-only gate reconstructs every JSON/bufferView/meshopt/image comparison;
++    # accepting arbitrary GLB differences or requiring raw byte identity is wrong.
++    checker = A/'tools/share_glb_sheets.mjs'
++    command = ['/workspace/work/node22/bin/node', str(checker), str(site), '--check']
++    checked = subprocess.run(command, cwd=A, env=ENV, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++    assert checked.returncode == 0, checked.stderr.decode(errors='replace')
++    assert checked.stdout.startswith(b'shared sheets (data/gltf): ')
++    stock_sheet_check = {'command': command, 'helper': ref(checker), 'exit_code': checked.returncode,
++                         'stdout': checked.stdout.decode(), 'stderr': checked.stderr.decode(),
++                         'stdout_sha256': hashlib.sha256(checked.stdout).hexdigest(),
++                         'stderr_sha256': hashlib.sha256(checked.stderr).hexdigest(),
++                         'original_read_only_check': True}
++    for row in b['asset_bindings']:
++        assert ref(row['derivative']['path']) == row['derivative'] and ref(row['published']['path']) == row['published']
++        assert shared_sheet_refs(Path(row['published']['path']), site) == row['external_sheets']
+     return {'head': b['head'], 'source_tree': b['source_tree'], 'mode': b['mode'],
+             'camera_source_inputs_and_assets_verified': True,
++            'published_geometry_original_sheet_check_passed': True, 'stock_sheet_check': stock_sheet_check,
+             'source_and_publication_unchanged': True, 'checked_utc': datetime.datetime.now(datetime.timezone.utc).isoformat()}
+ 
+ 
+@@ -210,14 +251,18 @@
+             bindings.append({'source': row['path'], 'source_sha256': row['sha256'], 'comparison': 'source-only'})
+     smoke = A/'tools/smoke_renderer.mjs'
+     bindings.append({'source': smoke.relative_to(R).as_posix(), 'source_sha256': digest(smoke), 'comparison': 'source-only'})
++    sheet_checker = A/'tools/share_glb_sheets.mjs'
++    bindings.append({'source': sheet_checker.relative_to(R).as_posix(), 'source_sha256': digest(sheet_checker), 'comparison': 'source-only'})
+     camera_dependencies = [plan['static_geometry_proof'], plan['static_geometry_helper']]
+     assets = []
+     for row in plan['actual_asset_inputs']:
+         master = Path(row['path']).resolve()
+         assert master.parent == A/'assets/gltf' and digest(master) == row['sha256']
+         master_ref = ref(master); camera_dependencies.append(master_ref)
+-        assets.append({'name': master.name, 'master': master_ref, 'derivative': ref(A/'assets/web'/master.name),
+-                       'published': ref(site/'data/gltf'/master.name)})
++        derivative, pub = ref(A/'assets/web'/master.name), ref(site/'data/gltf'/master.name)
++        assets.append({'name': master.name, 'master': master_ref, 'derivative': derivative, 'published': pub,
++                       'comparison': 'bytes' if derivative['sha256']==pub['sha256'] else 'original shared-sheet checker equivalence',
++                       'external_sheets': shared_sheet_refs(Path(pub['path']), site)})
+     for row in camera_dependencies: assert ref(row['path']) == row
+     b = {'schema': 'living-flora-reported-shrub-source-binding/v1', 'mode': a.mode,
+          'head': a.head, 'committed_head_tree': committed, 'source_tree': a.tree,
+@@ -229,7 +274,7 @@
+          'publication_inventory': ref(inv_path), 'camera_plan': plan_ref, 'interface': interface_ref,
+          'input_refs': [plan_ref, interface_ref, ref(H), ref(__file__),
+                         ref(W/'snapshot_living_flora_published.py'), ref(W/'living_flora_source.py'),
+-                        ref(W/'vegetation_exact_note_folds.py'), protocol['qualifier'], *camera_dependencies],
++                        ref(W/'vegetation_exact_note_folds.py'), ref(sheet_checker), protocol['qualifier'], *camera_dependencies],
+          'publisher_receipt': ref(a.publisher_receipt) if a.publisher_receipt else None,
+          'snapshot_receipt': ref(a.snapshot_receipt) if a.snapshot_receipt else None}
+     check_source(b)
+--- /workspace/work/living-flora-reported-shrub-revisions/r5-before-stock-shared-sheet-equivalence/qualify_living_flora_reported_shrubs.py
++++ /workspace/work/qualify_living_flora_reported_shrubs.py
+@@ -5,6 +5,7 @@
+ """
+ import argparse
+ import datetime
++import hashlib
+ import json
+ import math
+ from pathlib import Path
+@@ -66,6 +67,12 @@
+         assert report['guard_after']['source_and_publication_unchanged'] is True
+         assert report['guard_before']['camera_source_inputs_and_assets_verified'] is True
+         assert report['guard_after']['camera_source_inputs_and_assets_verified'] is True
++        for guard in [report['guard_before'], report['guard_after'], read_ref(invocation['guard_before']), read_ref(invocation['guard_after'])]:
++            assert guard['published_geometry_original_sheet_check_passed'] is True
++            checked=guard['stock_sheet_check']; assert checked['original_read_only_check'] is True and checked['exit_code']==0
++            assert checked['command'][-1]=='--check' and ref(checked['helper']['path'])==checked['helper']
++            assert hashlib.sha256(checked['stdout'].encode()).hexdigest()==checked['stdout_sha256']
++            assert hashlib.sha256(checked['stderr'].encode()).hexdigest()==checked['stderr_sha256']
+         assert report['original_picture_helpers']['verbatim'] is True
+         assert report['original_picture_helpers']['cap_ms'] == 60000 and report['original_picture_helpers']['quiet_ms'] == 3000
+         assert digest(report['original_picture_helpers']['path']) == report['original_picture_helpers']['sha256']
+@@ -221,7 +228,6 @@
+     raw = read_ref(generic['files']['raw_review']); assert raw['complete'] is True and raw['template_cases'] == 96
+     blobs = tree_blobs(source['tree'], [r['path'] for r in generic['primary_inputs']])
+     for row in generic['primary_inputs']:
+-        import hashlib
+         assert digest(R/row['path']) == row['sha256'] == hashlib.sha256(blobs[row['path']]).hexdigest()
+         assert row['actual_head_blob_verified'] is True
+     assert ref(SOURCE) == source_ref and load()['head'] == source['head']
+--- /workspace/work/living-flora-reported-shrub-revisions/r5-before-stock-shared-sheet-equivalence/living-flora-reported-shrub-interface.json
++++ /workspace/work/living-flora-reported-shrub-interface.json
+@@ -290,7 +290,7 @@
+     "initial_fov_source": "FOV74 is the explicitly parent-authorized diagnostic review camera; actual observedFOV is guarded. App HUDdefault72 is not claimed74.",
+     "correction": "Prepared first-draft dates/FOV were corrected against actual project constants before any candidate/final execution; old draft preserved."
+   },
+-  "previous_revision_sha256": "9281d2f591c4efa888d92c04eacd49146fdfde57b571b685eb7e51e8ee227077",
++  "previous_revision_sha256": "07c7be6179e45c374438f7c6b71edbfa0046f6c3db5f3742bafc206c2ca18b1d",
+   "reported_close_camera_source_clearance": {
+     "lot_frame": {
+       "origin": [
+@@ -365,11 +365,11 @@
+   },
+   "driver": {
+     "path": "/workspace/work/run_living_flora_reported_shrubs.py",
+-    "sha256": "bf8cc001fef2731e3e3426ebb6160ba27ed6ac10f9a489d6b1b29bf2a14caf09"
++    "sha256": "47a301db963c79b51d566a72bd64943c141cdb8e26e5b129426426c496de5d5d"
+   },
+   "qualifier": {
+     "path": "/workspace/work/qualify_living_flora_reported_shrubs.py",
+-    "sha256": "b7399aeea9a5fadeaad14bf675a8903fa396b26966ab8a21866e48adbe29fc4c"
++    "sha256": "01dcbee982db70901b96e5b26c96d929a2afd4038d280ad8aedeee7d0051f111"
+   },
+   "final_case_index_schema": {
+     "schema": "living-flora-reported-shrub-case-index/v1",
+@@ -478,5 +478,18 @@
+     }
+   ],
+   "final_snapshot_payload_binding": "Canonical independently reviewed snapshot.inventory must equal receipt.entries and publication_merkle_sha256; every snapshot.published_sha256 is rehashed.",
+-  "dependency_binding": "Camera static proof/helper and exact master inputs rehashed before/after; masters agree with current tracked manifest, actual published web GLBs equal current source web derivatives. Static source79c is preserved honestly; no historical proof relabel."
++  "dependency_binding": "Camera static proof/helper and exact master inputs rehashed before/after; masters agree with current tracked manifest. Source web and published GLB/sheet hashes retained; unchanged original share_glb_sheets.mjs SITE --check verifies the publisher texture-buffer transform before/after. No arbitrary GLB differences, no master=published equality. Static source79c preserved honestly; no historical proof relabel.",
++  "original_sheet_checker": {
++    "source": "chicago/4d/tools/share_glb_sheets.mjs",
++    "read_only_arguments": [
++      "<site>",
++      "--check"
++    ],
++    "raw_stdout_stderr_and_hashes_retained": true,
++    "source_tree_bound": true
++  },
++  "shared_sheet_static_finding": {
++    "path": "/workspace/work/living-flora-reported-shrub-shared-sheets-static-finding.json",
++    "sha256": "94f3786d077b1740afa330f838f6284207e9e6be67847eba9201053fcfc7cad4"
++  }
+ }

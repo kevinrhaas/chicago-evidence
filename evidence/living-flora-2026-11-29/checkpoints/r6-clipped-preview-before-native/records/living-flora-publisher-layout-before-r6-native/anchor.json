@@ -1,0 +1,128 @@
+{
+  "schema": "living-flora-snapshot-bindfs-static-review/v1",
+  "utc": "2026-11-29T18:05:25.548315+00:00",
+  "result": "Static/syntax review complete; no concrete actionable findings for the declared repaired R5 layout.",
+  "helper": {
+    "path": "/workspace/work/snapshot_living_flora_published.py",
+    "sha256": "a5833986399b5b305476ba4de5494b8e0d104a21376b9dc386806a9284b99343",
+    "lines": 487
+  },
+  "repair_provenance": {
+    "path": "/workspace/work/living-flora-native-layout-repair.json",
+    "sha256": "aae2eafcddce79a73eabd9ca97a2b0a60f01dbed282396a1e7a6b53a16d084f5",
+    "source_tree": "277a9e0d96d3338a59a98e2e4fe1a7df8de58070",
+    "reported_entries_before": 10206,
+    "reported_bytes_before": 688990341,
+    "reported_before_after_merkle": "598b81807716f451049bb45d0f7a6444edf64aeda1ebd255de13773ef43d9010",
+    "repair_time_payload_not_rehashed_by_reviewer": true
+  },
+  "actual_metadata_observations": {
+    "mountinfo_line": "39 52 0:35 / /workspace/work/living-flora/site/4d rw,nosuid,nodev,relatime shared:11 - fuse.bindfs /dev/shm/living-flora-published rw,user_id=1000,group_id=1000,default_permissions",
+    "root_and_alias_lstat": [
+      {
+        "path": "/workspace/work/living-flora/site/4d",
+        "symlink": false,
+        "device": 35,
+        "inode": 2,
+        "uid": 1000,
+        "gid": 1000
+      },
+      {
+        "path": "/dev/shm/living-flora-published",
+        "symlink": false,
+        "device": 26,
+        "inode": 2,
+        "uid": 1000,
+        "gid": 1000
+      },
+      {
+        "path": "/tmp/living-flora-published",
+        "symlink": true,
+        "device": 34,
+        "inode": 3563967,
+        "uid": 1000,
+        "gid": 1000,
+        "link": "/dev/shm/living-flora-published"
+      },
+      {
+        "path": "/workspace/work/living-flora-site-alias-before-bindfs",
+        "symlink": true,
+        "device": 27,
+        "inode": 1218855,
+        "uid": 1000,
+        "gid": 1000,
+        "link": "/tmp/living-flora-published"
+      }
+    ],
+    "bindfs_process": {
+      "pid": 2913027,
+      "command": [
+        "/tmp/living-flora-bindfs-package/root/usr/bin/bindfs",
+        "-f",
+        "--no-allow-other",
+        "/dev/shm/living-flora-published",
+        "/workspace/work/living-flora/site/4d"
+      ],
+      "executable_sha256": "448177651f8fe35b1a42fd5e7f127103f14bfd40789f49ad837cc57527de5dbf",
+      "package_changelog_first_line": "bindfs (1.18.4-0.1) unstable; urgency=medium"
+    },
+    "current_source_app_directory_symlinks": 0
+  },
+  "reviewed_guarantees": [
+    {
+      "lines": [
+        58,
+        118
+      ],
+      "guarantee": "Exact real owned fuse.bindfs mount, source/root/options/user/group and saved original alias are bound to hashed repair provenance; mountinfo/root/alias identities re-read before and after the snapshot."
+    },
+    {
+      "lines": [
+        345,
+        360,
+        447,
+        453
+      ],
+      "guarantee": "Repair provenance belongs to the actual manual tree; final publication still binds actual final source/preflight. Mounted and backing payload inventories are independently fresh and compared before/after, including paths/types/modes/bytes/hashes."
+    },
+    {
+      "lines": [
+        61,
+        79,
+        394,
+        465
+      ],
+      "guarantee": "Repair-time entries/bytes/Merkle are historical provenance only. No equality to those historical values constrains later completed publishes. Current Merkle values derive from fresh inventories."
+    },
+    {
+      "lines": [
+        365,
+        383,
+        427,
+        452
+      ],
+      "guarantee": "Forbidden inode sets contain BOTH physical-backing and mounted-view file identities, plus current app source file identities. Hardlinks come only from unchanged immutable H7 files outside those sets; private copies read physical backing. Final target inode checks repeat against fresh backing/mounted/app identities."
+    },
+    {
+      "lines": [
+        439,
+        459
+      ],
+      "guarantee": "Final target inventory equals current publication; prior inventory, current mounted/backing, source proof, preflight and helper/repair bindings must remain stable. No current mutable inode can be borrowed as a target hardlink."
+    }
+  ],
+  "syntax_only": {
+    "python_ast_parse": "passed",
+    "helper_imported_or_executed": false,
+    "snapshot_executed": false,
+    "browser_or_network_executed": false,
+    "publication_payload_inventory_run": false,
+    "app_evidence_index_ref_native_mutated": false
+  },
+  "remaining_actionable_findings": [],
+  "limits": [
+    "Reviewer read mount/proc/path metadata and helper/provenance source only; no689MB payload rehash or snapshot was performed.",
+    "Actual final-source preflight, completed publisher output and future snapshot checks remain required.",
+    "No Native retry result or final release qualification is claimed by this review."
+  ]
+}
