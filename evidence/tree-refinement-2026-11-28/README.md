@@ -1,19 +1,19 @@
 # Better Trees — official integration progress saved
 
-PR #2443 is **not merged**. Current pushed application head: `8c146e14f1b07861b61f4817fff4a3b525d72988`.
-Saved at 2026-11-29T12:16:55.920715+00:00; this snapshot is not a final release qualification.
+PR #2443 is **not merged**. Current pushed application head: `0074377edc586090fde0d51eec53b72303fe85d2`.
+Saved at 2026-11-29T12:54:55.964514+00:00; this snapshot is not a final release qualification.
 
-The exact manually authored source is pushed and pinned at
-`8c146e14f1b07861b61f4817fff4a3b525d72988`, tree `c53ca88f64c23258fb741efd660fec361a7ef47f`, Dev base `948008ab13a1c8735546cd99bb4ef30951f75532`. Complete original
-Native on that exact staged tree preceded the manual application commit; its
-actual authored/push receipt and raw Native logs are retained. The two earlier
-canonical updates remain correctly labelled as automation with real job logs.
-Fresh source-bound release CI and published seasonal review remain separate
-requirements before readiness or Dev merge. Read the persisted H7 dispatch
-receipt before any request; never duplicate an already accepted run.
-This saved manual source may predate later functional Dev changes. Reconcile the
-live base through the normal canonical refresh before pinning the final H7 source
-in the separate latest-release checkout; keep the manual source immutable.
+The completed canonical update is pinned as H7 head `0074377edc586090fde0d51eec53b72303fe85d2`,
+tree `52a8bb41458eacaa445c3f8c78a5d18f2ec3eab7`, integrated Dev `33ff151582a051d5c419e29cbf99b927be26d14a`. Actual original workflow/job
+logs, parent history, all owned paths, all upstream liberties and the newer
+1871 snow/season changes are verified. Fresh release qualification is tracked
+separately; the source pin alone is not a release pass.
+
+Before any further request, inspect the retained `tree-refinement-h7-push-dispatch.json`
+and bind its nine already accepted original run IDs. Do not duplicate them.
+Continue their raw-log/artifact retention, actual supported preflight verdict,
+canonical publication and eight individually inspected seasonal views. Earlier H6
+passes and negatives retain their original source meaning.
 
 
 The canonical lap run 46226007617 pushed the large Dev integration from H6 to
@@ -22,7 +22,7 @@ metadata are retained. All 31 original owned files survived, with only canonical
 liberty counts and source-coverage counts adapting to upstream. The intermediate
 head predates the later 1871 season/snow changes.
 
-The already accepted scoped retry is run 46254189200, currently
+The already accepted scoped retry is run 46261528578, currently
 `completed` / `success`. Its request is persisted; never send a
 duplicate while it is pending. Read the live PR and request before acting. The
 active run restores draft and takes a fresh free own lap after its push; the saved
@@ -59,6 +59,6 @@ or protected earlier seasons checkout.
 Prepared H7 helpers are retained separately. Unless an actual H7 source proof
 exists, these are preparation only, with no final-head or qualification claim.
 
-Latest detailed snapshot: [official-progress/2026-11-29-121655-utc](official-progress/2026-11-29-121655-utc/README.md).
+Latest detailed snapshot: [official-progress/2026-11-29-125455-utc](official-progress/2026-11-29-125455-utc/README.md).
 
 Earlier complete proofs and raw records remain in their original source-labelled folders.
