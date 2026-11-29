@@ -1,0 +1,260 @@
+#!/usr/bin/env node
+// External T-3866 review of the real, already-published application.
+// No publisher, source edit, threshold change, or hardware performance claim.
+// Split by year/viewport/tiers/stands if a caller's bounded foreground budget requires it.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+
+const args = process.argv.slice(2), opts = {};
+for (let i = 0; i < args.length; i += 2) {
+  assert(args[i]?.startsWith('--') && args[i + 1], `Incomplete option ${args[i]}`);
+  opts[args[i].slice(2)] = args[i + 1];
+}
+const repo = path.resolve(opts.repo || '/workspace/work/living-flora');
+const app = path.join(repo, 'chicago/4d');
+const site = fs.realpathSync(opts.site || '/tmp/living-flora-published');
+const year = opts.year, viewport = opts.viewport || 'desktop';
+assert(['1812', '1835', '1871', '1904'].includes(year), '--year must name a supported scene');
+assert(['desktop', 'mobile'].includes(viewport), '--viewport desktop|mobile');
+assert(/^[a-f0-9]{40}$/.test(opts.head || '') && /^[a-f0-9]{40}$/.test(opts.tree || ''), 'Explicit --head and --tree source pins required');
+const tiers = (opts.tiers || 'full,balanced,light').split(',');
+const seasons = (opts.seasons || 'summer,spring,fall,winter').split(',');
+assert(tiers.every(x => ['full', 'balanced', 'light'].includes(x)));
+assert(seasons.every(x => ['summer', 'spring', 'fall', 'winter'].includes(x)));
+const capture = new Set((opts.capture || 'full:summer,full:spring,full:fall,full:winter,balanced:fall,light:winter').split(','));
+const out = path.resolve(opts.out || `/workspace/work/living-flora-visuals/${year}-${viewport}`);
+assert(!fs.existsSync(path.join(out, 'report.json')), 'Use a new output directory; prior evidence is immutable');
+fs.mkdirSync(out, { recursive: true });
+const env = { ...process.env };
+for (const k of ['GH_TOKEN', 'GITHUB_TOKEN', 'CHICAGO_TICKETS_DIR']) delete env[k];
+const git = (...a) => execFileSync('git', a, { cwd: repo, env, encoding: 'utf8' }).trim();
+const hash = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const files = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(x => x.isDirectory()
+  ? files(path.join(dir, x.name)) : [path.join(dir, x.name)]);
+function sourceOK() {
+  assert.equal(git('rev-parse', 'HEAD'), opts.head, 'Source HEAD changed');
+  execFileSync('git', ['diff', '--quiet'], { cwd: repo, env });
+  execFileSync('git', ['diff', '--cached', '--quiet', opts.tree], { cwd: repo, env });
+}
+sourceOK();
+const binding = [];
+for (const pub of files(path.join(site, 'walk/js')).filter(f => f.endsWith('.js'))) {
+  const rel = path.relative(path.join(site, 'walk/js'), pub);
+  const source = path.join(app, 'renderers/web/js', rel);
+  // publish.sh intentionally replaces the walk changelog with a re-export shim.
+  if (rel === 'changelog.js') continue;
+  assert(fs.existsSync(source), `Published module has no source: ${rel}`);
+  assert.equal(hash(pub), hash(source), `Published module differs: ${rel}`);
+  binding.push({ source: path.relative(repo, source), published: path.relative(site, pub), source_sha256: hash(source), published_sha256: hash(pub), comparison: 'bytes' });
+}
+const jsonPaths = [`scenes/${year}.json`, 'gardens/1812.json', 'gardens/1835.json', 'front_yards/1904.json', 'back_yards/1904.json', 'street_trees/1871.json', 'street_trees/1904.json', 'context/1871.json', 'fire/1871.json'];
+const data = {};
+for (const rel of jsonPaths) {
+  const source = path.join(app, 'data', rel), pub = path.join(site, 'data', rel);
+  data[rel] = JSON.parse(fs.readFileSync(pub, 'utf8'));
+  assert.deepEqual(data[rel], JSON.parse(fs.readFileSync(source, 'utf8')), `Published data differs: ${rel}`);
+  binding.push({ source: path.relative(repo, source), published: path.relative(site, pub), source_sha256: hash(source), published_sha256: hash(pub), comparison: 'parsed JSON; publisher compacts whitespace' });
+}
+const boundOK = () => {
+  sourceOK();
+  for (const b of binding) {
+    assert.equal(hash(path.join(repo, b.source)), b.source_sha256, `Source bytes moved: ${b.source}`);
+    assert.equal(hash(path.join(site, b.published)), b.published_sha256, `Published bytes moved: ${b.published}`);
+  }
+};
+const target = JSON.parse(fs.readFileSync(path.join(app, 'data/scenes', `${year}.json`), 'utf8')).target_date;
+const month = Number(target.slice(5, 7));
+const ownSeason = month >= 3 && month <= 5 ? 'spring' : month >= 6 && month <= 8 ? 'summer' : month >= 9 && month <= 11 ? 'fall' : 'winter';
+const expectedDate = s => s === ownSeason ? target : `${year}-${({ spring: '04-15', summer: '07-15', fall: '10-15', winter: '02-15' })[s]}`;
+const report = {
+  ticket: 'T-3866', started_utc: new Date().toISOString(), complete: false,
+  source: { repo, head: opts.head, tree: opts.tree, site, binding }, year, viewport,
+  requested: { tiers, seasons, stands: opts.stands || null, captures: [...capture] },
+  method: 'Actual published application and existing settings. Automatic raster draws held during settings/position changes as in qa_vegetation_t3747; real renderer restored for every captured frame. Eye 1.7 m above local terrain. External observation wrapper records real planned vine stems without altering geometry. No frame-rate or hardware claim.',
+  page_errors: [], shader_errors: [], failed_responses: [], checks: [], rows: [], fire: [], motion: [], screenshots: [],
+};
+const save = () => fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2) + '\n');
+function check(ok, label, details) {
+  report.checks.push({ ok: !!ok, label, details }); save();
+  assert(ok, `${label}${details ? ': ' + JSON.stringify(details) : ''}`);
+}
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.wasm': 'application/wasm', '.ktx2': 'image/ktx2' };
+const server = http.createServer((req, res) => {
+  try {
+    const url = new URL(req.url, 'http://local');
+    let file = path.resolve(site, '.' + decodeURIComponent(url.pathname));
+    assert(file === site || file.startsWith(site + path.sep));
+    if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    const stream = fs.createReadStream(file); stream.on('error', () => res.destroy()); stream.pipe(res);
+  } catch { res.writeHead(404).end('missing'); }
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const require = createRequire('/workspace/work/node22/lib/node_modules/living-flora-review.cjs');
+const { chromium } = require('playwright');
+const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || '/workspace/work/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
+let context;
+try {
+  const mobile = viewport === 'mobile';
+  context = await browser.newContext({ viewport: mobile ? { width: 390, height: 780 } : { width: 1280, height: 800 }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
+  const page = await context.newPage(); page.setDefaultTimeout(300000);
+  page.on('pageerror', e => { report.page_errors.push(String(e)); save(); });
+  page.on('console', m => { if (m.type() === 'error' && /THREE.WebGLProgram|GL_INVALID|shader error/i.test(m.text())) { report.shader_errors.push(m.text()); save(); } });
+  page.on('response', r => { if (r.status() >= 400) { report.failed_responses.push({ url: r.url(), status: r.status() }); save(); } });
+  console.log(`BOOT ${year} ${viewport}`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/${year}/?device=${mobile ? 'weak' : 'standard'}&detail=${tiers[0]}`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.__chicago4d?.ready || window.__chicago4d?.error, null, { polling: 500 });
+  check(await page.evaluate(() => !!__chicago4d.ready && !__chicago4d.error), 'Actual published scene boots');
+  await page.evaluate(() => {
+    const a = __chicago4d, r = a.renderer;
+    window.__floraReviewDraw = r.render;
+    r.render = (scene, camera) => camera?.updateMatrixWorld?.();
+  });
+  await page.waitForFunction(() => ['welcome', 'world'].includes(__chicago4d.welcome?.state), null, { polling: 500 });
+  await page.evaluate(() => {
+    const a = __chicago4d;
+    if (a.welcome.state === 'welcome' && !a.welcome.enter('spawn')) throw Error('Entry failed');
+    document.exitPointerLock?.(); document.getElementById('control-help-gotit')?.click();
+  });
+  await page.waitForFunction(() => document.getElementById('gate')?.hidden === true);
+  await page.evaluate(async () => {
+    const a = __chicago4d;
+    a.renderer.setAnimationLoop(null); a.setAnimationHold(true); a.setGovernor(false); a.step();
+    await a.timeOfDay.set('daytime');
+    const mod = await import('/walk/js/tree-instances.js');
+    const original = mod.TreeInstances.prototype.build;
+    window.__floraReviewVines = [];
+    mod.TreeInstances.prototype.build = function (...args) {
+      const vines = this.stems.filter(s => s.kind.spec.form === 'vine_drape');
+      if (vines.length) window.__floraReviewVines = vines.map(s => ({ x: s.x, y: s.y, z: s.z, h: s.h, species: s.kind.spec.speciesId, habit: s.kind.spec.habit }));
+      return original.apply(this, args);
+    };
+    window.__floraReviewUnwrap = () => { mod.TreeInstances.prototype.build = original; };
+  });
+  await page.addStyleTag({ content: 'body > *:not(#view) { visibility: hidden !important; }' });
+  if (year === '1812' || year === '1835') await page.evaluate(() => __chicago4d.season.set('spring'));
+  const probes = await page.evaluate(() => window.__floraReviewVines);
+  report.vine_probes = probes; save();
+  let stands;
+  if (year === '1812') stands = [
+    { id: 'fort-garden', eye: [1166, 113.5, 1.7], target: [1144, 123, 0.9], purpose: 'The existing commanding-officer garden: squash, corn, leaf crops and canes.' },
+  ];
+  if (year === '1835') stands = [
+    { id: 'doctor-garden', eye: [-413.2, 290, 1.7], target: [-404.7, 293.5, 0.8], purpose: 'Inside the accepted reconstructed enclosure, facing the new crops across the clear gate path.' },
+  ];
+  if ((year === '1812' || year === '1835') && probes.length) {
+    const ref = year === '1835' ? [-408, 293] : [1144, 123];
+    const vine = [...probes].filter(p => p.species === 'vitis_riparia').sort((a, b) => Math.hypot(a.x - ref[0], -a.z - ref[1]) - Math.hypot(b.x - ref[0], -b.z - ref[1]))[0] || probes[0];
+    stands.push({ id: 'wild-vine', eye: [vine.x + 3.5, -vine.z - 5, 1.7], target: [vine.x, -vine.z, Math.min(3, vine.h * 0.5)], purpose: 'Real planned river-edge vine, observed through the existing tree build; no diagnostic plant added.', plant: vine });
+  }
+  if (year === '1904') stands = [
+    { id: 'backyard-crops', eye: [1460, -3285, 1.7], target: [1465, -3292, 0.4], purpose: 'Existing backyard crop rows, at the qa_vegetation_t3747 walking-height stand.' },
+    { id: 'front-evergreen', eye: [1396, -3247, 1.7], target: [1390.18, -3247.09, 1.8], purpose: 'The actual Prairie1808 arborvitae record, to see persistent winter foliage beside seasonal ground.' },
+  ];
+  if (year === '1871') stands = [
+    { id: 'water-tower', eye: [1138, 1084, 1.7], target: [1150, 1154, 10], purpose: 'Previously qualified Water Tower planting and frontage clearance; deciduous view.' },
+    { id: 'court-trees', eye: [600, -402, 1.7], target: [516, -328, 8], purpose: 'Court House square trees, for the following burn/rewind/reset comparison.' },
+  ];
+  if (opts.stands) { const wanted = new Set(opts.stands.split(',')); stands = stands.filter(s => wanted.has(s.id)); }
+  check(stands.length > 0, 'At least one requested camera exists');
+  report.stands = stands; save();
+  const position = async spec => page.evaluate(s => {
+    const a = __chicago4d;
+    a.renderer.render = (scene, camera) => camera?.updateMatrixWorld?.();
+    a.setFly(false);
+    a.walker.teleport({ local_e: s.eye[0], local_n: s.eye[1], yaw_deg: Math.atan2(s.target[0] - s.eye[0], s.target[1] - s.eye[1]) * 180 / Math.PI, pitch_deg: -5 });
+    a.step();
+    a.camera.position.set(s.eye[0], a.terrain.surfaceHeight(s.eye[0], s.eye[1]) + s.eye[2], -s.eye[1]);
+    a.camera.lookAt(s.target[0], a.terrain.surfaceHeight(s.target[0], s.target[1]) + s.target[2], -s.target[1]);
+    a.camera.updateMatrixWorld(); a.world.follow(a.camera.position); a.world.aim(a.camera);
+    a.trees.update?.(0, a.camera); a.trees.settle?.();
+    a.streetTrees.update?.(0, a.camera); a.streetTrees.settle?.();
+    a.frontYards.update?.(0, a.camera); a.backYards.settle?.(a.camera); a.gardens.settle?.(a.camera); a.contextCity.update?.(0, a.camera);
+    a.renderer.render = window.__floraReviewDraw;
+    a.renderer.render(a.scene3d, a.camera); a.renderer.getContext().finish();
+    return { eye: a.camera.position.toArray(), ratio: a.renderer.getPixelRatio(), detail: a.detail, season: a.season.current, sunDate: a.season.sunDate,
+      garden: { ...a.gardens.stats }, backyard: { ...a.backYards.stats }, front: { ...a.frontYards.stats }, street: { ...a.streetTrees.stats }, streetRecords: a.streetTrees.records?.length ?? 0, timber: { ...a.trees.stats },
+      problems: a.problems, device: a.device };
+  }, spec);
+  const shot = async (name, metadata) => {
+    const file = `${year}-${viewport}-${name}.jpg`;
+    await page.screenshot({ path: path.join(out, file), type: 'jpeg', quality: 88, timeout: 300000 });
+    report.screenshots.push({ file, sha256: hash(path.join(out, file)), ...metadata }); save();
+    return file;
+  };
+  for (const tier of tiers) {
+    boundOK();
+    await page.evaluate(async d => { const a = __chicago4d; a.renderer.render = (s, c) => c?.updateMatrixWorld?.(); await a.setDetail(d); a.step(); }, tier);
+    for (const season of seasons) {
+      boundOK();
+      await page.evaluate(async s => { const a = __chicago4d; a.renderer.render = (x, c) => c?.updateMatrixWorld?.(); await a.season.set(s); a.step(); }, season);
+      for (const stand of stands) {
+        const state = await position(stand);
+        check(state.detail === tier && state.season === season && state.sunDate === expectedDate(season), `${tier}/${season}/${stand.id}: actual setting and date`, { detail: state.detail, season: state.season, sunDate: state.sunDate });
+        if (year === '1812' || year === '1835') check(state.garden.gardens === data[`gardens/${year}.json`].gardens.length && state.garden.season === season, 'Actual garden layer retains its year and season', state.garden);
+        if (year === '1904') check(state.backyard.season === season && state.front.mode === season, 'Back and front planting receive the same season', { backyard: state.backyard.season, front: state.front.mode });
+        if (year === '1871') check(state.street.context === data['context/1871.json'].trees.length && state.streetRecords === data['street_trees/1871.json'].trees.length + (data['street_trees/1871.json'].ground_trees?.length ?? 0) && state.street.burnt === 0,
+          'Before-fire context and street/ground records retained once and unburnt', { context: state.street.context, streetRecords: state.streetRecords, burnt: state.street.burnt });
+        const row = { tier, season, stand: stand.id, ...state };
+        if (capture.has(`${tier}:${season}`)) row.image = await shot(`${tier}-${season}-${stand.id}`, { tier, season, stand: stand.id, sunDate: state.sunDate });
+        report.rows.push(row); save();
+        console.log(`VIEW ${year} ${viewport} ${tier} ${season} ${stand.id}`);
+      }
+    }
+  }
+  if (opts.motion !== 'off') {
+    const stand = stands[0], tier = tiers[0];
+    await page.evaluate(async d => {
+      const a = __chicago4d; a.renderer.render = (s, c) => c?.updateMatrixWorld?.();
+      await a.setDetail(d); await a.season.set('summer');
+    }, tier);
+    await position(stand);
+    for (const [clock, advance] of [[0, 0], [5.5, 5.5]]) {
+      await page.evaluate(async ({ clock, advance }) => {
+        const a = __chicago4d;
+        const gust = await import('/walk/js/wind-gust.js');
+        gust.setGustClock(clock); gust.syncGustUniform();
+        a.trees.update?.(advance, a.camera);
+        a.streetTrees.update?.(advance, a.camera);
+        a.frontYards.update?.(advance, a.camera);
+        a.backYards.update?.(advance, a.camera);
+        a.gardens.update?.(advance, a.camera);
+      }, { clock, advance });
+      const state = await position(stand);
+      const image = await shot(`wind-${clock.toString().replace('.', '_')}-${tier}-${stand.id}`, { tier, season: 'summer', stand: stand.id, gust_clock_seconds: clock });
+      report.motion.push({ gust_clock_seconds: clock, existing_layer_clock_advance_seconds: advance, image, state }); save();
+    }
+    report.motion_method = 'Two diagnostic stills with all non-plant animation held, the shared gust explicitly set to 0 and5.5s and existing woody layer clocks advanced by5.5s. Real app plant shaders and shadows render both. Visual review is required; no motion-quality or frame-rate assertion is manufactured from JPEG hashes.';
+  }
+  if (year === '1871' && opts.fire !== 'off') {
+    const stand = stands.find(s => s.id === 'court-trees') || stands[0];
+    await page.evaluate(async () => { const a = __chicago4d; a.renderer.render = (s, c) => c?.updateMatrixWorld?.(); await a.season.set('summer'); });
+    for (const [id, iso] of [['burnt', '1871-10-10T08:30'], ['rewound', '1871-10-08T20:50'], ['reset', null]]) {
+      await page.evaluate(async at => { const a = __chicago4d; a.renderer.render = (s, c) => c?.updateMatrixWorld?.(); await a.fire.set(at, { light: false }); a.streetTrees.settle?.(); }, iso);
+      const state = await position(stand);
+      const fire = await page.evaluate(() => ({ at: __chicago4d.fire.time(), snapshot: __chicago4d.fire.snapshot(), court: __chicago4d.fire.stateAt(516, -328), burnt: __chicago4d.streetTrees.stats.burnt }));
+      check(fire.at === iso && (id === 'burnt' ? fire.burnt > 0 : fire.burnt === 0), `Fire ${id}: actual mapped burn state`, { at: fire.at, burnt: fire.burnt });
+      const row = { id, ...fire, scene: state, light: false, purpose: 'Same daylight/season comparison of burn state; fire time controls charring, sky deliberately held.' };
+      row.image = await shot(`fire-${id}-${state.detail}-${stand.id}`, { fire: iso, tier: state.detail, season: state.season, stand: stand.id });
+      report.fire.push(row); save();
+    }
+  }
+  await page.evaluate(() => { window.__floraReviewUnwrap?.(); __chicago4d.setAnimationHold(true); });
+  // The real animation loop was stopped at entry; let already requested files and
+  // their decodes finish before teardown, then include teardown errors in verdict.
+  await page.waitForLoadState('networkidle', { timeout: 60000 });
+  await page.waitForTimeout(3000);
+  await context.close(); context = null;
+  check(report.page_errors.length === 0 && report.shader_errors.length === 0, 'No page or shader errors', { page: report.page_errors, shaders: report.shader_errors });
+  boundOK(); report.complete = true; report.completed_utc = new Date().toISOString(); save();
+  console.log(`PASS ${year} ${viewport}: ${report.rows.length} state views, ${report.screenshots.length} stills; source ${opts.head}, tree ${opts.tree}; no performance claim`);
+} catch (error) {
+  report.failure = String(error?.stack || error); save(); throw error;
+} finally {
+  await context?.close(); await browser.close(); await new Promise(r => server.close(r));
+}
