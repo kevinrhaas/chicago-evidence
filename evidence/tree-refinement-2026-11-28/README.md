@@ -1,7 +1,7 @@
 # Better Trees — official integration progress saved
 
 PR #2443 is **not merged**. Current pushed application head: `007461ac7a16f47695df247d12990e63cbb0685e`.
-Saved at 2026-11-29T07:14:49.973535+00:00; this snapshot is not a final release qualification.
+Saved at 2026-11-29T07:27:52.849603+00:00; this snapshot is not a final release qualification.
 
 The pushed snow-integrated head is followed by an **uncommitted manual
 integration** of newer Dev `948008ab13a1c8735546cd99bb4ef30951f75532`. The 1871 tree-generator source conflict
@@ -18,6 +18,12 @@ presented as completed transcripts. No H7 release source is pinned and no nine-r
 H7 release dispatch has been made. Earlier H7 helpers need adaptation to this
 manual integration; do not run the prior automatic pin/continuation on a mid-merge
 checkout. Preserve the actual own lap; do not queue another automatic lap.
+
+The later exact Native candidate is separately saved as
+`records/tree-refinement-h7-native-candidate-working.patch`: tree `0f51dbeef8bf2922d5fc7717b7e31d3b82e41e61`,
+SHA-256 `a8e1acb2814815d5445a986564fc5841338f07307f3ea11e4bf71f633cdbbd59`. Its canonical regeneration, publication and source
+audit are complete; the original 1471-check Native run is tracked separately.
+The earlier resolved patch remains a pre-generation historical snapshot.
 
 
 
@@ -63,6 +69,6 @@ or protected earlier seasons checkout.
 Prepared H7 helpers are retained separately. Unless an actual H7 source proof
 exists, these are preparation only, with no final-head or qualification claim.
 
-Latest detailed snapshot: [official-progress/2026-11-29-071449-utc](official-progress/2026-11-29-071449-utc/README.md).
+Latest detailed snapshot: [official-progress/2026-11-29-072752-utc](official-progress/2026-11-29-072752-utc/README.md).
 
 Earlier complete proofs and raw records remain in their original source-labelled folders.
