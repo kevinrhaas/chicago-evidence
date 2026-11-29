@@ -1,7 +1,25 @@
 # Better Trees — official integration progress saved
 
-PR #2443 is **not merged**. Current pushed application head: `f485d11f138801a80e74d1951a4a52b15d91df90`.
-Saved at 2026-11-29T06:21:22.242653+00:00; this snapshot is not a final release qualification.
+PR #2443 is **not merged**. Current pushed application head: `007461ac7a16f47695df247d12990e63cbb0685e`.
+Saved at 2026-11-29T06:48:06.684517+00:00; this snapshot is not a final release qualification.
+
+The pushed snow-integrated head is followed by an **uncommitted manual
+integration** of newer Dev `948008ab13a1c8735546cd99bb4ef30951f75532`. The 1871 tree-generator source conflict
+is resolved: retain the entrance/crossing clearance logic together with the new
+street walls and 24 Huntoon Place ground trees. Both status-document additions survive.
+The generated tree/furniture output is rebuilt, with 6693 street trees, 1326 young
+and 24 additional ground trees. The working snapshot tree is
+`046639048468379c356047049ad820a92f95a093`; its full recovery patch is
+`records/tree-refinement-h7-manual-resolved-working.patch` (SHA-256 `6ddc0558659e6efa74587ec1059ec306b05a198ab1f94bc155ce3dfd19d6afb8`, 10930461 bytes).
+
+This snapshot still requires canonical regeneration and complete Native **before
+any manual application commit**. Running generation logs are deliberately not
+presented as completed transcripts. No H7 release source is pinned and no nine-run
+H7 release dispatch has been made. Earlier H7 helpers need adaptation to this
+manual integration; do not run the prior automatic pin/continuation on a mid-merge
+checkout. Preserve the actual own lap; do not queue another automatic lap.
+
+
 
 The canonical lap run 46226007617 pushed the large Dev integration from H6 to
 `f485d11f138801a80e74d1951a4a52b15d91df90`. Its completed raw job log and exact commit
@@ -10,7 +28,7 @@ liberty counts and source-coverage counts adapting to upstream. The intermediate
 head predates the later 1871 season/snow changes.
 
 The already accepted scoped retry is run 46230149339, currently
-`in_progress` / `None`. Its request is persisted; never send a
+`completed` / `success`. Its request is persisted; never send a
 duplicate while it is pending. Read the live PR and request before acting. The
 active run restores draft and takes a fresh free own lap after its push; the saved
 watcher is available after reconciling live state. While
@@ -45,6 +63,6 @@ or protected earlier seasons checkout.
 Prepared H7 helpers are retained separately. Unless an actual H7 source proof
 exists, these are preparation only, with no final-head or qualification claim.
 
-Latest detailed snapshot: [official-progress/2026-11-29-062122-utc](official-progress/2026-11-29-062122-utc/README.md).
+Latest detailed snapshot: [official-progress/2026-11-29-064806-utc](official-progress/2026-11-29-064806-utc/README.md).
 
 Earlier complete proofs and raw records remain in their original source-labelled folders.
