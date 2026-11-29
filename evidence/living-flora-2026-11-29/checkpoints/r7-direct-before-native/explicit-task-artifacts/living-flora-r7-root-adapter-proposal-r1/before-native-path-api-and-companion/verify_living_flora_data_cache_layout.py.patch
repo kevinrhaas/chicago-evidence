@@ -1,0 +1,43 @@
+--- /workspace/work/living-flora-r7-root-adapter-proposal-r1/baseline-verify_living_flora_data_cache_layout.py
++++ /workspace/work/living-flora-r7-root-adapter-proposal-r1/proposed-verify_living_flora_data_cache_layout.py
+@@ -131,8 +131,10 @@
+         assert backing['file_inodes']==physical['file_inodes']; logical,physical=again,backing
+     native=None
+     if args.phase=='post-native':
+-        p=W/'living-flora-native-r6-qualification.json'; q=json.loads(p.read_bytes())
+-        pin=W/'living-flora-candidate-r6-source.json'; candidate=json.loads(pin.read_bytes())
++        active=json.loads((W/'living-flora-request.json').read_bytes())
++        p=(W/active['native_qualification']).resolve(); q=json.loads(p.read_bytes())
++        pin=(W/active['candidate_source']).resolve(); candidate=json.loads(pin.read_bytes())
++        assert all(v.is_relative_to(W) and not v.is_relative_to(R) for v in (p,pin))
+         assert q['complete'] is True and q['complete_before_manual_commit'] is True and q['source']==candidate
+         assert candidate['data_cache_layout']==bound(Path(args.baseline).resolve()) and provenance==baseline['mount']
+         assert candidate['candidate_tree']==args.tree and candidate['base']==candidate['head_before_commit']==D
+@@ -143,6 +145,19 @@
+         for name,value in candidate['source_sha256'].items(): assert sha((R/name).read_bytes())==value
+         for row in q['parts']: assert row['source_tree']==args.tree and sha(Path(row['log']).read_bytes())==row['log_sha256']
+         native={'qualification':bound(p),'candidate':bound(pin),'kind':'Observed bound complete Native receipt; layout is not its qualifier'}
++        if ('execution_layout' in candidate or candidate.get('native_execution_root',str(R))!=str(R)
++                or q.get('execution_root',str(R))!=str(R)):
++            from living_flora_native_execution_layout import verify
++            assert candidate['primary_layout_scope']=='manual-checkout-only'
++            post=(W/active['native_execution_post']).resolve()
++            assert post.is_relative_to(W) and not post.is_relative_to(R) and not post.is_relative_to(W/'chicago-evidence')
++            execution_post=bound(post); execution=verify(candidate,q,execution_post)
++            assert execution['complete'] is True and execution['manual_root']==str(R)
++            assert execution['execution_root']==candidate['native_execution_root']=='/dev/shm/living-flora-native-source-r7'
++            assert execution['publication_root']==execution['execution_root']+'/site/4d'
++            assert execution['no_local_primary_native_claim'] is True
++            native.update(execution_post=execution_post,execution_root=execution['execution_root'],
++                          publication_root=execution['publication_root'],manual_root=str(R),Native_uses_this_manual_cache=False)
+     assert tree_guard(args.tree)==guard and mount(args.phase)==provenance
+     archive=save(out/'inventories.json.gz',gzip.compress(body({'logical':logical,'physical':physical}),mtime=0))
+     receipt={'schema':'living-flora-data-cache-layout/v1','complete':True,'phase':args.phase,'head':D,'tree':args.tree,
+@@ -152,6 +167,7 @@
+         'physical_inode_changes_since_baseline':[n for n,v in physical['file_inodes'].items()
+             if baseline and old['physical']['file_inodes'].get(n)!=v],
+         'source_data_bytes_modes_Git_tree_verified':True,'Native_or_release_qualification_claimed':False,
++        'primary_layout_scope':'manual-checkout-only',
+         'helper':bound(Path(__file__).resolve()),'utc':datetime.datetime.now(datetime.timezone.utc).isoformat()}
+     print(json.dumps(save(out/'receipt.json',body(receipt)),sort_keys=True))
+ if __name__=='__main__': main()

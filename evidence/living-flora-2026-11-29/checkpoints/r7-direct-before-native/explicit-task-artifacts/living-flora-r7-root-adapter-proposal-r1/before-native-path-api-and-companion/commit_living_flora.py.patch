@@ -1,0 +1,60 @@
+--- /workspace/work/living-flora-r7-root-adapter-proposal-r1/baseline-commit_living_flora.py
++++ /workspace/work/living-flora-r7-root-adapter-proposal-r1/proposed-commit_living_flora.py
+@@ -47,10 +47,48 @@
+ assert set(git('diff','--cached','--name-only').splitlines())==set(p['owned_files'])
+ for name,sha in p['source_sha256'].items():
+     assert digest(R/name)==sha,name
++execution_post=None; cache_post=None; execution=None
++if ('execution_layout' in p or p.get('native_execution_root',str(R))!=str(R)
++        or q.get('execution_root',str(R))!=str(R)):
++    from living_flora_native_execution_layout import verify
++    assert p['primary_layout_scope']=='manual-checkout-only'
++    def evidence_path(value):
++        path=(W/value).resolve()
++        assert path.is_relative_to(W) and not path.is_relative_to(R)
++        assert not path.is_relative_to(W/'chicago-evidence') and path.is_file()
++        return path
++    post=evidence_path(active['native_execution_post'])
++    execution_post={'path':str(post),'sha256':digest(post)}
++    execution=verify(p,q,execution_post)
++    assert execution['complete'] is True and execution['manual_root']==str(R)
++    assert execution['execution_root']==p['native_execution_root']=='/dev/shm/living-flora-native-source-r7'
++    assert execution['publication_root']==execution['execution_root']+'/site/4d'
++    assert execution['no_local_primary_native_claim'] is True
++    cache=evidence_path(p['required_data_cache_post_native']); cached=json.loads(cache.read_bytes())
++    cache_post={'path':str(cache),'sha256':digest(cache)}
++    assert cached['schema']=='living-flora-data-cache-layout/v1' and cached['complete'] is True
++    assert cached['phase']=='post-native' and cached['tree']==p['candidate_tree'] and cached['head']==p['base']
++    assert cached['baseline']==p['data_cache_layout'] and cached['primary_layout_scope']=='manual-checkout-only'
++    for row in (cached['baseline'],cached['inventory'],cached['helper']):
++        assert digest(evidence_path(row['path']))==row['sha256']
++    cache_baseline=json.loads(evidence_path(cached['baseline']['path']).read_bytes())
++    assert cached['mount']==cache_baseline['mount'] and cached['data_merkle_sha256']==cache_baseline['data_merkle_sha256']
++    assert datetime.datetime.fromisoformat(q['utc'])<=datetime.datetime.fromisoformat(cached['utc'])
++    nb=cached['native_binding']
++    assert nb['qualification']=={'path':str(native_path.resolve()),'sha256':digest(native_path)}
++    assert nb['candidate']=={'path':str(source_path.resolve()),'sha256':digest(source_path)}
++    assert nb['execution_post']==execution_post and nb['execution_root']==execution['execution_root']
++    assert nb['Native_uses_this_manual_cache'] is False
+ intent={'source':str(source_path),'native_qualification':str(native_path),
+         'native_qualification_sha256':digest(native_path),'tree':p['candidate_tree'],
+         'parent':p['head_before_commit'],'started_utc':datetime.datetime.now(datetime.timezone.utc).isoformat()}
++if execution is not None:
++    intent.update(native_execution_post=execution_post,manual_data_cache_post_native=cache_post,
++                  native_execution_root=execution['execution_root'],manual_root=str(R))
+ intent_path.write_text(json.dumps(intent,indent=2)+'\n')
++if execution is not None:
++    assert digest(execution_post['path'])==execution_post['sha256'] and digest(cache_post['path'])==cache_post['sha256']
++    assert git('write-tree')==p['candidate_tree'] and not git('diff','--name-only')
+ subprocess.run(['git','commit','--quiet','-m','T-3866: Living gardens, seasonal vines and coherent wind'],cwd=R,env=env,check=True)
+ head=git('rev-parse','HEAD')
+ assert git('rev-parse','HEAD^{tree}')==p['candidate_tree']
+@@ -62,5 +100,8 @@
+          'native_qualification_sha256':digest(native_path),
+          'source_pin':source_path.name,'source_pin_sha256':digest(source_path),
+          'committed_at':datetime.datetime.now(datetime.timezone.utc).isoformat()}
++if execution is not None:
++    receipt.update(native_execution_post=execution_post,manual_data_cache_post_native=cache_post,
++                   native_execution_root=execution['execution_root'],manual_root=str(R))
+ receipt_path.write_text(json.dumps(receipt,indent=2)+'\n')
+ print(json.dumps(receipt))

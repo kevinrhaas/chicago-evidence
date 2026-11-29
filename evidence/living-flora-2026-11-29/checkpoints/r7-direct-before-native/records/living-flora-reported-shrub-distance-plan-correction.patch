@@ -1,0 +1,160 @@
+--- /workspace/work/living-flora-reported-shrub-revisions/r7-before-distance-plan-counter-fix/living-flora-reported-shrubs.mjs
++++ /workspace/work/living-flora-reported-shrubs.mjs
+@@ -152,21 +152,28 @@
+           slots.push({target_id:p.id,batch:o.name,instance:i,matrix:matrix.toArray(),instance_matrix:local.toArray(),object_matrix_world:o.matrixWorld.toArray(),object_ancestors_visible:ancestorsVisible,camera_layers_compatible:layerCompatible,material_visible:mat.visible,geometry_id:o.getGeometryIdAt(i),geometry_range:range,cast_shadow:o.castShadow,material_name:mat.name,material_uuid:mat.uuid,alpha_test:mat.alphaTest,map_uuid:mat.map?.uuid||null,map_name:mat.map?.name||null,depth_alpha_test:depth?.alphaTest??null,depth_map_uuid:depth?.map?.uuid||null,distance_alpha_test:distance?.alphaTest??null,distance_map_uuid:distance?.map?.uuid||null,leaf_flutter:mat.userData.treeLeafFlutter?.value??null,green_vertex_count:green,retained_color_vertices:color?.array?.length?range.vertexCount:0});
+         }});return slots;
+       };
+-      const beforeSlots=visible();a.renderer.render=window.__reportedShrubDraw;let quiet;
++      const preQuietSlots=visible();a.renderer.render=window.__reportedShrubDraw;let quiet;
+       for(let draw=1;draw<=40;draw++){const before={...a.programWarm.counters};a.renderer.shadowMap.needsUpdate=true;a.renderer.render(a.scene3d,a.camera);a.renderer.getContext().finish();const after={...a.programWarm.counters};quiet={draw,deferred_in_last_draw:(after.deferredDraws||0)-(before.deferredDraws||0),shadow_held_in_last_draw:(after.shadowHeld||0)-(before.shadowHeld||0),failed:after.failed||0};if(!quiet.deferred_in_last_draw&&!quiet.shadow_held_in_last_draw)break;await new Promise(requestAnimationFrame);}
+       if(quiet.deferred_in_last_draw||quiet.shadow_held_in_last_draw||quiet.failed)throw Error('Real programs/shadows not quiet');
+-      const statsBefore=JSON.parse(JSON.stringify(a.frontYards.stats));if(statsBefore.detail!==item.tier||statsBefore.mode!==item.season)throw Error('Actual grown front-yard layer did not apply requested tier/season');a.frontYards.settle(a.camera);a.frontYards.update(0,a.camera);const stableBefore={...a.programWarm.counters};a.renderer.shadowMap.needsUpdate=true;a.renderer.render(a.scene3d,a.camera);a.renderer.getContext().finish();const stableAfter={...a.programWarm.counters};
++      // Match stock QA: the stability baseline follows a real quiet draw.
++      const baselineSlots=visible(),statsBefore=JSON.parse(JSON.stringify(a.frontYards.stats));if(statsBefore.detail!==item.tier||statsBefore.mode!==item.season)throw Error('Actual grown front-yard layer did not apply requested tier/season');a.frontYards.settle(a.camera);a.frontYards.update(0,a.camera);const stableBefore={...a.programWarm.counters};a.renderer.shadowMap.needsUpdate=true;a.renderer.render(a.scene3d,a.camera);a.renderer.getContext().finish();const stableAfter={...a.programWarm.counters};
+       if((stableAfter.deferredDraws||0)!==(stableBefore.deferredDraws||0)||(stableAfter.shadowHeld||0)!==(stableBefore.shadowHeld||0))throw Error('Real programs unquiet on verification');
+       const slots=visible(),statsAfter=JSON.parse(JSON.stringify(a.frontYards.stats));
+-      const planOnly=s=>s.map(x=>[x.target_id,x.batch,x.instance,x.geometry_id,x.matrix]);
+-      const distancePlanStable=JSON.stringify(planOnly(beforeSlots))===JSON.stringify(planOnly(slots))&&JSON.stringify(statsBefore)===JSON.stringify(statsAfter);
+-      if(!distancePlanStable)throw Error('Actual target distance plan changed at zero delta');
++      const planOnly=s=>s.map(x=>{const result={...x};delete result.green_vertex_count;delete result.retained_color_vertices;return result;});
++      const placementStats=s=>{const result=JSON.parse(JSON.stringify(s));if(result.grown)delete result.grown.saved;return result;};
++      const placementBefore=placementStats(statsBefore),placementAfter=placementStats(statsAfter);
++      const savedBefore=statsBefore.grown?.saved??null,savedAfter=statsAfter.grown?.saved??null;
++      const savedCounter={before:savedBefore,after:savedAfter,delta:(savedAfter??0)-(savedBefore??0),source:'batch-instance.js instanceDraws: grown.saved is cumulative renderer-entry savings, not placement state'};
++      const changes=(before,after,at='')=>{if(before&&after&&typeof before==='object'&&typeof after==='object')return [...new Set([...Object.keys(before),...Object.keys(after)])].flatMap(k=>changes(before[k],after[k],at?at+'.'+k:k));return JSON.stringify(before)===JSON.stringify(after)?[]:[{path:at,before_present:before!==undefined,after_present:after!==undefined,before,after}];};
++      const distancePlanStable=JSON.stringify(planOnly(baselineSlots))===JSON.stringify(planOnly(slots))&&JSON.stringify(placementBefore)===JSON.stringify(placementAfter);
++      const distanceProof={pre_quiet_slots:preQuietSlots,baseline_slots:baselineSlots,verification_slots:slots,stats_before:statsBefore,stats_after:statsAfter,placement_stats_before:placementBefore,placement_stats_after:placementAfter,cumulative_saved_entries:savedCounter,raw_stats_changes:changes(statsBefore,statsAfter),target_plan_changes:changes(planOnly(baselineSlots),planOnly(slots)),baseline_method:'Actual slots/stats after quiet real draw, then required settle/update(0) and a second quiet real draw; all placement/LOD/geometry/material/matrix/mode/detail fields compared. Only documented grown.saved and released CPU color-probe counts are separated from placement.'};
++      if(!distancePlanStable)return{id:item.id,distance_plan_failure:distanceProof};
+       const probes=item.targets.map(t=>{
+         const stems=window.__reportedShrubStems.filter(s=>Math.hypot(s.x-t.e,s.z+t.n)<.01);
+         if(stems.length!==1||!stems[0].evergreen||stems[0].species!==t.expected_species||stems[0].arch!==t.expected_arch||Math.abs(stems[0].h-t.h)>.001||Math.abs(stems[0].crownW-t.width)>.001)throw Error('Actual source target stem/species/arch mismatch '+t.id);
+         const wood=slots.filter(s=>s.target_id===t.id&&s.batch.endsWith('-wood')),leaves=slots.filter(s=>s.target_id===t.id&&s.batch.endsWith('-leaves'));
+         if(!wood.length||!leaves.length||wood.some(s=>!s.geometry_range.vertexCount)||leaves.some(s=>!s.geometry_range.vertexCount))throw Error('Actual target wood/leaf geometry missing '+t.id);
+-        if(wood.some(s=>s.green_vertex_count!==null&&s.green_vertex_count!==0))throw Error('Opaque green wood remains '+t.id);
++        if([...preQuietSlots,...baselineSlots,...slots].some(s=>s.target_id===t.id&&s.batch.endsWith('-wood')&&s.green_vertex_count!==null&&s.green_vertex_count!==0))throw Error('Opaque green wood remains '+t.id);
+         if(leaves.some(s=>s.alpha_test!==.38||!s.map_uuid||s.material_name!=='timber-leaves'||(s.cast_shadow&&(s.map_uuid!==s.depth_map_uuid||s.map_uuid!==s.distance_map_uuid||s.alpha_test!==s.depth_alpha_test||s.alpha_test!==s.distance_alpha_test))))throw Error('Actual leaf cutout/shadow route mismatch '+t.id);
+         if(wood.some(s=>s.material_name!=='timber-wood'))throw Error('Actual bark material route mismatch '+t.id);
+         const shadowM={full:70,balanced:55,light:28}[item.tier],distance=Math.hypot(stems[0].x-a.camera.position.x,stems[0].z-a.camera.position.z);
+@@ -179,8 +186,9 @@
+       const lod=Object.fromEntries(['trees','streetTrees','frontYards'].map(n=>[n,{stems:a[n]?.stats?.grown?.stems||0,fading:a[n]?.stats?.grown?.fading??null}]));
+       for(const [n,l]of Object.entries(lod))if(l.stems&&l.fading!==0)throw Error(n+' LOD not quiet');
+       const warm=window.__reportedShrubWarmState();if(warm.observed_pending||warm.counters.failed)throw Error('Observed build/rekey pending/failure');
+-      return{id:item.id,tier:a.detail,season:a.season.current,date:a.season.sunDate,kind:item.kind,renderer_shadow_map_enabled:a.renderer.shadowMap.enabled,camera:{eye_EN_height:eye,target_EN_height:target,actual_eye_world:a.camera.position.toArray(),actual_target_world:[target[0],targetY,-target[1]],target_Y_basis:item.kind==='cunningham'?'actual target stem root+.55m':'mean of actual target stem root+half source height; stand/tub applied exactly once',yaw_deg:yaw,pitch_deg:pitch,fov:a.camera.fov,aspect:a.camera.aspect,basis:c},actual_targets:probes,visible_target_slots:slots,quiet:{programs:{...warm,...quiet},lod,front_distance_plan_stable:distancePlanStable,stats_before:statsBefore,stats_after:statsAfter},problems:a.problems};
++      return{id:item.id,tier:a.detail,season:a.season.current,date:a.season.sunDate,kind:item.kind,renderer_shadow_map_enabled:a.renderer.shadowMap.enabled,camera:{eye_EN_height:eye,target_EN_height:target,actual_eye_world:a.camera.position.toArray(),actual_target_world:[target[0],targetY,-target[1]],target_Y_basis:item.kind==='cunningham'?'actual target stem root+.55m':'mean of actual target stem root+half source height; stand/tub applied exactly once',yaw_deg:yaw,pitch_deg:pitch,fov:a.camera.fov,aspect:a.camera.aspect,basis:c},actual_targets:probes,visible_target_slots:slots,quiet:{programs:{...warm,...quiet},lod,front_distance_plan_stable:distancePlanStable,...distanceProof},problems:a.problems};
+     },item);
++    if(row.distance_plan_failure){report.failed_distance_plan=row;save();throw Error('Actual target distance plan changed at zero delta; full actual payload retained');}
+     assert.equal(row.tier,item.tier);assert.equal(row.season,item.season);assert.equal(row.date,dates[item.season]);
+     report.rows.push(row);save();const file=path.join(out,item.id+'.jpg');await page.screenshot({path:file,type:'jpeg',quality:90,timeout:120000});report.images.push({id:item.id,...ref(file),observed_date:row.date});save();console.log('CAPTURE '+file);
+   }
+--- /workspace/work/living-flora-reported-shrub-revisions/r7-before-distance-plan-counter-fix/qualify_living_flora_reported_shrubs.py
++++ /workspace/work/qualify_living_flora_reported_shrubs.py
+@@ -106,7 +106,21 @@
+                 assert set(entry['occlusion_reviewed_target_ids'])==ids and entry['occlusion_observations']
+                 assert entry['all4_unoccluded_claimed'] is False
+             q = row['quiet']; assert q['front_distance_plan_stable'] is True
+-            assert q['stats_before'] == q['stats_after']
++            def placement_stats(raw):
++                clean=json.loads(json.dumps(raw))
++                if 'grown' in clean: clean['grown'].pop('saved',None)
++                return clean
++            def target_plan(slots):
++                return [{k:v for k,v in slot.items() if k not in ['green_vertex_count','retained_color_vertices']} for slot in slots]
++            assert q['placement_stats_before']==placement_stats(q['stats_before'])
++            assert q['placement_stats_after']==placement_stats(q['stats_after'])
++            assert q['placement_stats_before']==q['placement_stats_after']
++            assert target_plan(q['baseline_slots'])==target_plan(q['verification_slots'])
++            assert q['verification_slots']==row['visible_target_slots'] and not q['target_plan_changes']
++            saved_before=q['stats_before'].get('grown',{}).get('saved')
++            saved_after=q['stats_after'].get('grown',{}).get('saved')
++            assert q['cumulative_saved_entries']['before']==saved_before and q['cumulative_saved_entries']['after']==saved_after
++            assert q['cumulative_saved_entries']['delta']==(saved_after or 0)-(saved_before or 0)
+             assert q['stats_before']['detail'] == row['tier'] and q['stats_before']['mode'] == row['season']
+             assert q['programs']['observed_pending'] == 0 and q['programs']['counters'].get('failed',0) == 0
+             assert q['programs']['deferred_in_last_draw'] == q['programs']['shadow_held_in_last_draw'] == q['programs']['failed'] == 0
+@@ -196,6 +210,9 @@
+                     if slot['cast_shadow']:
+                         assert slot['map_uuid'] == slot['depth_map_uuid'] == slot['distance_map_uuid']
+                         assert slot['alpha_test'] == slot['depth_alpha_test'] == slot['distance_alpha_test']
++            for retained in [*q['pre_quiet_slots'],*q['baseline_slots'],*q['verification_slots']]:
++                if retained['batch'].endswith('-wood'):
++                    assert retained['green_vertex_count'] is None or retained['green_vertex_count']==0
+             images.append({**im,'view_ledger':ledger_ref,'review':entry,'part':part['part']})
+         for row in [invocation['helper'],invocation['driver']]:
+             if row['path'] in helper_registry: assert helper_registry[row['path']] == row['sha256']
+--- /workspace/work/living-flora-reported-shrub-revisions/r7-before-distance-plan-counter-fix/living-flora-reported-shrub-interface.json
++++ /workspace/work/living-flora-reported-shrub-interface.json
+@@ -1,6 +1,6 @@
+ {
+   "schema": "living-flora-reported-shrub-protocol/v1",
+-  "status": "prepared; no candidate or final case executed",
++  "status": "r4 prepared; prior r3 diagnostic failed before images, immutable negative retained; r4 unexecuted",
+   "prepared_utc": "2026-11-29T20:35:01.179558+00:00",
+   "main_138_protocol_unchanged": true,
+   "qualification_schema": "living-flora-reported-shrub-qualification/v1",
+@@ -238,7 +238,24 @@
+         "arch": "standard_ball"
+       }
+     },
+-    "actual_grown_layer_state": "Require actual frontYards.stats.detail and .mode equal requested tier/season, as well as global actual settings and date."
++    "actual_grown_layer_state": "Require actual frontYards.stats.detail and .mode equal requested tier/season, as well as global actual settings and date.",
++    "distance_plan_comparison": {
++      "baseline": "actual slots/stats AFTER real quiet draw, as stock QA",
++      "strict_raw_stat_fields_except": [
++        "grown.saved"
++      ],
++      "counter": "Retain actual raw before/after and delta for documented cumulative renderer-entry savings; no placement-state equality imposed on this counter",
++      "strict_target_plan": "Every recorded placement/LOD/geometry/range/material/matrix/mode/detail field; CPU color-count probes retained separately because Full may release their arrays",
++      "retained_observations": [
++        "raw pre-quiet slots",
++        "postquiet baseline slots/stats",
++        "verification slots/stats",
++        "normalized placement stats",
++        "actual raw field changes",
++        "actual target-plan changes"
++      ],
++      "failure": "Return and save the full actual delta payload before throwing; no extra browser/status request needed"
++    }
+   },
+   "view_ledger": {
+     "required": true,
+@@ -291,7 +308,7 @@
+     "initial_fov_source": "FOV74 is the explicitly parent-authorized diagnostic review camera; actual observedFOV is guarded. App HUDdefault72 is not claimed74.",
+     "correction": "Prepared first-draft dates/FOV were corrected against actual project constants before any candidate/final execution; old draft preserved."
+   },
+-  "previous_revision_sha256": "3254c0653d5948dd5eb0a443d41f82375fe9f0576292e64b09815ac1d998b727",
++  "previous_revision_sha256": "022a88744247903a05721a7f63472558da237e6216e012e8794488997340b8c4",
+   "reported_close_camera_source_clearance": {
+     "lot_frame": {
+       "origin": [
+@@ -362,7 +379,7 @@
+   },
+   "capture_helper": {
+     "path": "/workspace/work/living-flora-reported-shrubs.mjs",
+-    "sha256": "cae044e3de7bc05cf0dc121bb4b581c7ca59d5d840aa807b2a425858c80bffb1"
++    "sha256": "1bb9d66eeea995c2d6b0585431b01fb76293b75caaa43e903bfb0eac975308ad"
+   },
+   "driver": {
+     "path": "/workspace/work/run_living_flora_reported_shrubs.py",
+@@ -370,7 +387,7 @@
+   },
+   "qualifier": {
+     "path": "/workspace/work/qualify_living_flora_reported_shrubs.py",
+-    "sha256": "fe48bdf18c52d9b269a239fec522176d0f1cf6c76e14df66c66607f68fe6f543"
++    "sha256": "c34ce7894adf78a8da468354854cb47fb6fee6ce7203737a27e852bbbf7ba228"
+   },
+   "final_case_index_schema": {
+     "schema": "living-flora-reported-shrub-case-index/v1",
+@@ -492,5 +509,13 @@
+   "shared_sheet_static_finding": {
+     "path": "/workspace/work/living-flora-reported-shrub-shared-sheets-static-finding.json",
+     "sha256": "94f3786d077b1740afa330f838f6284207e9e6be67847eba9201053fcfc7cad4"
++  },
++  "prior_candidate_negative": {
++    "path": "/workspace/work/living-flora-reported-shrub-candidate-r6-negative.json",
++    "sha256": "9b882af5a449d35cf28d845fc78cabcef09475051ef79d72c76854d2fb7d0b4f"
++  },
++  "prior_executed_helper_archive": {
++    "path": "/workspace/work/living-flora-reported-shrub-candidate-r6-helper-archive-binding.json",
++    "sha256": "b73c914e415565acde1f15ea8ce4b2f71ec1b8fea644cfade3cb2a987ff91616"
+   }
+ }

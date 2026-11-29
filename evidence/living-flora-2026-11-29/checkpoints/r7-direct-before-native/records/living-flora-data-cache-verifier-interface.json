@@ -1,0 +1,84 @@
+{
+  "candidate_freeze_required_metadata": {
+    "data_cache_layout": {
+      "path": "/workspace/work/living-flora-data-cache-after-r6/receipt.json",
+      "sha256": "ACTUAL_AFTER_RECEIPT_SHA256"
+    }
+  },
+  "commands": {
+    "after": [
+      "python",
+      "/workspace/work/verify_living_flora_data_cache_layout.py",
+      "after",
+      "--tree",
+      "ACTUAL_STAGED_TREE_T",
+      "--baseline",
+      "/workspace/work/living-flora-data-cache-before-r6/receipt.json",
+      "--out-dir",
+      "/workspace/work/living-flora-data-cache-after-r6"
+    ],
+    "before": [
+      "python",
+      "/workspace/work/verify_living_flora_data_cache_layout.py",
+      "before",
+      "--tree",
+      "ACTUAL_STAGED_TREE_T",
+      "--out-dir",
+      "/workspace/work/living-flora-data-cache-before-r6"
+    ],
+    "post_native_before_manual_commit": [
+      "python",
+      "/workspace/work/verify_living_flora_data_cache_layout.py",
+      "post-native",
+      "--tree",
+      "ACTUAL_STAGED_TREE_T",
+      "--baseline",
+      "/workspace/work/living-flora-data-cache-after-r6/receipt.json",
+      "--out-dir",
+      "/workspace/work/living-flora-data-cache-post-native-r6"
+    ],
+    "root_only_mount_step": {
+      "argv": [
+        "/tmp/living-flora-bindfs-package/root/usr/bin/bindfs",
+        "-f",
+        "--no-allow-other",
+        "-o",
+        "kernel_cache,attr_timeout=60,entry_timeout=60,negative_timeout=0",
+        "/dev/shm/living-flora-r6-private-data",
+        "/workspace/work/living-flora/chicago/4d/data"
+      ],
+      "note": "Helper never executes these operations. Root first clean-unmounts DATA only after completed BEFORE proof, then starts exact new foreground argv; preserve other mount sessions."
+    }
+  },
+  "execution_performed": false,
+  "fixed_current_head_D": "79c238dca750617a1d262f6354346f6c4f2f165d",
+  "helper": {
+    "path": "/workspace/work/verify_living_flora_data_cache_layout.py",
+    "sha256": "d0c42d0692bf900187ee2afa1edb1c99b65d46fdeabecda016e83beaefe24ed1"
+  },
+  "output": "Each phase retains inventories.json.gz and immutable receipt.json; receipt includes exact helper hash and source/mount bindings.",
+  "preconditions": [
+    "No source writer, whole rederive, Native or browser during BEFORE/remount/AFTER. POST runs only after complete original Native and before manual commit, with no writers.",
+    "No unstaged/untracked/unmerged source anywhere in repository; original HEAD stays D and index content equals T.",
+    "New direct-W task artifact directory for each phase; no app/E output targets.",
+    "Physical private backing is the same path, has no symlinks and every physical regular file has nlink1 and a unique physical inode.",
+    "No direct backing writes while cached; the helper only reads physical backing and writes UUID-owned scratch via DATA in AFTER."
+  ],
+  "prepared_only": true,
+  "proofs": [
+    "Full logical/physical modes/UID/GID/bytes/SHA256/GitblobSHA1 inventory plus deterministic Merkle and tracked-data versus GitT verification.",
+    "Exact active fuse.bindfs source/root/options, executable44817765 hash and full daemon argv; default single-threading/no ownership overrides.",
+    "AFTER requires full before payload/physical inode identity, exercises warmed read/same-size overwrite/append/truncate/atomic replace/chmod/rename/unlink/recreate, then requires all source payload/inodes/GitT unchanged.",
+    "POST requires full payload/physical privacy/GitT, same exact AFTER daemon/mount, bound R6 candidate metadata, complete source-bound Native receipt and all retained Native log hashes.",
+    "POST records any Native-driven inode replacement; original commit helper independently revalidates full Native coverage/raw footers. Layout receipts never qualify Native/release."
+  ],
+  "qualifications_unchanged": {
+    "Native_steps": 1475,
+    "cap_seconds_per_original_part": 590,
+    "every_part": 3,
+    "jobs": 4,
+    "policies_workflows_assertions": "Unchanged"
+  },
+  "schema": "living-flora-data-cache-verifier-interface/v1",
+  "tree_T": "Root computes actual settled staged tree after original whole rebuild, own workbook semantic restore, source fixes and staging; helper reads and binds T without writing Git objects/index."
+}
