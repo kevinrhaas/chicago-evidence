@@ -6,6 +6,18 @@ This gallery records the actual published application on source tree `b7e764d309
 
 **Release qualification is in progress.** Passing native partitions are retained under `qualification/`; this page will be completed with the full native certificate, preflight, PR checks and desktop/mobile published smoke results before merge.
 
+## Shortall profile refinement after the first gallery
+
+The current corrected candidate is `a999ab294641902c3ed201fe39af0070561ca30e`, based on current dev `948008ab13a1c8735546cd99bb4ef30951f75532`. The initial 43 app images below retain their original `b7e764` receipts. Their profile review found Shortall's long moustache tail was incompletely outlined, while a broad whisker-preservation flag retained the surrounding cheek shadow. The full photographed moustache tail is now traced, and surrounding cheek illumination is restored as skin. The original source, head fit, age and palette remain intact.
+
+The comparison below uses the source studio renderer. A fresh full native gate is running on the corrected immutable candidate; the final 43 app images will be recaptured on the actual combined release checkout during remote release qualification. The earlier partial native results do not qualify the new tree.
+
+| Earlier studio profile | Corrected studio profile |
+| --- | --- |
+| ![Shortall earlier profile](diagnostic-shortall-refinement/shortall-current-left.png) | ![Shortall corrected profile](diagnostic-shortall-refinement/shortall-contour-left.png) |
+
+[Contour reviewed against the unchanged original portrait](diagnostic-shortall-refinement/shortall-contour-source.png).
+
 ## Before and after in the application
 
 Charles's historical face is a labelled Kalén coachman stand-in, not a discovered photograph of Charles himself. Original photographs, fitted head parameters and identities are preserved. Floating curl ends unsupported by the head surface are simplified at their contact with the face.
