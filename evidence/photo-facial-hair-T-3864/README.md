@@ -16,7 +16,7 @@ These are native application actors under the application's ordinary light and a
 
 [Charles Nelson](app/charles-front-in-app-face.png), [George A. McKinlock](app/mckinlock-front-in-app-face.png), [F. R. Otis](app/otis-front-in-app-face.png), [John J. Glessner](app/john-front-in-app-face.png).
 
-All 1,475 original local native declarations passed on the authored tree, and preflight passed. The 45 actual-app images cover 20 people with zero page errors, exact source-module/loaded-asset hashes and settled photo queues. Light adds no photographic facial-hair geometry. All 411 library identities, head fits, cameras, source labels and palettes are preserved. Original atlas dimensions and GPU page limits remain intact. [Measurements](qualification/capture-budget-summary.json).
+All 1,475 original local native declarations passed on the authored tree across 22 original scopes, and preflight passed. The [full native proof](qualification/complete-native-gate.json) links the retained, hash-verified original logs and timings. The 45 actual-app images cover 20 people with zero page errors, exact source-module/loaded-asset hashes and settled photo queues. Light adds no photographic facial-hair geometry. All 411 library identities, head fits, cameras, source labels and palettes are preserved. Original atlas dimensions and GPU page limits remain intact. [Measurements](qualification/capture-budget-summary.json).
 
 These captures use Chromium SwiftShader; physical-GPU crowd frame rate has not been measured. Skin texture, head geometry and unseen grooming remain approximations. Visible scalp-card patterns at extreme profile are outside this facial-hair change. This review does not claim perfect photographic reconstruction.
 
