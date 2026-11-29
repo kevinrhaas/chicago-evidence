@@ -1,3 +1,5 @@
+The saved H6 head now has complete green Native CI (1,468 checks) and all 15 original stock performance reports. A desktop smoke batch failed its zero-page-errors assertion on six blob texture loads during version/default reload; the failure and all retained raw results are in `official-lap-retry-46227211886/h6-native-stock-and-smoke-record/`. Fresh Dev integration and a complete green current-source release remain required. No merge is claimed.
+
 The user asked to retry after the GitHub outage. GitHub accepted the [official integration retry](https://github.com/kevinrhaas/chicago/actions/runs/46227211886), scoped only to PR #2443. The request and watcher are saved in `official-lap-retry-46227211886/`. The PR was made eligible for the official lap; after its push the watcher restores draft and acquires a new own lap before fresh release qualification. No merge is claimed. Re-read the live PR head and checks before acting. The source and completed verification checkpoint below remain intact.
 
 # Better Trees — source and complete local Native saved
