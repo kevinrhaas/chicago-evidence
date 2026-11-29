@@ -1,6 +1,6 @@
 # T-3864 — Facial hair and eyelid review
 
-Actual current-build app images for [PR #2495](https://github.com/kevinrhaas/chicago/pull/2495). **All 1,475 original local native checks and preflight passed on authored tree `73c156b4b66c1f71e86dbd503558e9439ed83155`. All 45 current-candidate app images have been manually reviewed and budget-verified. Required GitHub CI and 30 published desktop/phone smoke scopes are still pending. This PR is not merged or deployed.**
+These are the **reviewed facial-hair baseline Q2** images for [PR #2495](https://github.com/kevinrhaas/chicago/pull/2495). The owner added T-3881 for mottled skin and a face/neck colour break. That correction is now included before dev rollout; the updated libraries and complete final qualification are in progress. Superseded owned CI runs were retired. **The PR is not merged or deployed.**
 
 The shared grooming path balances coarse moustache, beard and sideburn placement while retaining small strand variations. Photographed facial hair uses one reviewed envelope for its undercoat and near strands, protects the lips, clears surrounding scan-shadow stains and keeps the existing hair colour. Pale strands receive the skin's shared sky fill. Thick eyelid rims close toward a shared seam while retaining existing resting geometry and buffers.
 
@@ -23,3 +23,7 @@ The actual combined candidate reproduces canonical data and passes the original 
 Captures use Chromium SwiftShader. Physical-GPU crowd frame rate is not measured. Skin texture, head geometry and reconstructed grooming remain approximations; existing scalp-card patterns remain visible in extreme profile. No perfect photographic reconstruction is claimed.
 
 Authored source: `87abd602aafaf84c834b1bb577f7e1dbfac72cc2`, tree `73c156b4b66c1f71e86dbd503558e9439ed83155`. Actual combined candidate: `7ddeb0fd3c5095c0c3ecaf67bdefc59bc9f39ceb`, tree `44b5e5709a6d2717884c9fd927cb44988f34eee5`, including dev `79c238dca750617a1d262f6354346f6c4f2f165d`.
+
+## Added skin correction
+
+[Arthur's before/after native-app prototype](diagnostic-arthur-skin/README.md) shows the selected skin calibration. It is explicitly diagnostic; the final updated source must pass all original native and published release checks and a new native-app review before dev merge. The retained Q2 baseline includes passing portable-human and moving-frame jobs, four verified native CI parts and mobile stage13, with original raw logs. Q2 did not complete full release qualification.
