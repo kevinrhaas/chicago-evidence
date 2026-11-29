@@ -1,64 +1,104 @@
-# Better Trees — official integration progress saved
+# Better Trees refinement — PR #2443
 
-PR #2443 is **not merged**. Current pushed application head: `0074377edc586090fde0d51eec53b72303fe85d2`.
-Saved at 2026-11-29T13:09:47.608356+00:00; this snapshot is not a final release qualification.
+[PR #2443](https://github.com/kevinrhaas/chicago/pull/2443) carries T-3740, T-3833,
+T-3834 and T-3835. Final head `0074377edc586090fde0d51eec53b72303fe85d2`, source tree `52a8bb41458eacaa445c3f8c78a5d18f2ec3eab7`.
+The fully Native-qualified manual integration incorporates Dev `948008ab13a1c8735546cd99bb4ef30951f75532`
+after two earlier canonical updates. A later canonical refresh incorporates
+Dev `33ff151582a051d5c419e29cbf99b927be26d14a` into the final head. Real job logs, commit parents and the
+manual commits' complete before-commit Native proofs are retained separately.
+The final manual source also includes the bounded diagnostic-supported teardown
+fix: the departing renderer holds new frames while existing texture work drains,
+then the original harness navigates. Its later document-only resolution relocates
+the verbatim tree progress section to avoid an inherited-encoding merge conflict,
+preserving all other roadmap bytes. The original assertions, caps and performance
+profiles are preserved, and full Native preceded each manual commit separately.
 
-The completed canonical update is pinned as H7 head `0074377edc586090fde0d51eec53b72303fe85d2`,
-tree `52a8bb41458eacaa445c3f8c78a5d18f2ec3eab7`, integrated Dev `33ff151582a051d5c419e29cbf99b927be26d14a`. Actual original workflow/job
-logs, parent history, all owned paths, all upstream liberties and the newer
-1871 snow/season changes are verified. Fresh release qualification is tracked
-separately; the source pin alone is not a release pass.
+All current-source release checks are complete. This premerge checkpoint awaits the expected-head squash into Dev; it makes no merge, settlement or served-preview claim.
 
-Before any further request, inspect the retained `tree-refinement-h7-push-dispatch.json`
-and bind its nine already accepted original run IDs. Do not duplicate them.
-Continue their raw-log/artifact retention, actual supported preflight verdict,
-canonical publication and eight individually inspected seasonal views. Earlier H6
-passes and negatives retain their original source meaning.
+[1871 Dev preview](https://dev.chicago.polecat.live/4d/dev/walk/?year=1871)
 
+## Changes and limits
 
-The canonical lap run 46226007617 pushed the large Dev integration from H6 to
-`f485d11f138801a80e74d1951a4a52b15d91df90`. Its completed raw job log and exact commit
-metadata are retained. All 31 original owned files survived, with only canonical
-liberty counts and source-coverage counts adapting to upstream. The intermediate
-head predates the later 1871 season/snow changes.
+- Relocate 807 of 6,693 1871 street trees, including five affected Water Tower stems,
+  to clear entrance, step, crossing and furniture envelopes; preserve IDs and other fields.
+- Vary leaf-spray orientation and depth, join bark coordinates and soften collars/roots
+  with the same tree geometry counts and draw calls.
+- Gradually open spring foliage and shed autumn leaves using species/variant timing;
+  retain branches and surviving buds, bare winter deciduous trees and persistent evergreens.
+- Share fine wind deformation across colour and shadows and steady non-fading detail boundaries.
+- Preserve the accepted Dev street walls and all 24 Huntoon Place ground trees,
+  including their positions and evidence cards; the renderer now reads 6,717 street/ground records.
 
-The already accepted scoped retry is run 46261528578, currently
-`completed` / `success`. Its request is persisted; never send a
-duplicate while it is pending. Read the live PR and request before acting. The
-active run restores draft and takes a fresh free own lap after its push; the saved
-watcher is available after reconciling live state. While
-eligible for the official lap the PR can be non-draft and its own lap released;
-this does not mean the final published release gates have passed.
+Placement and timing are declared reconstructions. The dossier distinguishes an 1866
+intended Water Tower view, a post-fire 1871 photograph and a ca1890 photograph. The full
+period-photo placement audit remains partial. No unsupported pre-fire purge is claimed.
+The 1904 winter yard retains very dark building/branch shadows in the earlier review;
+tree forms remain stylized. Fine bark/twigs, stronger species silhouettes and seasonal
+colour polish remain future work. Photographic fidelity and a lighting repair are not claimed.
 
-The new owned checkout exhausted disk during an uncached hard reset. Only its
-working-tree materialization was removed; Git metadata/fetched commits, all
-immutable sources, and all pushed source/evidence were retained. The recovery
-uses exact Git blobs and shares only unchanged fixed binary inputs. Editable
-source, gzip containers, workbooks and publisher outputs remain private. Original
-file modes are preserved, and shared inodes are never chmodded. The setup
-negative and actual recovery receipts are kept, without a fabricated test pass.
+## Current-source checks
 
-H6 has full Native (1468 checks), all 15 stock reports and eight individually
-viewed seasonal images saved in the previous checkpoint. Its complete smoke is
-red: six blob texture fetch failures during a version/default reload. The local
-stage-3 diagnostic hit its unchanged outer cap and has no complete verdict.
-Accepted Dev stage-3 control run 46231461067 is recorded separately. No assertion,
-budget, CPU mapping or time limit has been weakened. The later H8 cleanup source
-and diagnostic have separate exact source records; final release smoke remains pending.
+| Record | Result |
+| --- | --- |
+| Before manual integration commit | Complete stock Native: 1471 unique runtime checks, all 32 residues once, original real readers/base and 590-second call caps |
+| Final-head Native CI | All eight original parts and required summary; 1474 unique runtime checks; actual checkout `63e757dd3e5ca0cbef7a63005c9a9e8c19d6a56c` |
+| Published smoke | All 15 original sections at both viewports; 1565 assertions, zero failures |
+| Original stock reports | All 15 original ZIPs: two still-frame, twelve normal memory and one deliberate memory refusal self-test |
+| Other release workflows | All 12 selected workflows successful, including original moving-frame and upload-release gates; skipped authoring jobs remain skipped |
+| Release preflight | Complete selected supported partition plus PR-only changelog/collision questions passed |
+| Fresh seasonal review | Eight Full 1871 views: all four seasons, desktop and phone, actual dates verified, zero page/shader errors; all eight images individually inspected |
 
-Next: observe the existing official request, preserve current Dev including snow,
-materialize/pin its exact new source and actual canonical-run provenance. Run
-fresh complete Native, original published smoke at both viewports, original stock
-reports, preflight and all four seasonal views at both sizes. Inspect all eight
-images, investigate any genuine remaining failure, then fresh expected-head
-guard, squash PR to Dev, verify actual parent/tree, settle four canonical tickets,
-release only the exact own marker, verify served Dev and save final evidence.
-No production promotion. No subagents. Do not modify/reset the immutable H4/H5/H6
-or protected earlier seasons checkout.
+All functional tree changes and every upstream declaration survive the manual merge.
+The compiled liberty count grows by four. Regenerated containers retain upstream
+bytes only after their uncompressed payloads or workbook sheet names, dimensions,
+values and formulas match; raw generated copies and hashes remain retained. No measuring code, invocation,
+assertion, CPU alias or timing/memory limit was weakened. Registered timing rows and
+unheld measurements remain distinct under the original stock policy; no physical-device
+frame-rate promise is made.
 
-Prepared H7 helpers are retained separately. Unless an actual H7 source proof
-exists, these are preparation only, with no final-head or qualification claim.
+The local Native verdict precedes manual commit `8c146e14f1b07861b61f4817fff4a3b525d72988` and binds its exact
+tree `c53ca88f64c23258fb741efd660fec361a7ef47f`. The later canonical final head received independent complete
+CI and published release qualification. No local before-commit pass is invented for
+any canonical PR-lap commit. Accepted upstream changes remain present in this combined
+source, including email/visibility defaults, building and people work, and the newer
+1871 seasonal street/snow behavior and registered assertions.
+The actual Native CI merge tree may include only strictly verified official changelog folds.
 
-Latest detailed snapshot: [official-progress/2026-11-29-130947-utc](official-progress/2026-11-29-130947-utc/README.md).
+## Retained history and setup repairs
 
-Earlier complete proofs and raw records remain in their original source-labelled folders.
+- `release/`: immutable source, before-commit proof, current-head qualifications, original
+  dispatch/run identities, reviews, preflight and lease history; after merge, actual squash,
+  settlement and served Dev receipts.
+- `working-native-before-commit/`: every original bounded transcript, timing file and receipt,
+  including any timed-out supported residue before its complete finer partition.
+- `current-head-ci/`: raw job metadata/logs and every original stock ZIP with digests and
+  source/job bindings. Redundant or cancelled work never counts as positive coverage.
+- `current-head-seasonal-views/`: all eight new-head images, reports, receipts and logs.
+  These supplement the separately labelled earlier 40-view feature review.
+- `source-preparation/` and `release/`: the actual canonical regeneration and container
+  normalization records. The first bounded full regeneration call reached its cap; the
+  continuation retained a missing-mirror refusal, published the required mirror and retried
+  the exact failed command. All original first-pass and seven second-pass commands,
+  canonical settled tail, ticket reconciliation, required post-reconcile tail and final
+  publisher completed before Native. Neither the interrupted call nor the setup refusal
+  is relabelled successful. Every Native/performance gate kept its original caps.
+- `prior-checkpoints/h5-setup-negatives/`: earlier Native publication and input-mode repairs,
+  explicitly historical. Original modes and independent mutable publication targets were
+  restored before the complete fresh H5 Native run; no partial attempt counted as a full pass.
+- `prior-checkpoints/`: the entire previous public checkpoint, preserved byte for byte
+  with its original manifest and source labels, including H2/H3 history and H4's full Native,
+  full smoke, 15 stock reports and 40 views (14 inspected). The added `later-dev-compatibility/`
+  records passed nine focused suites, publication/contracts, eight fresh dated views (four
+  inspected) and the original sensitive shared-memory case on tree
+  `439e686937cf48b421dc3920df3c76ba89b629f9` before photo-people/cloud-boot Dev changes.
+  The earlier `retired-local-composition/` sweep is explicitly partial, with nine successful
+  parts and retained timeouts/interruption. None of these results is relabelled as a new run.
+
+The narrow clean-checkout repair retains two exact reviewed CC0 human parent blobs in
+app research. Their original revision, object IDs, lengths and SHA-256 values remain
+required by the unchanged verifier. They stay outside the published payload and are not
+duplicated in this evidence bundle.
+
+Receipts preserve original workspace paths; the map above locates their archived bytes.
+`manifest.json` binds every file except itself by size and SHA-256. Historical manifests
+retain their original checkpoint meaning; the root manifest also covers later additions.
