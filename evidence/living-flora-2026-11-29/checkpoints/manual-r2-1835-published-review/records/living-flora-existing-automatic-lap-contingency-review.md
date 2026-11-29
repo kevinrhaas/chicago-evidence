@@ -1,0 +1,18 @@
+# Existing automatic PR-lap source proof — research only
+
+No helper redesign or mutation was performed. The cancelled scoped r1 had zero jobs and changed no source; it cannot supply a canonical edge or release coverage. Preserve it explicitly as no transition, then use a new actual own lease/intent for any next attempt.
+
+The actual source-transforming program is the same approved `.github/steward/pr-lap.sh` whether started by a scoped dispatch or a normal Dev push. A completed automatic **push-triggered** lap can in principle prove an actual PR transition without another local Native restart or a workflow edit. Its proof must identify the actual target PR section and pushed H→Hout, rather than label a whole all-PR run as our scoped dispatch.
+
+The smallest legitimate source-proof change would be one explicit additional provenance variant, leaving content/topology/policy/manual-Native/fresh-final-gate checks intact:
+
+- Actual original run metadata must be `event:"push"`, `head_branch:"dev"`, the same canonical workflow/repository, correct actual attempt and approved checked-out workflow/script bytes. Actual startup-fetched D still comes from merge parents; it is not guessed from the event head.
+- Retain the full original completed job/run/transcript. `LAP_ONLY` is empty in this mode, and multiple PR headers are expected. Require exactly one **our PR+branch** section, exactly one unambiguous actual from→to pushed witness inside that bounded section, and no refusal/failed regeneration/rejected push in that section. Success elsewhere and the aggregate `pushed=N` never fill our proof.
+- Preserve exact actual Git H/D/M/C parent/tree/time proofs, full owned/upstream content preservation (including the specifically reviewed flora composition when applicable), original pipeline/limits and every fresh Hout release gate. No arbitrary bot-named/local/manual commit is allowed.
+- A distinct observed-automatic control record must truthfully contain **no workflow POST by us**. It must bind actual old source identity, freshly dirty old head and saved exact own lease before safe readiness/CAS release, actual observed head movement, prompt draft restoration, actual run scope and original logs, then normal free own-lap reacquisition after that actual run ends. Do not reuse r1's accepted/cancelled request as if it were this source event.
+
+This is a bounded provenance/control variant, not permission to waive draft/lease guards or create a fake POST. The existing prepared verifier currently intentionally requires scoped workflow_dispatch and will refuse a push run; an explicit reviewed code change would be necessary before accepting this variant. No such change was implemented here.
+
+There is also a practical eligibility limit: pr-lap lists non-draft/non-held PRs once near startup and checks live leases before each target and again before push. An already-running all-PR job may have listed PRs while ours was draft or may already have skipped our held lease. Marking ready/releasing later cannot make it revisit a skipped PR. Inspect its actual log phase first; never expose a mergeable old head or claim the existing run will include ours. A no-transition run is drafted/reclaimed and retained honestly.
+
+For the observed replacement event, dbdd→79c changes only two official pending-entry deletions and12 added release-literal lines. There is no new functional/protocol/owned delta. Exact connector/literal evidence is retained in `living-flora-dev-79c-upstream-review.json`. The next actual canonical D must still be derived from that run's real Git output, not assumed from this research.
