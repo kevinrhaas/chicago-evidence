@@ -1,30 +1,19 @@
 # Better Trees — official integration progress saved
 
-PR #2443 is **not merged**. Current pushed application head: `007461ac7a16f47695df247d12990e63cbb0685e`.
-Saved at 2026-11-29T08:46:09.161075+00:00; this snapshot is not a final release qualification.
+PR #2443 is **not merged**. Current pushed application head: `0c9aba565618e38db5a6a7aabf2bb734b5a7d959`.
+Saved at 2026-11-29T09:04:43.968921+00:00; this snapshot is not a final release qualification.
 
-The pushed snow-integrated head is followed by an **uncommitted manual
-integration** of newer Dev `948008ab13a1c8735546cd99bb4ef30951f75532`. The 1871 tree-generator source conflict
-is resolved: retain the entrance/crossing clearance logic together with the new
-street walls and 24 Huntoon Place ground trees. Both status-document additions survive.
-The generated tree/furniture output is rebuilt, with 6693 street trees, 1326 young
-and 24 additional ground trees. The working snapshot tree is
-`046639048468379c356047049ad820a92f95a093`; its full recovery patch is
-`records/tree-refinement-h7-manual-resolved-working.patch` (SHA-256 `6ddc0558659e6efa74587ec1059ec306b05a198ab1f94bc155ce3dfd19d6afb8`, 10930461 bytes).
-
-This snapshot still requires canonical regeneration and complete Native **before
-any manual application commit**. Running generation logs are deliberately not
-presented as completed transcripts. No H7 release source is pinned and no nine-run
-H7 release dispatch has been made. Earlier H7 helpers need adaptation to this
-manual integration; do not run the prior automatic pin/continuation on a mid-merge
-checkout. Preserve the actual own lap; do not queue another automatic lap.
-
-The later exact Native candidate is separately saved as
-`records/tree-refinement-h7-native-candidate-working.patch`: tree `0f51dbeef8bf2922d5fc7717b7e31d3b82e41e61`,
-SHA-256 `a8e1acb2814815d5445a986564fc5841338f07307f3ea11e4bf71f633cdbbd59`. Its canonical regeneration, publication and source
-audit are complete; the original 1471-check Native run is tracked separately.
-The earlier resolved patch remains a pre-generation historical snapshot.
-
+The exact manually integrated H7 source is pushed and pinned at
+`0c9aba565618e38db5a6a7aabf2bb734b5a7d959`, tree `0f51dbeef8bf2922d5fc7717b7e31d3b82e41e61`, Dev base `948008ab13a1c8735546cd99bb4ef30951f75532`. Complete original
+Native on that exact staged tree preceded the manual application commit; its
+actual authored/push receipt and raw Native logs are retained. The two earlier
+canonical updates remain correctly labelled as automation with real job logs.
+Fresh source-bound release CI and published seasonal review remain separate
+requirements before readiness or Dev merge. Read the persisted H7 dispatch
+receipt before any request; never duplicate an already accepted run.
+This saved manual source may predate later functional Dev changes. Reconcile the
+live base through the normal canonical refresh before pinning the final H7 source
+in the separate latest-release checkout; keep the manual source immutable.
 
 
 The canonical lap run 46226007617 pushed the large Dev integration from H6 to
@@ -69,6 +58,6 @@ or protected earlier seasons checkout.
 Prepared H7 helpers are retained separately. Unless an actual H7 source proof
 exists, these are preparation only, with no final-head or qualification claim.
 
-Latest detailed snapshot: [official-progress/2026-11-29-084609-utc](official-progress/2026-11-29-084609-utc/README.md).
+Latest detailed snapshot: [tree-refinement-h7-current-visuals](tree-refinement-h7-current-visuals/README.md).
 
 Earlier complete proofs and raw records remain in their original source-labelled folders.
