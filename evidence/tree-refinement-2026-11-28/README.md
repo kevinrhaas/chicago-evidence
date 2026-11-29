@@ -1,3 +1,16 @@
+# Better Trees — recovery checkpoint saved
+
+The work is saved for continuation while GitHub Actions is unreliable. **PR #2443 is not merged.**
+The exact uncommitted integration tree, a verified recovery pack, 6 completed Native calls,
+partial active logs and the resume checklist are in [the recovery checkpoint](recovery-checkpoints/2026-11-29-032356-utc/README.md).
+Local checks continue; no complete Native pass is claimed for the working tree yet.
+
+## Earlier published feature-head checkpoint
+
+The record below preserves its earlier source identity and timestamp. Its statement about the
+older current-Dev sweep is historical; that sweep was retired as partial. The recovery checklist
+above describes the active work.
+
 # Better Trees refinement — complete feature-head CI, current Dev Native pending
 
 [PR #2443](https://github.com/kevinrhaas/chicago/pull/2443) carries T-3740, T-3833, T-3834 and T-3835.
