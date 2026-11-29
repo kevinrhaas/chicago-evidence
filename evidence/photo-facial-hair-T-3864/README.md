@@ -1,6 +1,8 @@
 # T-3864 — Facial hair and eyelid review
 
-Actual published-app images for [PR #2495](https://github.com/kevinrhaas/chicago/pull/2495). **Local native checks and the visual review are complete. GitHub release checks are still queued; this branch is not yet merged or deployed.**
+Actual published-app images for [PR #2495](https://github.com/kevinrhaas/chicago/pull/2495). **These images review combined checkout `092d1d77`. Dev has since advanced; the normal local gate is running again on integrated tree `73c156b4`. This branch is not yet merged or deployed.**
+
+The [integration preservation proof](qualification/lap-integration.json) confirms that all eight captured renderer modules, the complete photo-library subtree and all non-provenance feature files are byte-identical in the new integration. The obsolete queued QA scopes have been retired; final integration qualification is still pending.
 
 The shared grooming path balances moustache, beard and sideburn placement while retaining small variations. Photographed facial hair uses a reviewed outline, protects the lip, clears the former surrounding scan stain, and keeps the existing hair colour. Fine near ribbons follow the skin; grey hair receives the same sky fill as the skin. Thick eyelid rims close without crossing.
 
