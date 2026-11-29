@@ -1,0 +1,1104 @@
+Photo likeness candidate tree: a999ab294641902c3ed201fe39af0070561ca30e
+
+[1m== Light GLB textures retain the device mip policy on initial decode and residency reload (T-2380)[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | {"profile":"full","initialWidth":1024,"reloadWidth":1024,"sheetWidth":1024,"keptLevels":11,"keptBytes":1398128,"originalBytes":1398128}
+   self-test | {"profile":"light","initialWidth":512,"reloadWidth":512,"sheetWidth":512,"keptLevels":10,"keptBytes":349552,"originalBytes":1398128}
+   self-test | PASS 72 device texture policy checks. Actual pinned Three/KTX2 constructor layout; controlled decode delivery/support detection, no browser/GPU/appearance claim.
+
+[1m== the compact-bounds gate refuses bounds rounded to nearest[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | FAIL 1. every stored box and sphere contains three's own, within float32 steps
+   self-test |      geometry 0: sphere 0.10250067710876465 does not hold three's (needs 0.10250069945391119)
+   self-test | ok   2. the Box3 and Sphere objects are gone, and a second compaction is a no-op
+   self-test | ok   3. with the positions gone, the getters answer and the cull keeps what it kept
+   self-test | ok   4. setGeometryAt drops the row; a later geometry and a stale id are three's
+   self-test | ok   5. the rounding helpers round outward and keep exact values
+   self-test | self-test ok: nearest rounding refused (1 check(s) red)
+
+[1m== A K03 brick wall's per-brick shuffle reads the library's own bonds, and every shipped brick panel is shuffled (T-3295)[0m
+OK: brick-bond.js shuffles 4 panels as profiles.json lays them; shipped: common_buff_common_6, cream_rough_running, pressed_red_running, rough_red_brown_running
+
+[1m== Each grade's look — tint, dither or ghost at an opacity — and the ghost pass drawn last with depthWrite off (T-2646)[0m
+T-2646 — per-grade looks and the ghost pass
+  ok   the default looks are the view that shipped: Attested and Inferred tinted, Reconstructed dithered at 34%
+  ok   each grade takes any mode at any opacity, and reads it back
+  ok   a grade that is not one, a mode that is not one and a non-number opacity are refused and change nothing
+  ok   resetGrades puts every colour, mode and opacity back
+  ok   ghosting needs the view on and a ghosted grade that is not hidden
+  ok   a dithered or ghosted grade is no occluder while the view is on, on its own band only
+  ok   the patched shader reads per-grade mode and opacity, and the old single-grade uniforms are gone
+  ok   a shader without three's output anchor never claims a ghost alpha
+  ok   with no ghost, render() is one plain renderer.render and touches nothing
+  ok   with Reconstructed ghosted: the opaque pass leaves out what is only Reconstructed, the ghost pass draws only what holds it
+  ok   an instance something else had hidden stays hidden through both passes
+  ok   a ghosted grade that is hidden is not ghosted
+  ok   a mesh added later with a patched material is reached when the object list is next rebuilt
+  ok   a geometry whose page arrays were freed is read from the range kept for it, or drawn in both passes
+  ok   when the ghosting ends, the next frame takes the ghost layer off everything it was put on
+  ok   under setGhostAsDither, a named layer ghosts as a dither in the opaque pass and never enters the ghost pass
+  ok   disposing a material disposes its twin
+  ok   rough Light composes with actual leaf and confidence hooks and Full restores the identical physical shader
+  ok   a leaf hook installed after the Light policy keeps its lighting anchors and transmission wrapper
+  ok   metals, variable roughness, smooth surfaces, physical glass and unlit materials retain their original hooks and defines
+  ok   late materials inherit Light and a scene walk registers a shared material only once
+
+all checks passed
+
+[1m== A weak computer's boot upload, worked in slices, finds three's own bounds and uploads every object the one pass does, each once, putting everything back between pieces (T-3728)[0m
+test_upload_sliced: 178 checks PASS (5 pieces, 63 yields)
+
+[1m== Hosted audio retains originals and binds published URLs to verified bytes without duplicate media (T-3532)[0m
+audio: 3 verified remote deliveries; catalogue only in the site
+AUDIO HOSTING PASS: immutable URLs, exact receipt/source binding, source preservation, duplicate rejection, production guard and catalogue parity
+
+[1m== …and a token drifted toward its panel, or the device's overrides removed, is refused (T-2656)[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    self-test | ok   the tree as it stands passes
+   self-test |    self-test | ok   the pre-T-3671 tokens are rebuilt (each raised value found)
+   self-test |    self-test | ok   …and with the block they pass
+   self-test |    self-test | ok   without the Navigator’s overrides the faint ink fails
+   self-test |    self-test | ok   …Retro Future’s light accent fails
+   self-test |    self-test | ok   …the wash under Deep Space’s light accent fails
+   self-test |    self-test | ok   …and the two signal keys fail
+   self-test |    self-test | ok   a dim ink drifted toward the panel is refused
+   self-test |    self-test | ok   re-colouring the signal itself is refused (RECALL stays the machine's red)
+   self-test |    self-test | ok   contrast() is WCAG’s: black on white is 21:1
+   self-test |    self-test | 0 failure(s)
+
+[1m== Free roam docks the Navigator and says how to inspect a building once per device, with storage refused safely (T-2634)[0m
+test_roam_tip: Free roam docks the Navigator and says "Tap any building or person to inspect it." once per device
+
+[1m== The frame governor holds a moving frame steady and leaves a still one alone (T-2555)[0m
+  ok  a device that holds 60 is never touched while it moves
+  ok  a slow device steps its scale down, and never under the floor
+  ok  a device that cannot hold 30 at the floor is not paced
+  ok  one that cannot hold 60 at the floor and can hold 30 is paced to a steady 30
+  ok  paced, it probes 60 again after probeMs of moving, and paces again when 60 still fails
+  ok  a device that gets faster is stepped back up to the ceiling
+  ok  a device on the boundary does not see-saw: a failed step up doubles the wait
+  ok  the moment the camera rests, scale, pace and shadow are neutral
+  ok  one still frame between moving ones is not a rest
+  ok  on light, a moving frame re-renders the shadow every second frame; elsewhere every frame
+  ok  a weak computer draws moving frames at weakScale from the first, with a shadow every second one (T-3728)
+  ok  a weak computer at rest draws at weakStillScale with a shadow every second frame; a capture is full, with a fresh shadow (T-3728)
+  ok  Fast pacing (Settings, T-3736) switches the weak rule on and off live, from a rest
+  ok  Fixed holds every frame neutral, however slow
+  ok  a forced state (the harness) is undone by a rest like any other, and Fixed ignores it
+  ok  a gap (a hidden tab, a long task) is not read as a frame time
+  ok  the state reports what it did, and Settings can say it
+  ok  a 120 Hz device drawing every third vsync (25 ms) is never paced to 30
+  ok  a step down that bought nothing stops the ladder: one resize, not three
+  ok  the held ladder is kept across a rest, and let go on a tier or setting change
+  ok  the 60/30 alternation T-2555 paces is still paced, at 60 Hz
+  ok  one window whose median lands on 33 ms is not a pace; three in a row are
+  ok  the owner's turn, modelled: Adaptive no worse than Fixed in sd, p95 or rate
+PASS — 23 frame-governor checks
+
+[1m== Jaunt session history, cancellation and replacement (T-1279)[0m
+PASS Previous and forward history are immutable and apply effects once
+PASS stale leg and replaced session callbacks are ignored
+PASS rapid Next creates one leg and arrival; Previous cancels mid-ride
+PASS required choices gate Next; two fixtures complete through the same reducer
+PASS Menu/Resume preserves stop and invalidates interrupted travel
+PASS replacement and destroy release callbacks, timers and listeners
+PASS End clears immediately, restores mode, and cannot be revived
+PASS a late content load cannot replace the newer session
+PASS live mode changes invalidate old travel without replaying choices
+PASS T-3328: a stop with an hour sets it on arrival; a stop without, and the end, give it back
+PASS T-3377: a jaunt's ambience holds its season for the outing and its hour at every stop without one
+PASS T-3459: a dated stop holds its date's season from the first scene, and a later date in another season changes it
+PASS T-3355: a leg with its own mode rides that way on the default mode; a picked mode wins
+PASS T-3405: picking the jaunt's own mode on a leg that goes its own way is honoured, then and after
+PASS T-3754: a branching jaunt counts the stops of its own route, so its last stop is "4 of 4"
+JAUNT REDUCER PASS — 15 cases
+
+[1m== 1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)[0m
+PASS 1871 current planting, real generic growth/picking/confidence, winter wood, pending/latest fire and detail state, disposal and hidden cards
+
+[1m== Nobody walks through a 1904 house's stoop, area wall, railing or bay: every resident's outdoor place and walk keep a skirt's width off what the house builds outside its walls (T-3554)[0m
+test_house_barriers: PASS (3744 checks; 288 houses, 5762 barrier rectangles; 794 outdoor places, 1191 walks, 2 through a narrow gate)
+
+[1m== An 1835 merchant's day dress is sourced, layered and skinned on the shared rig (T-3449)[0m
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 14.180s
+
+OK
+
+[1m== Packed normal Mesh adapter restores original data on every rejected experiment[0m
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.004s
+
+OK
+
+[1m== Selected upper-orbital source preserves frozen5a and qualifies its declared BODY transition (T-3088)[0m
+{"status": "CURRENT_E49_SOURCE_NATIVE_STATIC_PASS_WITH_RECORDED_NEW129", "candidate_sha256": "e49b6f1c9f7b70f1fcdf19fa7f6dddf54048b32256b4d8030d6238d6dfe79d49", "meaningful_controls": ["outside_POSITION", "changed_Y", "outside_NORMAL", "EYE_position", "HAIR_position", "EYE_UV", "BODY_UV_exact403", "BODY_skin_exact403", "over20mm", "index_winding", "original_embedded_image", "protected_material", "recipe_metadata", "duplicate_child_liberty", "missing_child_liberty", "stale_parent_active_liberty", "stale_parent_idle_asset", "stale_parent_idle_file", "stale_parent_idle_certificate", "stale_parent_idle_capture", "replayed_nonrest", "new_bound_violation", "raised_limit", "photo_overclaim"], "actual_recorded_keys": 65, "actual_recorded_midpoints": 64, "native129_rerun_by_this_command": false, "photographic_acceptance": false, "whole_app_gate": false, "seconds": 6.5449690950335935}
+
+[1m== Authored human serialized animation bounds reject malformed metadata and nonzero origins[0m
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.057s
+
+OK
+
+[1m== 1871's horse railways are what lay_horse_railways_1871.py writes from their sources onto the 1871 street plan (T-3806)[0m
+lay_horse_railways_1871: 15 sections, 15 services current
+
+[1m== The 1812 garrison is at its duties: knots that talk, break up and come back together, sentries walking their posts, a rank before its sergeant, nobody standing loose on the parade, deterministic (T-3490)[0m
+human duties: 5 knots, 4 beats, a rank of 7; 34 men inside the pickets, 0 standing loose: PASS
+
+[1m== The 1835 town's people, their homes, places of business, doors, days, dress and looks are what town_people_1835.py writes from their records (T-3556)[0m
+ok 1835 town people reproduce: 2830 people, 203 in care, 31 with a place of business; left out {'no door to their home': 0, 'no clear ground before their door': 7}
+
+[1m== A Potawatomi man's belt sits on his shirt or blanket at every level, standing and walking, the shirt's skirt under it; his trade silver engraved by shader, no texture (T-3553)[0m
+lod0: skirt through the blanket below the belt 0.0000 -> 0.0000 m
+lod0 walk: belt to the cloth beneath, worst 0.038 -> 0.015 m
+lod0 idle: belt to the cloth beneath, worst 0.036 -> 0.015 m
+lod0: belt off the shirt 0.042 -> 0.0109 m; skirt's top edge drawn in up to 0.020 m, under the belt
+lod1: skirt through the blanket below the belt 0.0000 -> 0.0025 m
+lod1 walk: belt to the cloth beneath, worst 0.036 -> 0.018 m
+lod1 idle: belt to the cloth beneath, worst 0.035 -> 0.018 m
+lod1: belt off the shirt 0.042 -> 0.0146 m; skirt's top edge drawn in up to 0.021 m, under the belt
+lod2: skirt through the blanket below the belt 0.0000 -> 0.0024 m
+lod2 walk: belt to the cloth beneath, worst 0.036 -> 0.024 m
+lod2 idle: belt to the cloth beneath, worst 0.035 -> 0.024 m
+lod2: belt off the shirt 0.047 -> 0.0169 m; skirt's top edge drawn in up to 0.020 m, under the belt
+lod3: skirt through the blanket below the belt 0.0000 -> 0.0109 m
+lod3: belt off the shirt 0.043 -> 0.0122 m; skirt's top edge drawn in up to 0.019 m, under the belt
+human-waist: belts on the body at every level, standing and walking; silver engraved by shader, no texture: PASS
+
+[1m== The driven horse's mid and far levels ride its own bones through the trot, bound by bytes and swapped with a band; walk and trot blend by pace (T-3559)[0m
+mid: 7146 triangles (near 17390), 622 KiB, maps 512/512/512/512/256/256 px
+far: 2142 triangles (near 17390), 275 KiB, maps 256/256/256/256/256/256 px
+far vs near skinned bounds through a trot cycle: worst corner 2.6 cm
+horse rig (T-3559, T-3560): near/mid/far bound by bytes on one skeleton, swaps banded, walk, trot, canter and gallop by pace: 45 checks PASS
+
+[1m== …and the face library's check refuses a broken copy: one painting kept twice, a face repainted in part, the sheet's colour halved, a count or a licence note with nothing behind it (T-3553)[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    ok   the copy as it stands: passes
+   self-test |    ok   a cut changed by one byte: refused (the cut is not the bytes SOURCE.json pins)
+   self-test |    ok   a cut gone from the folder: refused (no cut or no source row)
+   self-test |    ok   the sheet changed by one byte: refused (is not the bytes the record names)
+   self-test |    ok   a pack's own record changed by one byte: refused (is not the bytes SOURCE.json pins as the pack's own record)
+   self-test |    ok   a face listed twice: refused (a face is listed twice)
+   self-test |    ok   a face pinned in SOURCE.json that the record does not keep: refused (SOURCE.json pins a face stray the record does not keep)
+   self-test |    ok   a pack's address changed in SOURCE.json: refused (SOURCE.json's `packs` are not the packs this tool names)
+   self-test |    ok   a pack's hash changed in SOURCE.json: refused (SOURCE.json's `packs` are not the packs this tool names)
+   self-test |    ok   an atlas's size in its pack changed in SOURCE.json: refused (SOURCE.json is not the one --ingest wrote)
+   self-test |    ok   the record with no pin of SOURCE.json: refused (SOURCE.json is not the one --ingest wrote)
+   self-test |    ok   the record naming another SOURCE.json: refused (the record's `sources` is not)
+   self-test |    ok   a cut's source row naming another box: refused (cut from another box or atlas than the record names)
+   self-test |    ok   a cut's source row naming another atlas: refused (cut from another box or atlas than the record names)
+   self-test |    ok   a cut's source row naming another pack: refused (cut from another box or atlas than the record names)
+   self-test |    ok   a cut's source row naming another file as the cut: refused (SOURCE.json's row for its cut)
+   self-test |    ok   a cut's source row giving its map another size: refused (SOURCE.json's row for its cut)
+   self-test |    ok   a cut's source row saying something else was done to it: refused (SOURCE.json's row for its cut)
+   self-test |    ok   SOURCE.json's account of what it is, rewritten: refused (SOURCE.json's account of itself)
+   self-test |    ok   SOURCE.json's account of how the cuts were looked at, rewritten: refused (SOURCE.json's account of itself)
+   self-test |    ok   SOURCE.json naming another file as a pack's own record: refused (SOURCE.json does not name makehuman_system_assets.original.json as makehuman_system_assets's own record)
+   self-test |    ok   a cut's licence no longer CC0: refused (no CC0 licence evidence)
+   self-test |    ok   a cut's licence evidence emptied: refused (no CC0 licence evidence)
+   self-test |    ok   a cut's licence evidence in somebody's own words: refused (its licence evidence is not in the words this tool writes)
+   self-test |    ok   a community cut's licence evidence in somebody's own words: refused (its licence evidence is not in the words this tool writes)
+   self-test |    ok   a community cut's licence resting on another skin's row of its pack's record: refused (is not the one the record names for it)
+   self-test |    ok   a community cut's licence resting on another pack's record: refused (is not the one the record names for it)
+   self-test |    ok   a system cut's licence resting on another cut's kept material file: refused (is not the one the record names for it)
+   self-test |    ok   a kept material file changed by one byte: refused (its kept material file changed)
+   self-test |    ok   a kept material file that no longer says CC0: refused (its kept material file does not say CC0 of this atlas)
+   self-test |    ok   a kept material file that says CC0 of another atlas: refused (its kept material file does not say CC0 of this atlas)
+   self-test |    ok   a system cut with no material file behind it: refused (neither a kept material file nor a pack record stands behind its licence)
+   self-test |    ok   a community pack's own record changed by one byte: refused (the pack's record it rests on)
+   self-test |    ok   a cut's source row giving another author than its pack's record: refused (the pack's kept record does not say CC0 of it, by the author and source)
+   self-test |    ok   a cut's source row giving another source than its pack's record: refused (the pack's kept record does not say CC0 of it, by the author and source)
+   self-test |    ok   a pack's kept record saying another licence of a cut: refused (the pack's kept record does not say CC0 of it, by the author and source)
+   self-test |    ok   a cut's source row naming a skin its pack's record does not hold: refused (the pack's kept record has no row)
+   self-test |    ok   a cut's source row with its pack's material file unread: refused (was not read for a licence line)
+   self-test |    ok   a licence note, and no licence line in SOURCE.json for it to answer: refused (holds no licence line of its material file for the note to answer)
+   self-test |    ok   a licence note changed in the record alone: refused (carries a licence line of its own and no `licence_note`)
+   self-test |    ok   the evidence a licence note cites changed in SOURCE.json alone: refused (the evidence its licence note cites is not what SOURCE.json holds)
+   self-test |    ok   a licence note citing words its file does not say: refused (is not kept as pinned, or does not say)
+   self-test |    ok   a licence note that no longer names its file by its hash: refused (does not name the file it cites by its SHA-256)
+   self-test |    ok   a face of an age the rule does not know: refused (sex or age not one the rule knows)
+   self-test |    ok   a face of a sex the rule does not know: refused (sex or age not one the rule knows)
+   self-test |    ok   a pack's own record gone: refused (is missing: the pack's own list of its skins)
+   self-test |    ok   a licence note with no kept file behind it: refused (its licence note cites no kept file)
+   self-test |    ok   the file a licence note cites changed by one byte: refused (is not kept as pinned, or does not say)
+   self-test |    ok   a skin left out twice: refused (is listed twice)
+   self-test |    ok   a skin left out with no reason: refused (no reason given)
+   self-test |    ok   a pack's skin neither kept nor left out: refused (is neither kept nor in the record's left_out)
+   self-test |    ok   a skin left out that no pack's record lists: refused (the record names a skin no_such_skin)
+   self-test |    ok   a skin both kept and left out: refused (is both kept and left out)
+   self-test |    ok   the record's count of the packs' skins changed: refused (left_out.basis does not say what the packs hold)
+   self-test |    ok   the record's count of the faces kept changed: refused (left_out.basis does not say what the packs hold)
+   self-test |    ok   the record's count of the skins left out changed: refused (left_out.basis does not say what the packs hold)
+   self-test |    ok   SOURCE.json's count of the skins left out changed: refused (SOURCE.json `not_used` does not say)
+   self-test |    ok   a cut's row dropped from the register: refused (assets/LICENSES.md does not list authored/humans/face_library/faces/middleage_lightskinned_female.png)
+   self-test |    ok   the sheet's own row dropped from the register: refused (assets/LICENSES.md does not list humans/web/faces/hm08_faces.jpg)
+   self-test |    ok   a register row with another hash for its atlas: refused (does not give CC0-1.0 and the atlas's SHA-256)
+   self-test |    ok   a register row no longer saying CC0-1.0: refused (does not give CC0-1.0 and the atlas's SHA-256)
+   self-test |    ok   a register row naming CC0-1.0 only to say it is not that: refused (does not give CC0-1.0 and the atlas's SHA-256)
+   self-test |    ok   the register's count of the packs' skins changed: refused (does not say the packs' 59 skins can be counted against)
+   self-test |    ok   the register's count of the faces kept, where it counts the packs' skins, changed: refused (does not say the packs' 59 skins can be counted against)
+   self-test |    ok   the register's count of the skins left out, where it counts the packs' skins, changed: refused (does not say the packs' 59 skins can be counted against)
+   self-test |    ok   the register's count of the faces changed: refused (does not say the folder holds the faces of 22 skin atlases)
+   self-test |    ok   the register's count of the cuts changed: refused (does not say the folder holds the faces of 22 skin atlases)
+   self-test |    ok   the folder's page's count of the faces changed: refused (README.md does not give the counts)
+   self-test |    ok   the folder's page's count of the faces kept changed: refused (README.md does not give the counts)
+   self-test |    ok   the folder's page's count of the skins left out changed: refused (README.md does not give the counts)
+   self-test |    ok   the record with no sheet built: refused (no sheet built)
+   self-test |    ok   the record naming another sheet: refused (the record names another sheet)
+   self-test |    ok   the record naming another reference skin: refused (the record names another reference skin)
+   self-test |    ok   the sheet built at another size: refused (the sheet was built for another list of faces)
+   self-test |    ok   the sheet built for the faces in another order: refused (the sheet was built for another list of faces)
+   self-test |    ok   a freckled face no longer marked for light complexions only: refused (who may wear a face (sex, age, light_only) changed)
+   self-test |    ok   the JPEG quality changed since the sheet was built: refused (the box, mask, tile size, headroom or JPEG quality changed)
+   self-test |    ok   a complexion changed since the sheet was built: refused (the complexions changed since the sheet was built)
+   self-test |    ok   a body gone from the record: refused (the bodies changed since the sheet was built)
+   self-test |    ok   the mask's feather changed in the record: refused (does not draw the mask this tool measures under)
+   self-test |    ok   the app's mask moved, in human-skin.js: refused (does not draw the mask this tool measures under)
+   self-test |    ok   a person's tone read from the other sex's bodies: refused (`person_tone` is not the skin most bodies of each sex wear)
+   self-test |    ok   a woman's tone changed, a man's as it was: refused (`person_tone` is not the skin most bodies of each sex wear)
+   self-test |    ok   a man's tone changed, a woman's as it was: refused (`person_tone` is not the skin most bodies of each sex wear)
+   self-test |    ok   as many women's bodies on one skin as on another: refused (no one skin is worn by most female bodies)
+   self-test |    ok   the kit's copy of the library altered: refused (the kit does not carry this library)
+   self-test |    ok   the gate no longer running the check: refused (tools/check.sh does not run this step)
+   self-test |    ok   the gate no longer running the self-test: refused (tools/check.sh does not run the self-test's step)
+   self-test |    ok   the readers' register no longer naming the check's step: refused (does not name this step under both Pillow and numpy)
+   self-test |    ok   the readers' register no longer naming the self-test's step: refused (does not name the self-test's step under both Pillow and numpy)
+   self-test |    ok   the sheet stored a second time, unchanged: passes
+   self-test |    ok   two kept cuts two levels of 255 apart: refused (are one painting)
+   self-test |    ok   two kept cuts three levels apart: not refused as (are one painting)
+   self-test |    ok   two kept cuts alike inside the mask and unlike outside it: refused (are one painting)
+   self-test |    ok   two faces of the sheet changed places: refused (cut than its own)
+   self-test |    ok   the whole sheet one level darker: refused (the sheet as a whole is not the cuts laid out)
+   self-test |    ok   the two upper rows of faces one level darker: passes
+   self-test |    ok   the upper half of the sheet one level lighter, the lower one level darker: refused (the sheet as a whole is not the cuts laid out)
+   self-test |    ok   one face of the sheet two levels darker: refused (its tile of the sheet is not its cut laid out as the record says (mean difference)
+   self-test |    ok   one face of the sheet half a part in a hundred darker: passes
+   self-test |    ok   one face of the sheet moved three pixels sideways: refused (its tile of the sheet is not its cut laid out as the record says (mean difference)
+   self-test |    ok   a 24 pixel square of one face painted 20 lighter: refused (its worst thousandth differs by)
+   self-test |    ok   one face of the sheet softened, a blur of radius 1: passes
+   self-test |    ok   a 24 pixel square of the last face painted 20 lighter: refused (its worst thousandth differs by)
+   self-test |    ok   a 24 pixel square of one face painted 30 redder: refused (its worst thousandth differs by)
+   self-test |    ok   a 24 pixel square of one face painted 5 lighter: refused (px block differs by)
+   self-test |    ok   an 8 pixel square of one face painted 120 lighter: refused (px block differs by)
+   self-test |    ok   a 24 pixel square of one face painted 6 redder: refused (px block differs by)
+   self-test |    ok   the sheet stored with its colour at half size: refused (does not keep its colour at full size)
+   self-test |    ok   the sheet stored with its colour at half width: refused (does not keep its colour at full size)
+   self-test |    ok   the sheet stored with a colour profile: refused (carries a colour profile or EXIF data)
+   self-test |    ok   the sheet stored with EXIF data that turns it upside down: refused (carries a colour profile or EXIF data)
+   self-test |    ok   a body's gain three parts in two hundred up: refused (its skin changed since the sheet was built)
+   self-test |    ok   a body's gain one part in two hundred up: passes
+   self-test |    ok   a face's tone three parts in two hundred up: refused (its tone is not what the record holds)
+   self-test |    ok   a body's own tone three parts in two hundred up: refused (its skin changed since the sheet was built)
+   self-test |    ok   the reference skin's colour three parts in two hundred up: refused (the reference skin's colour where a face meets it is not what the record holds)
+   self-test |    ok   the reference skin's colour gone from the record: refused (the reference skin's colour where a face meets it is not what the record holds)
+   self-test |    ok   a 7 pixel square of one face painted 20 lighter: not refused as (its worst thousandth differs by)
+   self-test |    ok   the sheet stored one row of pixels taller: refused (the sheet is not the size the record builds)
+   self-test |    self-test: 120 of 120 cases tried: the face library check refuses every broken copy and passes the whole ones
+
+[1m== A person transfers to their driven vehicle without duplicate bodies or lifetime ownership (T-2804)[0m
+human driver transfer: one identity, real world position/card, no double update, late load isolation, exact restore/Light/disposal PASS
+
+[1m== the merge drivers this clone needs are registered (T-1548)[0m
+merge drivers OK — all four registered in this clone
+
+[1m== the tickets are here (kevinrhaas/chicago-tickets, cloned at tickets/)[0m
+tickets: up to date at 2d0cfae8 (3707 tickets)
+
+[1m== publish the mirror the gate measures (site/4d/ is generated, T-0938)[0m
+AUDIO HOST POLICY PASS
+Glessner v4 package verified; 0 missing GLB(s) materialized.
+shipped derivatives: 1167 pair(s) carry the master's triangles, node identity and contract attributes; worst bounding-box disagreement 2.68 of 4 rungs; 0 asset(s) lose their material identity to the publish path (banked, K36(b)); 5 master passthrough(s), all of them decided (K38); and every one of them records the master it was made from, which is still the master in the tree (K39)
+Prairie Avenue browser published: /workspace/work/photo-qual-a/site/4d/prairie-1904
+published 16 map images + viewer + media to site/pre-fire
+   prairie-1904/maps/  3.85 MB served from /prairie-1904/maps/
+   prairie-1904/research/public/  39.30 MB served from /prairie-1904/research/public/, 4 file(s) not at the root kept here
+   pre-fire/maps/images/  43.87 MB served from /pre-fire/maps/images/
+   pre-fire/media/  33.98 MB served from /pre-fire/media/
+   reference browsers: 121.01 MB not shipped twice (T-1828)
+audio: 123 verified remote deliveries; catalogue only in the site
+   architecture: 16 kits, 147 houses -> ../../site/4d/walk/architecture
+   changelog.js published to site/4d/js/changelog.js (T-0722)
+   changelog.js published to site/4d/walk/js/changelog.js (T-0722)
+   sheets (data/gltf): 75 shared by 135 GLB(s), 335.332 -> 115.539 MiB
+household notes deferred: 2003 household(s) on 425 record(s) → sidecars/<scene>/households/<id>.json
+boot sidecars packed: 1812 — 68 record(s) in 2 part(s), sharing 285 value(s) → sidecars/1812/boot/
+boot sidecars packed: 1835 — 765 record(s) in 16 part(s), sharing 1592 value(s) → sidecars/1835/boot/
+boot sidecars packed: 1871 — 39 record(s) in 1 part(s), sharing 92 value(s) → sidecars/1871/boot/
+boot sidecars packed: 1904 — 288 record(s) in 6 part(s), sharing 392 value(s) → sidecars/1904/boot/
+letter-list cohort: 773 records packed from 9.31 MiB of per-record files to 4.61 MiB in 23 shard(s) and a 666-string roster (T-0438)
+   humans: officer_first_infantry_1812_lieutenant not drawn in town, not published
+   humans: surgeons_mate_first_infantry_1812 not drawn in town, not published
+   sheets (data/humans/web): 327 shared by 142 GLB(s), 239.334 -> 49.085 MiB
+strip_page_comments: walk/index.html 91,176 -> 67,999 bytes (106 developer comments out, 0 placeholder(s) kept)
+entry pages: index.html, console/index.html, 1812/index.html, 1835/index.html, 1871/index.html, 1880/index.html, 1904/index.html
+1835: ground built in 1994 ms — 232 tiles, 10036 pieces, 30895134 bytes, 69 inputs → /workspace/work/photo-qual-a/site/4d/data/prebuilt/1835
+1835: base built in 287 ms — 1 meshes, 7503 pieces, 3909436 bytes, 75 inputs → /workspace/work/photo-qual-a/site/4d/data/prebuilt/1835
+1835: streets built in 2162 ms — 6 meshes, 1189 pieces, 30385004 bytes, 69 inputs → /workspace/work/photo-qual-a/site/4d/data/prebuilt/1835
+1835: yards built in 2119 ms — 4 surfaces, 830 pieces, 31096884 bytes, 90 inputs → /workspace/work/photo-qual-a/site/4d/data/prebuilt/1835
+1835: frontage built in 1074 ms — 127 meshes, 63321600 bytes, 77 inputs → /workspace/work/photo-qual-a/site/4d/data/prebuilt/1835
+   build 948008ab13  Nov 29, 2026, 1:27 AM CT
+   pack 1812: 5686 files, 377.6 MB
+   pack 1835: 8566 files, 465.8 MB
+   pack 1871: 5642 files, 417.0 MB
+   pack 1904: 6362 files, 509.3 MB
+tools/publish.sh: line 1033: bc: command not found
+published ../../site/4d  (0.00 MB)
+
+[1m== …arched apertures preserve whole-stone relief without false joints[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | PASS ashlar: 805 unchanged surface samples; 616 empty aperture samples
+   self-test | PASS brick: 805 unchanged surface samples; 616 empty aperture samples
+   self-test | PASS wall: 6 complete stones forwarded with aperture masks
+   self-test | PASS rock normals: area-weighted shallow facets; hard steep chips/sides; exact positions; separate stones
+   self-test | PASS curved rock normals: 57 rotated/compressed/clamped-envelope probes
+   self-test | PASS glass: 10 direction/winding cases; closed 4 mm volume; outward normals; source front and reconstructed rear/edges
+   self-test | PASS Prairie door: four upper-pane rays clear of wood; glass and lower wood panel retained
+   self-test | PASS turret: four false glass panels removed; real blades/gaps; exact inherited envelope
+   self-test | PASS turret dovecote: two tiers of open arched holes, piers and perches, apex kept
+   self-test | PASS light triangulation: diagonal-boundary notch, L/U outlines and collinear edges in both windings
+   self-test | PASS light arithmetic: 3.11 left-to-right sum inside the build, the native one restored after, even on failure
+   self-test | PASS frontage: both LODs, 1,108 access samples; no lawn/curb obstruction; sill and drive datums meet
+   self-test | PASS coursing: 5 courses end flush on both jambs; 11 alternating corner stones; 126 arris samples on the pitch line, interior mean 67 mm proud
+   self-test | PASS rock shading: 0.00% of 4131 shared facet corners crease (>5 degrees); limit 1%
+   self-test | PASS rock UV frame: 540 facet corners on the wall plane, 0 seams
+
+[1m== Glessner courtyard treads, landing and rounded terminal stay solid[0m
+nine independent walk-line ray heights False [1.74, 1.569, 1.397, 1.226, 1.054, 0.883, 0.711, 0.539, 0.329]
+paired grille openings clear through both wall faces False
+landing meets the recessed door threshold across the leaf False
+stone threshold covers the coplanar reveal and sill False
+both coping edges follow independent section ordinates False
+closed post, below grade to rounded crown -0.04 1.6154000000000002
+nine independent walk-line ray heights True [1.74, 1.569, 1.397, 1.226, 1.054, 0.883, 0.711, 0.539, 0.329]
+paired grille openings clear through both wall faces True
+landing meets the recessed door threshold across the leaf True
+stone threshold covers the coplanar reveal and sill True
+both coping edges follow independent section ordinates True
+closed post, below grade to rounded crown -0.04 1.6154000000000002
+Light drum subtraction retains every exterior sample and refuses a central aperture 258 510
+
+[1m== the Potawatomi camp's groups are the bytes their records build (T-3342)[0m
+lodge_camp_emit --check: ok — every camp group is the bytes its record builds
+
+[1m== the haze closes before L17's ground apron ends, and both its literals agree (T-1635)[0m
+haze density 0.00089 — total at 2644.9 m
+1871 city haze density 0.00012 — total at 19616.6 m
+  e1830_natural: apron 2659.84 m  (total 14.9 m inside its edge)
+  e1834_harbor_cut: apron 2659.84 m  (total 14.9 m inside its edge)
+  e1871_postfire: apron 4669.84 m  (total 2024.9 m inside its edge)
+  e1871_prefire: apron 20000.00 m  (total 383.4 m inside its edge)
+
+[1m== the pre-fill lake shore below Twelfth still carries what its generator writes[0m
+OK lake_shore_below_twelfth.geojson: 82 vertices, N -2159.9 to past -3800.0, E 1298.9-1689.2, seam step -48.6 m against 107.0 m of documented erosion
+
+[1m== the 1904 Prairie Avenue street and parcel grid re-derives from its sheets (T-0474)[0m
+OK the 1904 Prairie Avenue grid re-derives: 14 carriageways, 31 block faces, 7 alleys, 182 parcels; prairie_1800 74.7 x 177.1 ft
+
+[1m== the back-yard check refuses a terrace in a house, a walk in the next lot, a material and a door's structure it does not know (T-3488)[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    self-test | ok   a terrace laid over the house: ['calumet_1840 calumet_1840:rear_terrace:0: stands on a building, a fence or a stoop (130 cells)']
+   self-test |    self-test | ok   a walk run into the next lot: ['calumet_1840 calumet_1840:rear_terrace:0: runs out of its lot (188 cells)']
+   self-test |    self-test | ok   an unknown material: ['calumet_1840 calumet_1840:rear_terrace:0: names no material of the file']
+   self-test |    self-test | ok   a door on no structure: ['calumet_1840 calumet_1840:back_door: names no 1904 structure']
+   self-test |    self-test | ok   a back door stood out in the yard: ["calumet_1840 calumet_1840:back_door: not in its house's wall (a ray through the door strikes no wall)"]
+   self-test |    self-test | ok   prairie_2010 has its kitchen door on the rear wall: (0.95, 1.49)
+   self-test |    self-test | ok   prairie_2003 has its kitchen door on the rear wall: (0.95, 0.18)
+   self-test |    self-test | ok   prairie_2130 has its kitchen door on the rear wall: (0.95, 0.18)
+   self-test |    self-test | ok   prairie_2130's side lines read off its polygon over d 1-39 m: s 0.09..13.66
+   self-test |    self-test | ok   an unstable numpy sort is refused: ['line 1: for r in np.argsort(-dist[ok])[:200]:']
+   self-test | self-test: PASS
+
+[1m== …and a stand-in put on a Prairie Avenue lot or in the lake, or a street across Prairie, still fails it[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | a stand-in on a Prairie Avenue lot: FAIL (caught)
+   self-test | a 16 m tower on a 2.9 m yard piece behind 1727 Indiana: FAIL (caught)
+   self-test | a 0.4 m line the trace caught, standing as a building: FAIL (caught)
+   self-test | a stand-in in the lake: FAIL (caught)
+   self-test | a faded street across Prairie Avenue's blocks: FAIL (caught)
+   self-test | a stand-in on 18th Street's curve into Calumet: FAIL (caught)
+   self-test | a faded street in the Illinois Central's tracks: FAIL (caught)
+   self-test | one projected stand-in on another: FAIL (caught)
+   self-test | a tree in Calumet Avenue's roadway: FAIL (caught)
+
+[1m== …and bars as heavy as plates, a transparent lantern, an inward pane, a gutterless eave, a short pipe or a plant scene still fails it[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | self-test | ok   glazing bars as heavy as the plates -> refused: k13.house.lean_to: hierarchy: a tertiary member stands 0.0450 m proud, not below every secondary (0.0260 m) — the tiers do not read in order
+   self-test | self-test | ok   panes narrower than the glass range -> refused: k13.house.lean_to: panes: a pane on front is 0.358 m between its bars, outside 0.36-0.4 m
+   self-test | self-test | ok   a plinth taller than its range -> refused: k13.house.lean_to: plinth: height 1.2 m is outside its range [0.45, 0.9]
+   self-test | self-test | ok   a lean-to with no gutter on its eave -> refused: k13.house.lean_to: rainwater: the eave at (3.6, 2.3, 2.2) sheds into no gutter
+   self-test | self-test | ok   a border grown up into the roof -> refused: k13.house.lean_to: planting: a plant rises to 2.33 m, within 0.25 m of the eave — a plant scene, not a backing
+   self-test | self-test | ok   a house over budget -> refused: k13.house.span: costs: k13.house.span is 1503 triangles, over its budget of 1000
+   self-test | self-test | ok   a house's own budget with no reason -> refused: k13.house.lean_to: costs: k13.house.lean_to carries a budget of its own with no `why`
+   self-test | self-test | ok   a curvilinear roof of three facets -> refused: k13.house.curvilinear_lean_to: curve: a facet's chord falls 0.066 m inside the curve, over max_sag_m 0.02
+   self-test | self-test | ok   a lantern glazed with transparent glass -> refused: k13.house.span_lantern: envelope: glass stands 0.433 m outside the plane of another pane — the envelope is not convex, so one line of sight can cross two transparent panes
+   self-test | self-test | ok   double-sided glass -> refused: k13.house.lean_to: envelope: the glass is declared double-sided; a pane leaving the house would be drawn too
+   self-test | self-test | ok   a pane turned to face into the house -> refused: envelope: a pane at (0.28, 1.66, 3.6) faces into the house, not out
+   self-test | self-test | ok   a pane drawn twice -> refused: doubled: a glass face and a glass face are coplanar and overlap (plane (1.0, 0.0, 0.0, 4.8)) — z-fighting, a face drawn twice
+   self-test | self-test | ok   transparent foliage -> refused: envelope: plant (foliage) is transparent; only glass may be
+   self-test | self-test | ok   a pipe stopped short of grade -> refused: rainwater: the front pipe ends 0.600 m over grade, not at K04's 0.05 m — it does not reach the ground
+   self-test | self-test | ok   a glazing bar standing prouder than a post -> refused: hierarchy: a tertiary member stands 0.0600 m proud, not below every secondary (0.0260 m) — the tiers do not read in order
+   self-test | self-test | ok   a face mapped at twice its size -> refused: metric: a primary face maps 2.000 UV units per metre, not 1
+   self-test | self-test | ok   bars that divide a run unevenly -> refused: panes: the bars on front (run 0) divide it unevenly ([0.2867, 0.3583, 0.3583])
+   self-test | self-test | ok   the committed kit passes (0 failures)
+   self-test | PASS — 18 of 18 self-test cases refused as they should be
+
+[1m== a K01 mansard deck's cresting may be crenellated, square merlons on a band in iron (T-3634)[0m
+ok   2017's cresting is crenellated, as its photograph's
+ok   it resolves with its merlons as the record sizes them ({'variant': 'k10.cresting.iron_ridge', 'height_m': 0.2, 'inset_m': 0.08, 'pattern': 'crenellated', 'merlon_m': 0.15, 'pitch_m': 0.34, 'rise_m': 0.09})
+ok   every run is crenellated (5)
+ok   the street run stops either side of the two dormers over the curb (2 pieces)
+ok   every run has a merlon at each end
+ok   one rooted iron plate
+ok   3.4 m at about 0.34 m centres carries eleven merlons (11)
+ok   its top stands the height over its foot, its foot let into the deck
+ok   it runs the length given, end to end
+ok   a merlon stands at each end
+ok   it is triangulated
+ok   merlons wider than their centres leave a crenel is refused (mansard.deck.cresting: merlons 0.3 m wide at 0.32 m centres leave a 0.06 m crenel, and ris)
+ok   a rise past the band's least is refused (mansard.deck.cresting: merlons 0.15 m wide at 0.34 m centres leave a 0.06 m crenel, and ri)
+ok   a merlon past 0.4 m is refused (mansard.deck.cresting.merlon_m 0.5: 0.08-0.4 m)
+ok   a crenellated cresting painted is refused (mansard.deck.cresting.pattern: crenellated is iron, on the deck's own sides)
+ok   a crenellated cresting joined is refused (mansard.deck.cresting.pattern: crenellated is iron, on the deck's own sides)
+ok   a crenellated cresting sized as a fret is refused (mansard.deck.cresting.pattern: crenellated is iron, on the deck's own sides)
+ok   a height under 0.15 m is refused (mansard.deck.cresting: 0.15-1.0 m high, 0.03-0.3 m inside the curb)
+ok   merlons named without the crenellated pattern are refused (mansard.deck.cresting.merlon_m, pitch_m and rise_m size a crenellated cresting)
+ok   a cresting naming no pattern is K10's iron cresting, as before
+
+PASS — deck crenellation: 0 failure(s)
+
+[1m== a K01 mansard's street face may lean back on its own run (T-1890)[0m
+ok   1801's street face runs 3.42 m to a curb 5.76 m up, its other faces at 67 degrees
+ok   rising at the side pitch to its knee 2.9 m up and leaning at 52.6 degrees over it
+ok   face_lower gives the street face its own pitch and run and every other face the mansard's
+ok   1801 builds
+ok   every face of the leaned ring stack is planar
+ok   under the knee the street face stands at the side faces' inset (a ring at the knee)
+ok   its curb stands the street run in from the street fascia
+ok   and the side faces' run in from the others
+ok   with no street run the stack is exactly as before
+ok   the deck's street curb is the street face's
+ok   the covering K15 reads rises up the street face on its own profile, knee and lean
+ok   the street dormer at 3.0 m stands on the street face's profile
+ok   the street dormer at 5.1 m stands on the street face's profile
+ok   1.31 m in, behind the south cant's middle, the street face stands over the cant's 11.65 m top
+ok   refused: a street run no longer than the side faces'
+ok   refused: a street face shallower than 55 degrees
+ok   refused: a knee under 0.5 m
+ok   refused: a knee within 0.5 m of the curb
+ok   a street run of 3.45 m is taken
+
+PASS — a K01 mansard's street face may lean back on its own run (T-1890)
+
+[1m== a K01 house carries a raised terrace under a striped awning on its rear wall (T-1881)[0m
+ok   1729's record resolves a terrace on the main rear wall
+ok   the sheet's south-east block is no longer built as a brick rear wing
+ok   the assembly dressed the terrace
+ok   pedestals and balusters round its open sides (5 pedestals, 44 balusters)
+ok   the awning stands on its 3 posts
+ok   the awning's canvas is laid in stripes (22)
+ok   the awning pitches down from the wall to an eave over the balustrade's top
+ok   one k01.rear_terrace instance is registered
+ok   its floor stands at the record's height
+ok   a step out of the rear wall ends short of the terrace
+ok   the terrace's faces are laid behind the rear wall (1851 vertices)
+ok   behind the rear wall it stands within v 11.63-17.93 (and the awning's reach) (z -18.13..-11.58)
+ok   and no further out than its 3.0 m and the awning's reach
+ok   refused: a floor high over the principal floor (rear_terrace: 1.2-5 m out from the wall, its floor 0.6 m over grade and no higher than 0.3 m over the principal floor (2.0 m), a 0.08-0.3 m coping)
+ok   refused: an eave under the balustrade's top (rear_terrace.awning: its eave at least 0.6 m over the balustrade's top (2.90 m) and under its foot on the wall, which stands at least 0.3 m under the eave (12.6 m); 0-0.6 m past the terrace's front, a 0.1-0.5 m valance, 0.15-0.6 m stripes, 2-8 posts 0.03-0.12 m square)
+ok   refused: a run past the wall's end (rear_terrace.v_m [11.63, 19.0]: a run of at least 2 m along the main rear wall, inside its 0..17.93)
+ok   refused: an unknown key (rear_terrace takes ['awning', 'balustrade', 'coping_m', 'floor_m', 'light', 'out_m', 'v_m'], its balustrade ['baluster_m', 'height_m', 'pedestal_m', 'pitch_m', 'rail_m'], its light ['height_m', 'sill_m', 'width_m'], its awning ['eave_m', 'post_m', 'posts', 'reach_m', 'stripe_m', 'valance_m', 'wall_m'])
+
+PASS: test_k01_rear_terrace — 0 failure(s)
+
+[1m== an open front lays a picket fence along a side lot line, and nothing across the street (T-3634)[0m
+ok   2021's street front is open: no fence or gate across it
+ok   its pickets run on the south lot line, s 14.85, X -5.2..11.3, 0.9 m high ({'s_m': 14.85, 'u_m': [-5.2, 11.3], 'height_m': 0.9})
+ok   the pickets have their own painted slot
+ok   the pickets are laid in their own painted slot (2152 triangles)
+ok   their outer face is on the lot line, Z -14.85 (-14.8500)
+ok   the run is one line, under 0.25 m through (0.167)
+ok   from X -5.2 to 11.3 (-5.200..11.300)
+ok   their points stand 0.9 m over grade (0.900)
+ok   8 posts, none more than 2.4 m apart
+ok   no boarded fence is laid
+ok   the whole street front is the opening
+ok   a run off the lot line: refused (boundary.side_pickets.s_m 14.0: on a side lot line [-0.49, 14.89], within 0.25 m inside it...)
+ok   a run against the house's north wall: refused (boundary.side_pickets at s -0.28 runs within 0.3 m of the house (s 0.0..9.25) over X 0.0.....)
+ok   a run within 0.3 m of the south wing: refused (boundary.side_pickets at s 13.6 runs within 0.3 m of the house (s 0.0..13.4) over X -5.2.....)
+ok   a run under a metre long: refused (boundary.side_pickets.u_m [10.8, 11.3]: at least 1.0 m long, stopped 0.3 m short of the pu...)
+ok   a run out to the public walk: refused (boundary.side_pickets.u_m [-5.2, 14.8]: at least 1.0 m long, stopped 0.3 m short of the pu...)
+ok   a picket fence 1.5 m high: refused (boundary.side_pickets.height_m 1.5: a low picket fence, 0.6-1.2 m...)
+ok   a key the kit does not take: refused (boundary.side_pickets takes ['height_m', 's_m', 'u_m']...)
+ok   an open front that names a fence: refused (boundary layout open lays nothing, so it names no ['fence']...)
+
+PASS
+
+[1m== …and a dropped bracket, a lifted finial, a doubled dentil, a short crown, a sunk dormer or a missing post still fails it[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    self-test | ok   brackets 1.2 m apart: refused (data: bracket spacing 1.2 m is outside 0.35-0.75 m)
+   self-test |    self-test | ok   a variant with no note: refused (data: k10.cornice.bracketed_timber: no confidence and note)
+   self-test |    self-test | ok   the corner-return restriction dropped: refused (data: restriction corner_returns_continuous is not stated)
+   self-test |    self-test | ok   a cornice budget of 100 triangles: refused (k10.cornice.bracketed_timber costs: 744 triangles over the cornice budget of 100)
+   self-test |    self-test | ok   balusters at a 0.42 m pitch: refused (k10.parapet.balustrade_urns balustrade: run left: 187 mm clear between balusters, over 100 mm)
+   self-test |    self-test | ok   a dormer window recessed 0.6 m into its roof: refused (k10.dormer.pedimented_on_bracketed_eave roof: dormer reveal: 300.0 mm below the roof it stands on (a roof clas)
+   self-test |    self-test | ok   a cresting post taken out: refused (k10.cresting.iron_ridge cresting: posts 1.467 m apart, over 0.75 m)
+   self-test |    self-test | ok   a bracket 5 mm under its soffit: refused (k10.cornice.bracketed_timber seated: bracket 2: 3 open edge(s) rest on no surface (floating or hanging))
+   self-test |    self-test | ok   a finial lifted off its coping: refused (k10.gable.shaped_coping rooted: finial: does not pass through its host 'coping' (floating))
+   self-test |    self-test | ok   a dentil with a back face on its band: refused (k10.entablature.classical_dentil doubled: cornice / dentil 14: coplanar faces overlap (0.44 cm2))
+   self-test |    self-test | ok   a crown that stops short of its corners: refused (k10.cornice.pressed_metal returns: crown: reaches 1.602 m each side of its face's centre, not round its corner)
+   self-test |    self-test | ok   a frieze 4 mm off its wall: refused (k10.entablature.classical_dentil projection: frieze: stands 44.0 mm from its face, its section says 40.0 mm)
+   self-test |    self-test | 0 failure(s)
+
+[1m== …and the pinned KTX-Software fetch waits out a 5xx but refuses a 404 or a wrong sha256 (T-3501)[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   http://127.0.0.1:36719/a: HTTP Error 504: Gateway Timeout
+   self-test |   retrying in 1 s (try 2 of 4)
+   self-test |   http://127.0.0.1:36719/a: HTTP Error 504: Gateway Timeout
+   self-test |   retrying in 2 s (try 3 of 4)
+   self-test |   http://127.0.0.1:36719/b: HTTP Error 502: Bad Gateway
+   self-test |   retrying in 1 s (try 2 of 4)
+   self-test |   http://127.0.0.1:36719/b: HTTP Error 429: Too Many Requests
+   self-test |   retrying in 2 s (try 3 of 4)
+   self-test |   http://127.0.0.1:36719/b: Remote end closed connection without response
+   self-test |   retrying in 3 s (try 4 of 4)
+   self-test |   http://127.0.0.1:36719/d: HTTP Error 504: Gateway Timeout
+   self-test |   retrying in 1 s (try 2 of 4)
+   self-test |   http://127.0.0.1:36719/d: HTTP Error 504: Gateway Timeout
+   self-test |   retrying in 2 s (try 3 of 4)
+   self-test |   http://127.0.0.1:36719/d: HTTP Error 504: Gateway Timeout
+   self-test |   retrying in 3 s (try 4 of 4)
+   self-test |   ok   two 504s, then the file: fetched on the third try
+   self-test |   ok   a 502, a 429 and a dropped connection are all waited out
+   self-test |   ok   a 404 is the URL being wrong: refused on the first try, no wait
+   self-test |   ok   504 on every try: refused after the last wait, nothing left behind
+   self-test |   ok   the file served but its sha256 is not the pin: refused, nothing kept
+   self-test | ktx2_sheets --self-test: 5 of 5 cases held
+
+[1m== Wright's whole sheet still counts one watercourse that is not the river[0m
+the Wright watercourse audit re-derives: 2 bank picks through the fit, 45 centreline stations, 1 watercourse drawn that is not the river
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | exact-sum gate self-test: 0 failure(s)
+
+[1m== …and its validator refuses bad ground[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | PASS self-test: refuses a roof moved into North Water Street
+   self-test | PASS self-test: refuses a roof straddling the next lot
+   self-test | PASS self-test: refuses a warehouse turned to face the alley
+   self-test | PASS self-test: refuses a family the recipe did not order
+
+[1m== Kinzie's Addition's street lines re-derive from the module they are seated on[0m
+kinzie addition streets: 11 line(s) re-derive from the module in data/traces/kinzie_addition_street_grid.json
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | wabansia street reading FAILED
+   self-test |   sailors.corridor_m: committed 99.0, re-derives 24.59
+   self-test | wabansia street reading FAILED
+   self-test |   hight.name_on_sheet: committed Right, re-derives Hight
+   self-test | wabansia street reading FAILED
+   self-test |   street order moved: kinzie where free is read
+   self-test |   street order moved: hubbard where trade is read
+   self-test |   street order moved: owen where sailors is read
+   self-test |   street order moved: sailors where owen is read
+   self-test |   street order moved: trade where hubbard is read
+   self-test |   street order moved: free where kinzie is read
+   self-test |   the streets are not committed in Wright's north-to-south order
+   self-test | wabansia street reading FAILED
+   self-test |   free: corridor edges are not north-then-south
+   self-test | wabansia street reading FAILED
+   self-test |   trade.centre_px_y: committed 9999.0, re-derives 1249.85
+   self-test |   trade: the committed corridor centre 9999.0 is outside the crop [700, 1215, 1100, 1320] its name was read in
+   self-test | wabansia street reading FAILED
+   self-test |   module.corridor_ft_raw: committed 1.0, re-derives 80.7
+   self-test | wabansia street reading FAILED
+   self-test |   cross_check.gap_m: committed 0.0, re-derives 20.9
+   self-test | wabansia street reading FAILED
+   self-test |   adjudication hight_not_right is documented with no argument
+   self-test |   fired: a corridor width moved
+   self-test |   fired: a street changed name
+   self-test |   fired: the order was shuffled
+   self-test |   fired: a corridor was inverted
+   self-test |   fired: a centre left its crop
+   self-test |   fired: the module drifted
+   self-test |   fired: the Kinzie cross-check moved
+   self-test |   fired: an adjudication lost its argument
+   self-test | all 8 assertions fire
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | measure_frontage_declaration self-test: ok
+
+[1m== the person-fact table and the facts it spent agree with the records[0m
+person facts: 913 row(s) across 1459 household(s); 40 asserted and on the records; table and readings agree
+
+[1m== the School Section's block numerals re-derive from the reading and the scheme[0m
+school section numerals: 142 block(s), 140 figure(s) read on the sheet, 120 reproduced by the scheme, 3 refusal(s)
+
+[1m== compound room heights and ridge stacks follow their stated rooms without changing legacy compounds (T-2374)[0m
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.007s
+
+OK
+
+[1m== the trade yards re-derive from the rule that dealt them[0m
+verified 81 object(s) in 35 trade yard(s) and 5 yard wagon(s) (22 refused with a reason)
+
+[1m== no stack in the town is painted the colour of the roof it passes through[0m
+OK: all 586 stacks in the town stand clear of their roof in a material of their own.
+
+[1m== explicit flag anchors preserve fort defaults and reject stale roof mounts[0m
+  ok unanchored fort mount exactly retains legacy bounding-box computation
+  ok phase-selected roof data maps east/north/up to local glTF without hotel centre
+  ok record anchor stays on reconstructed generator spar and source bounds
+  ok anchor grade participates in cloth confidence and absence keeps it off
+  ok unsupported dates/phase/frames and malformed/stale anchors refuse without fallback
+Flag anchor contract: 5 checks passed; no browser or accepted image match.
+
+[1m== …and the redeal's own refusals still fire on a bent order book[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | redeal_anonymous_roofs self-tests pass (4 guards fired, 638 roofs audited, 638/0/0 keep/refamily/retire, no roof moved)
+
+[1m== no platted block stands off the modelled ground, and the south's blocker is the measured one[0m
+
+SOUTHERN GROUND PASS
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    11 assertions fire
+
+[1m== canal's corridor still reads the same on both readings of Kinzie x Canal[0m
+canal control spread: 6.85 m as committed, 4.61 m on kinzie_canal's road_only_reading; corridor unmoved on both
+
+[1m== the Monroe-Adams tier is cut into the lots the sale witnesses, under the first tier's columns[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   ok  the tier is thirteen blocks wide
+   self-test |   ok  the tier runs between Monroe and Adams and nothing else
+   self-test |   ok  no block of this tier and the first tier is the same block
+   self-test |   ok  block 2 sits under block 1, across Monroe and between the same column lines
+   self-test |   ok  block 23 sits under block 24, across Monroe and between the same column lines
+   self-test |   ok  block 26 sits under block 25, across Monroe and between the same column lines
+   self-test |   ok  block 47 sits under block 48, across Monroe and between the same column lines
+   self-test |   ok  block 50 sits under block 49, across Monroe and between the same column lines
+   self-test |   ok  block 71 sits under block 72, across Monroe and between the same column lines
+   self-test |   ok  block 79 sits under block 80, across Monroe and between the same column lines
+   self-test |   ok  block 82 sits under block 81, across Monroe and between the same column lines
+   self-test |   ok  block 93 sits under block 94, across Monroe and between the same column lines
+   self-test |   ok  block 96 sits under block 95, across Monroe and between the same column lines
+   self-test |   ok  block 117 sits under block 118, across Monroe and between the same column lines
+   self-test |   ok  block 120 sits under block 119, across Monroe and between the same column lines
+   self-test |   ok  block 141 sits under block 142, across Monroe and between the same column lines
+   self-test |   ok  the register names every block of this row
+   self-test |   ok  block 2 is cut into the 8 lots the register witnesses, numbered 1 to that once each
+   self-test |   ok  block 23 is cut into the 8 lots the register witnesses, numbered 1 to that once each
+   self-test |   ok  block 26 is cut into the 8 lots the register witnesses, numbered 1 to that once each
+   self-test |   ok  block 47 is cut into the 8 lots the register witnesses, numbered 1 to that once each
+   self-test |   ok  block 50 is cut into the 8 lots the register witnesses, numbered 1 to that once each
+   self-test |   ok  block 71 is cut into the 4 lots the register witnesses, numbered 1 to that once each
+   self-test |   ok  block 79 is cut into the 4 lots the register witnesses, numbered 1 to that once each
+   self-test |   ok  block 82 is cut into the 8 lots the register witnesses, numbered 1 to that once each
+   self-test |   ok  block 93 is cut into the 8 lots the register witnesses, numbered 1 to that once each
+   self-test |   ok  block 96 is cut into the 8 lots the register witnesses, numbered 1 to that once each
+   self-test |   ok  block 117 is cut into the 8 lots the register witnesses, numbered 1 to that once each
+   self-test |   ok  block 120 is cut into the 8 lots the register witnesses, numbered 1 to that once each
+   self-test |   ok  block 141 is cut into the 8 lots the register witnesses, numbered 1 to that once each
+   self-test |   ok  eleven blocks are cut into eight lots and two into four
+   self-test |   ok  nothing on this row is reserved on the sheet
+   self-test |   ok  the two four-lot blocks are 71 and 79, under the first tier's four-lot pair
+   self-test |   ok  the four-lot blocks sit in the first tier's four-lot columns
+   self-test |   ok  the one block with wet ground is one of the two four-lot blocks
+   self-test |   ok  six blocks stand east of the river, dry and on the modelled field
+   self-test |   ok  every block east of the river is cut into eight lots
+   self-test |   ok  the westernmost block east of the river fronts Market on its west
+   self-test |   ok  every block east of the river is south of a first-tier block T-2144 joined, or of the reserved corner
+   self-test |   ok  block 2's boundary is the committed grid's own, vertex for vertex
+   self-test |   ok  block 2's lots and alley account for its ground
+   self-test |   ok  block 23's boundary is the committed grid's own, vertex for vertex
+   self-test |   ok  block 23's lots and alley account for its ground
+   self-test |   ok  block 26's boundary is the committed grid's own, vertex for vertex
+   self-test |   ok  block 26's lots and alley account for its ground
+   self-test |   ok  block 47's boundary is the committed grid's own, vertex for vertex
+   self-test |   ok  block 47's lots and alley account for its ground
+   self-test |   ok  block 50's boundary is the committed grid's own, vertex for vertex
+   self-test |   ok  block 50's lots and alley account for its ground
+   self-test |   ok  block 71's boundary is the committed grid's own, vertex for vertex
+   self-test |   ok  block 71's lots and alley account for its ground
+   self-test |   ok  block 79's boundary is the committed grid's own, vertex for vertex
+   self-test |   ok  block 79's lots and alley account for its ground
+   self-test |   ok  block 82's boundary is the committed grid's own, vertex for vertex
+   self-test |   ok  block 82's lots and alley account for its ground
+   self-test |   ok  block 93's boundary is the committed grid's own, vertex for vertex
+   self-test |   ok  block 93's lots and alley account for its ground
+   self-test |   ok  block 96's boundary is the committed grid's own, vertex for vertex
+   self-test |   ok  block 96's lots and alley account for its ground
+   self-test |   ok  block 117's boundary is the committed grid's own, vertex for vertex
+   self-test |   ok  block 117's lots and alley account for its ground
+   self-test |   ok  block 120's boundary is the committed grid's own, vertex for vertex
+   self-test |   ok  block 120's lots and alley account for its ground
+   self-test |   ok  block 141's boundary is the committed grid's own, vertex for vertex
+   self-test |   ok  block 141's lots and alley account for its ground
+   self-test |   ok  every lot on the tier is between a third and three quarters of an acre
+   self-test | all assertions hold
+
+[1m== no anonymous roof claims to be a public building, and the civic target is the ledger[0m
+   no anonymous roof carries I1 or I3, and I2 holds at 0 (none). The town's public buildings are named records, and the I3 target is the 3 of them that had a roof on the scene date.
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   fires  1 an unresolved source declaring a deriving use
+   self-test |   fires  2 a new geometry-bearing citation
+   self-test |   fires  3 a banked entry that left the data
+   self-test |   fires  4a a banked entry gaining an unresolved source
+   self-test |   fires  4b corroboration lost
+   self-test | SELF-TEST PASS
+
+[1m== p4_0 raises no work at either angle of the fort it draws[0m
+
+[1m== 1871 map controls still match the historical raster[0m
+PASS: 28 fit controls, training RMS 18.67 m; 8 reserved checks, RMS 15.62 m, max 25.65 m.
+Raster, control provenance, 82 projected features and shoreline match. No check point anchors geometry.
+Portable OSM targets: 23 checked from 106 ways / 416 nodes; CRS rounding error < 0.0063 m.
+Intersection registration is not parcel or bank accuracy. See the separate model/uncertainty audit.
+
+[1m== …and a stand off its corner or a landmark burnt before its stop is refused[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | FIRE JAUNT SELF-TEST PASS — a stand off its corner, a landmark burnt before its stop, a park without its furniture, a telling with another hour and a stop with no expectation are each refused
+
+[1m== Glessner stable-end reading and HABS 15's camera re-derive (T-3147)[0m
+habs15.committed: rms 17.87 px (max 35.7) over 16; roll 1.32 deg; 18.69 px/ft
+    hoist {'foot': [19.7, -1.7], 'nose_top': [31.3, -16.3], 'nose_foot': [30.9, -14.3]}
+habs15.stable_level: rms 3.26 px (max 5.8) over 16; roll 0.0 deg; 17.39 px/ft
+    hoist {'foot': [0.5, -1.6], 'nose_top': [-14.0, -13.1], 'nose_foot': [-14.0, -12.4]}
+habs15.stable_level_roll: rms 2.47 px (max 4.1) over 16; roll -0.93 deg; 17.4 px/ft
+    hoist {'foot': [-2.3, -1.1], 'nose_top': [-16.7, -12.5], 'nose_foot': [-16.4, -11.8]}
+habs15.stable_level_shift: rms 3.21 px (max 5.2) over 16; roll 0.0 deg; 17.24 px/ft
+    hoist {'foot': [0.6, 1.5], 'nose_top': [-5.9, -9.4], 'nose_foot': [-5.9, -8.9]}
+habs01.committed: rms 8.96 px (max 19.4) over 8; roll 0.0 deg; 14.64 px/ft
+    hoist {'nose_top': [-1.9, -2.7]}
+habs01.doorway_eye_height: rms 2.8 px (max 5.0) over 8; roll 0.0 deg; 14.17 px/ft
+    hoist {'nose_top': [0.0, -4.1]}
+stable-end reading re-derived: matches the committed report and HABS 15's camera
+
+[1m== the ground mesh still meets the heightfield the walker samples[0m
+   terrain fit — e1834_harbor_cut, against the heightfield the walker samples
+
+   mesh      vertices   compared   lattice     mean        rms         max |Δ|
+   master      652756     651986   float           0.0 mm     1.4 mm      2.6 mm
+   shipped     652756     651986   156.3 mm       -1.0 mm    44.8 mm     80.2 mm
+
+   master within 30.0 mm: yes (2.6 mm); shipped derivative 80.2 mm off on a quantised lattice, conformed at load — see R-BUG3c
+   shipped POSITION: 16-bit POSITION, which is what tools/web_derivatives.sh asks for (16) (lattice 156.3 mm)
+
+[1m== pending changelog entry files are well formed and inside the What's-New budget[0m
+changelog entries OK — 1 pending in changelog.d/, folded into changelog.js on dev after merge
+
+[1m== the boot sidecars rehydrate to the records at their own URLs (T-2315)[0m
+packed boot sidecars: 1160 record(s) rehydrate to the record at their own URL, key for key
+
+[1m== stamping the changelog leaves both mirrors fresh, and a stale one still fails[0m
+changelog mirror — sandbox at /tmp/c4d-changelog-mirror-OcANcg
+  ok    a freshly published sandbox passes the mirror gate
+  ok    stamping after publish.sh leaves both published mirrors fresh — no remembered publish.sh needed
+  ok    …and the stamper said which paths it carried —    changelog.js mirrored to site/4d/js/changelog.js (T-0155)
+  ok    …and the contract mirror really is the stamped file, not the unstamped one — 370 bytes, v2 stamped
+  ok    the walk copy is the shim, not a second copy of the changelog — 894 bytes against the changelog's 370
+  ok    …and it re-exports the fleet path, with the names What's-new imports — export { CHANGELOG, LATEST_VERSION } from '../../js/changelog.js';
+  ok    a hand-staled mirror still fails the gate — and it names changelog.js
+  ok    a no-op re-stamp does NOT launder that stale mirror — still red
+  ok    and republishing clears it again
+  ok    the stamper does not create a mirror directory that publish.sh has not made — walk/ stayed absent
+  ok    …while the mirror that DOES exist was still carried
+  ok    stamp-changelog.mjs still declares PUBLISH_PINS
+  ok    …and it names every published copy and the call that writes the shim — cp -f renderers/web/js/changelog.js "$SITE/js/changelog.js" | cp -a renderers/web "$SITE/walk" | node tools/stamp-changelog.mjs --write-mirrors
+  ok    publish.sh still contains "cp -f renderers/web/js/changelog.js \"$SITE/js/changelog.js\"" — pinned
+  ok    publish.sh still contains "cp -a renderers/web \"$SITE/walk\"" — pinned
+  ok    publish.sh still contains "node tools/stamp-changelog.mjs --write-mirrors" — pinned
+changelog mirror OK
+
+[1m== the lap unpacks the Glessner package from the merged tree before it publishes[0m
+pr-lap.sh — the Glessner package is unpacked again from the merged tree (T-2907)
+  ok    the lap pushes — PR lap: pushed=1 already-current=0 left-alone=0 being-lapped=0
+  ok    …and the PR branch really moved on the remote
+  ok    …and publish never had to refuse a stale output
+  ok    …and the unpacked output is now the MERGED package's — "pack v2\n"
+  ok    the lap exits clean — exit 0
+  ok    the refresh is called in one place, so cutting it is a fair simulation — 1 occurrence(s)
+  ok    without it the PR is left alone — PR lap: pushed=0 already-current=0 left-alone=1 being-lapped=0
+  ok    …and the branch does not move
+  ok    …for publish refusing the stale unpacked output
+
+all passed
+
+[1m== …and it refuses an unmeasured step as well as a mutating one[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    ok    a measured step that writes nothing passes
+   self-test |    ok    a tool that wrote in-tree is refused
+   self-test |    ok    a gate step with no row is refused — an empty file must not read as proof
+   self-test |    ok    a missing measurement file is refused
+   self-test |    ok    a row with no measured list is refused
+   self-test |    ok    a step naming no python or node tool is not a hole
+   self-test |    ok    a row for a tool no longer gated is not a failure — it is stale, not wrong
+   self-test |    ok    a NEW self-test added without a measurement is refused, which is the point of this gate
+   self-test |    ok    a write git classified as ignored (a build product) passes
+   self-test |    ok    a write to a TRACKED path under site/ is refused, where the old `site/` prefix excused it
+   self-test |    ok    a row that was never classified is refused, not read as clean
+   self-test |    ok    a schema-1 measurement, from before classification, is refused — re-measure, not reinterpret
+   self-test |    ok    an `exempt` list, even with a reason, is refused — the hand-kept list does not grow back
+   self-test |    ok    an empty `exempt` map is not a list
+   self-test |    ok    the finding names the invocation that wrote, not just the tool
+   self-test |   self-test: every assertion fires when broken
+
+[1m== ...and each rule of the record contract refuses its own mutation[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   ok    a well-formed reconstruction passes
+   self-test |   ok    a reconstructed person without a basis is refused
+   self-test |   ok    a value drawn from a model without its seed is refused
+   self-test |   ok    a rule-argued person carrying a seed is refused
+   self-test |   ok    ...and passes once the decorative seed is gone
+   self-test |   ok    a reconstruction with no replacement rule is refused
+   self-test |   ok    a person no stage claims is refused
+   self-test |   ok    a Metis reconstruction outside stage 'underdocumented' is refused
+   self-test |   ok    a Native reconstruction without its review is refused
+   self-test |   ok    ...and passes in its own stage, carrying the review
+   self-test |   ok    an invented name that an attested person already bears is refused
+   self-test |   ok    an invented name graded above the invention is refused
+   self-test |   ok    a re-admitted read name needs no name_basis and no pool
+   self-test |   ok    the seed is a retypable string and each bucket draws its own number
+   self-test |   ok    the one writer of the grade does not call the refusal the four research writers carry
+   self-test |   ok    a bound at 1833 cannot draw a later arrival year - the truncation binds the draw
+   self-test |   ok    one household draws the same values twice, from the seed the programme states
+   self-test |   ok    re-ordering a model table draws exactly the same values
+   self-test |   ok    three people moved from 1835 to 1834 moves 2 of 1196 cards (ceiling 5), each only to the neighbouring year
+   self-test |   ok    three people taken off 1835 moves 3 of 1196 cards (ceiling 5), each only to the neighbouring year
+   self-test |   ok    every block the stage writes holds the per-attribute tier contract
+   self-test |   ok    a surname only one pool carries is argued; every other surname is drawn
+   self-test |   ok    an attested value is never overwritten and an absent one is filled
+   self-test |   ok    a roll year later than the scene is refused in writing, on the card
+   self-test |   ok    no reason for coming is ever drawn - the model refuses the split and so does this
+   self-test |   ok    the 1840 schedule's twenty-six bands are read from T-0504's column map
+   self-test |   ok    the under-5 band of 1840 is dropped whole, not apportioned
+   self-test |   ok    a band back-projects by exactly five years
+   self-test |   ok    the open '100 and upwards' band stays open when back-projected
+   self-test |   ok    only a `validated` 1840 identity bridge spends
+
+[1m== ...and an admitted roof with no card rule, a drifted tally and an invented age are refused[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    self-test | ok   every standing institutional roof is adjudicated exactly once
+   self-test |    self-test | ok   every refusal states a reason and cites what it read
+   self-test |    self-test | ok   the capable count is the adjudication's own tally
+   self-test |    self-test | ok   the book's institutional order never exceeds the adjudication
+   self-test |    self-test | ok   fires: a bed moved onto a record that does not exist
+   self-test |    self-test | ok   fires: an admitted roof this stage has no card rule for
+   self-test |    self-test | ok   no card carries an age band it was never ordered
+   self-test |    self-test | ok   every card is seated on the roof the adjudication names for its bed
+   self-test |    self-test | ok   a bed moved off the roof that ordered it still works at the institution
+   self-test |    self-test | ok   every sleeps_at names a committed structure record
+   self-test |    self-test | ok   no invented name is a name the layer's real people bear
+   self-test |    self-test | ok   the keeper's quarters draw no family and say so
+   self-test |    self-test | 0 failure(s)
+
+[1m== no standing 1835 trade is cited only to a volume about another year[0m
+0 standing row(s), and the ledger re-derives
+
+[1m== …and the 1840 heads are on the 27 cards they name, once each and still true[0m
+1840 census heads: 30 ruling(s) on 30 card(s), no strays, none written twice
+
+[1m== …and its class, accounting and community assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | self-test: 7 classes, 15360 rows, 9384 units naming no person — assertions fire
+
+[1m== the third non-overlapping 75-person research cohort is fixed[0m
+   resident research pass three: 1 member(s) have moved out of the stratum they were drawn from since the freeze, which is the research landing and not staleness
+      - chapman_chas_h: no longer marked letter_list_only
+resident research pass three: 75 people, the frozen reservation is intact; 22 snapshot cell(s) have moved since the freeze, which is the research landing and not staleness
+
+[1m== …and that gate's own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    held: an enrich of a standing person keeps the card's handle
+   self-test |    held: two readings of one line fold onto one card, with both printings
+   self-test |    held: a fold wears the name the ruling file awards the card
+   self-test |    held: a cut head of a line does not rename the man its line names
+   self-test |    held: a re-reading gives a standing card fuller letters
+   self-test |    held: a re-reading does not respell a handle's surname without a ruling
+   self-test |    held: a candidate nothing ties to a card still mints from its name
+   self-test |    held: a counted reprint of an accepted name is read as its printing, not refused
+   self-test |    held: a same-name row the register aims at ANOTHER person stays refused
+   self-test |    held: a second spelling is a reading, not a printing, and stays refused
+   self-test |    held: only refusals 7 and 8 give way; a garbled reading stays refused
+   self-test |    held: the card reads both printings of the name
+   self-test |    held: a READ_ONTO row whose card is gone stops the mint
+   self-test |    OK: all 13 standing-card cases behave
+   self-test |    caught: a mint-owned key moves
+   self-test |    caught: an unattributed key moves
+   self-test |    caught: a card the mint derives is not committed
+   self-test |    caught: a committed card of this pass is no longer derived
+   self-test |    caught: a ledger row whose drift no longer stands
+   self-test |    let through: a key a later pass owns moves (grade)
+   self-test |    let through: a key a later pass owns moves (note)
+   self-test |    let through: an arrival a later pass dated from its own source (T-2073)
+   self-test |    OK: all 8 of the mint-owned comparison's cases behave
+   self-test |    OK: all 41 name readings and 12 slugs are what the papers print, and every card each one makes reads back to the family name of its own line
+   self-test |    OK: 7 return(s) over 19 printing(s), each return one bound
+   self-test |    caught: a card wears a reading it no longer cites
+   self-test |    caught: a card's ordered name keeps a comma
+   self-test |    caught: a card's surname is re-spelled off its id
+   self-test |    caught: a ruled card is re-spelled a third way
+   self-test |    caught: a ruled card drops the adjudication it stands on
+   self-test |    caught: a ruled card's note prints the overturned reading
+   self-test |    caught: a person loses letter_list_only
+   self-test |    caught: a person loses its returns' dates
+   self-test |    caught: a household gains a roof
+   self-test |    caught: a person gains a trade
+   self-test |    caught: a household gains a second member
+   self-test |    caught: the manifest row loses its flag
+   self-test |    caught: a structure names one of them
+   self-test |    caught: a bound is dated by the impression, not the return
+   self-test |    caught: a bound stops being not_later_than
+   self-test |    caught: a flagged person gains an ordinary press reading
+   self-test |    caught: a refused flag leaves the post office's name behind
+   self-test |    caught: a flagged card is named as if the papers printed it
+   self-test |    OK: all 18 of the gate's assertions fire when broken
+
+[1m== no card stands in the town after its own burial or death notice[0m
+  ok    12 card(s) cite their own burial or death notice before 1835-07-01; every one reads `absent`
+
+[1m== the 1904 street ground draws no hard straight line: no turf margin, no dropped curb, no hole, faded seams, no yard turf (T-3233)[0m
+ok   margin
+ok   levels
+ok   holes
+ok   seams
+ok   ends
+ok   yards
+the 1904 street ground: no turf margin, no dropped band, no hole, every cut faded, no yard turf (39141 triangles)
+
+[1m== the 1833 tax roll still leaves Peter Pruyne one entry, and it is Pryne[0m
+
+[1m== …and that pass's four carry rules hold over everything it derives[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    OK: 1178 assertions over 237 people and 491 rulings
+
+[1m== …and a purchase is a dated appearance, never a residence, and never a Chicago presence[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   ok:   this pass writes one bound per unit the register handed to T-1332
+   self-test |   ok:   …and the register itself rules none of them
+   self-test |   ok:   not one row claims a Chicago presence
+   self-test |   ok:   every row is an appearance or a Cook residence, and nothing stronger
+   self-test |   ok:   no row covers the scene date
+   self-test |   ok:   every date the register prints falls on or before the scene date
+   self-test |   ok:   the rows the register states COOK for are the ones marked a Cook residence
+   self-test |   ok:   …and a Cook residence still puts no body in the town
+   self-test |   ok:   every bound is inferred and none is attested
+   self-test |   ok:   every bound calls the register's own date documented
+   self-test |   ok:   every bound carries the ground the crosswalk upheld it on
+   self-test |   ok:   every bound names the register and only it
+   self-test |   ok:   every bound names the register row it was built from
+   self-test |   ok:   no record is written twice
+   self-test |   ok:   the applier changes exactly one key
+   self-test |   ok:   the applier is idempotent
+   self-test |   ok:   the block lands in its slot and not at the end of the record
+   self-test |   ok:   a write carries T-1326's roll bounds through untouched
+   self-test |   18 check(s), 0 failure(s)
+
+[1m== every kinship the book corpus states is ruled on, and the ruled ties are on the cards[0m
+the book corpus's kinship re-derives, and every claim carries a ruling
+
+[1m== …and every run-on surname in it is repaired against the printed volume, or said[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | fergus 1843: 25 run-on surnames repaired (7 documented off the second hand, 18 inferred from the format), 2 left alone; 6 obituary tails cut back onto the entry above (0 still swallowed), 30 institutions or particles standing
+
+[1m== …and the three rules that judge that reading still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test | fergus 1839 lots: the ditto, the carried block, the refused numeral and the page-image correction all fire
+
+[1m== the St Mary's baptismal register still rebuilds, tallies and all[0m
+  st_marys_baptisms: 57 entries, 267 readings, 8 town findings, 11 images — and the book's own tallies agree
+  st_marys_baptisms: 0 exact-name pair(s) awaiting a written ruling
+
+[1m== …and its own assertions still fire when broken[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |    fires: a recorded town count below the floor the arrival cohort implies
+   self-test |    fires: an empty arrival distribution
+   self-test |    fires: an arrival share over the wrong denominator
+   self-test |    fires: a point reading outside its range
+   self-test |    fires: a figure that states no method
+   self-test |    fires: a figure derived from no file
+   self-test |    fires: a refusal that takes more than one sentence
+   self-test |    fires: a section that does not say what it is not claiming
+   self-test |    fires: an input file the model cannot read
+   self-test | model_town_1835 self-tests pass (9 guards fired, 5 sections, no record named)
+
+[1m== the street-face adoptions re-derive, and no adopted business claims a lot[0m
+  ok    52 street-only business(es): 47 adopted a street face, 5 wait; no adoption claims a lot
+  ok    60 unplaceable business(es) stand outside this policy (T-0354 half two)
+  ok    47 adoption(s) stand in a roof the reconstruction raised as a house of trade and 0 in a roof of no trade; of the 109 such roof(s) standing free on the faces the deal left 62 unspent, so what the rest wanted is a roof the roof programme has not raised (limit 5, T-1651)
+  ok    a re-family that does not cross the C/W/F bands changes 0 place(s) in the deal over 4227 trials, against 20045 under the id order this replaced (worst single re-family 0, was 44)
+  ok    38 adoption(s) stand in a roof of their trade's kind of premises and 9 do not; 7 works trade(s) stand in a store, and 4 works roof(s) stand free on any face they were dealt on — no business stood in the wrong kind of house of trade while its own kind was free (limit 6, T-1670)
+  ok    115 roof(s) raised for an authored household or workplace seat are reserved from the deal; 4 carry a committed occupancy, 111 do not yet (refusal 7, T-1626 — the platted deal writes none, so that is an upper bound)
+
+[1m== the re-familying programme's report re-derives, and the ledger's moves are the ones the rule yields (T-1560)[0m
+OK: the re-familying programme re-derives — 142 moves against 537 held, 395 left in 51 buckets
+
+[1m== every person in the resident layer carries one employment answer, and none carries none[0m
+OK: all 3890 people in the resident layer re-derive to the one employment answer the join carries, and none of them to none
+
+[1m== …and the ledger that spends them into the roofs refuses every way one could lie[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   fires: an adoption that claims a lot — business_a_filer_co does not declare `lot: null, claims_lot: false` — 
+   self-test |   fires: an adoption whose order has become a claim — business_a_filer_co makes its order on the face a claim
+   self-test |   fires: an adoption citing no printing of its street — business_a_filer_co cites no printing of its street
+   self-test |   fires: an adoption on a roof outside the anonymous layer — business_a_filer_co adopts 'green_tree_tavern', which is not an anonym
+   self-test |   fires: two businesses on one roof — business_a_garrett is the second business on recon_1835_blk_south_wate
+   self-test |   fires: a claim id that names no corpus source — the adoption cites 'the_tribune_1871#c1', which names no corpus source
+   self-test |   fires: an adoption on the centreline band the owner declined — business_a_filer_co took 'centreline band', which is not a face the ru
+   self-test |   fires: a keeper graded above `reconstructed` — recon_1835_blk_indiana_north_cass_d3_01 is graded 'documented' — a dea
+   self-test |   fires: a keeper citing nothing for its own name — recon_1835_blk_indiana_north_cass_d3_01 cites nothing — a keeper's sou
+   self-test |   fires: a household id smuggled into the occupants prose — recon_1835_blk_indiana_north_cass_d3_01 names a household id in its oc
+   self-test |   fires: two keepers on one roof — recon_1835_blk_indiana_north_cass_d3_01 is given two keepers
+   self-test |   fires: an assignment that does not say it is assigned — recon_1835_blk_indiana_north_cass_d3_01 is written as a keeper's roof 
+   self-test |   ok:    12 inferred-household roof(s) and 47 street-face adoption(s) share none
+   self-test |   ok:    every street-face adoption is graded `reconstructed`, because the invented part is which roof and not which business
+   self-test | SELF-TEST PASS — the ledger refuses every way an adoption or a keeper could lie (12 cases)
+
+[1m== the lighthouse still stands on the glyph Wright drew for it[0m
+Wright 1834 'L. House' glyph, resource pixel 2941, 1604
+  recomputed local ENU    +1055.59 E    +172.54 N
+  recomputed UTM 16N     448128.29  4637568.34
+  record carries         448128.29  4637568.34
+  record drift from the reading   0.004 m
+  trace's own derived point drift 0.004 m
+  position graded 'inferred' on wright_1834, andreas_1884_v1
+
+[1m== …and a card with no source, no grade, a home not in the scene or a late arrival is refused[0m [2m(self-test: the assertions below are meant to fire)[0m
+   self-test |   ok    actual invented Bardwell: reconstructed
+   self-test |   ok    attested source-named: documented
+   self-test |   ok    inferred source-named: documented
+   self-test |   ok    grade-reconstructed projected source name: projected
+   self-test |   ok    grade-reconstructed post-office name: letter_list
+   self-test |   ok    grade-reconstructed civic name: civic_mint
+   self-test |   ok    visitor category retained: transient
+   self-test |   ok    trade category with civic evidence: civic_mint
+   self-test |   ok    trade category with letter evidence: letter_list
+   self-test |   ok    grade alone proves no invented name: documented
+   self-test |   ok    T-2023 modeled daughter: reconstructed
+   self-test |   ok    T-2023 modeled youth: reconstructed
+   self-test |   ok    older lodger category preserved: documented
+   self-test |   ok    T-2023 row with civic evidence preserves it: civic_mint
+   self-test |   ok    actual source-read stephen_r_beggs: documented
+   self-test |   ok    actual source-read susan_anderson: documented
+   self-test |   ok    actual source-read pay_co_je_bai: documented
+   self-test |   ok    actual source-read nau_con_ne_bec: documented
+   self-test |   ok    actual source-read maub_biss: documented
+   self-test |   ok    all 309 actual trade heads retain explicit invented-name provenance
+   self-test |   ok    309 trade heads plus13 explicit T-2023 identities agree with the reconstructed tally; older categories preserved
+   self-test |   ok    the committed card passes
+   self-test |   ok    refused: an attested person with no source
+   self-test |   ok    refused: a person with no grade
+   self-test |   ok    refused: an inferred person with no note
+   self-test |   ok    refused: a source that does not resolve
+   self-test |   ok    refused: a home that does not stand in the scene
+   self-test |   ok    refused: an arrival after the scene date
+   self-test |   ok    refused: a household of nobody
+   self-test |   ok    refused: a card for another scene
+   self-test | OK: every planted fault was refused by name
+
+[1m== the association coverage still re-derives from the committed records[0m
+ok  associated_with: 162 row(s) on 140 record(s), 83 undated
+  kind  business_premises    1
+  kind  church               19
+  kind  civic_seat           5
+  kind  home                 34
+  kind  land_purchased       51
+  kind  lodging              1
+  kind  school               2
+  kind  workplace            49
+  rung  face                 5
+  rung  structure            106
+  rung  tract                51
+  tier  attested             59
+  tier  inferred             92
+  tier  reconstructed        11
+
+[1m== The horse coat contract rederives from its authored recipe and immutable source arrays (T-2795)[0m
+{"sources": 2, "body_vertices": 5595, "source_only": true, "native_qualification": "UNRUN"}
+
+[32mCHECK PASS[0m — part 8/16: 95 steps, none red.
+  31 of them are self-tests that prove a gate by breaking it; their
+  assertions fire on purpose and every line of it is prefixed 'self-test |'.
+  This is part 8 of 16; the other 1375 steps are in the other parts. The gate is
+  green only when every part is: tools/check.sh --part 1/16 through --part 16/16.

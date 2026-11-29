@@ -10,7 +10,7 @@ This gallery records the actual published application on source tree `b7e764d309
 
 The current corrected candidate is `a999ab294641902c3ed201fe39af0070561ca30e`, based on current dev `948008ab13a1c8735546cd99bb4ef30951f75532`. The initial 43 app images below retain their original `b7e764` receipts. Their profile review found Shortall's long moustache tail was incompletely outlined, while a broad whisker-preservation flag retained the surrounding cheek shadow. The full photographed moustache tail is now traced, and surrounding cheek illumination is restored as skin. The original source, head fit, age and palette remain intact.
 
-The comparison below uses the source studio renderer. A fresh full native gate is running on the corrected immutable candidate; the final 43 app images will be recaptured on the actual combined release checkout during remote release qualification. The earlier partial native results do not qualify the new tree.
+The comparison below uses the source studio renderer. All 1,470 original native checks passed on the corrected immutable candidate in 19 original scopes, with the original 600-second cap, required readers/base and assertions preserved. [Complete local proof](qualification/complete-native-gate.json). The exact source is published as commits `c617edb120541a6b5cb89fc54e04b0f27efce5da` and `34ecac298732193276f80542f539ae0359186059`. Preflight and combined release qualification are still in progress. The final 43 app images will be recaptured on the actual combined release checkout during remote release qualification. The earlier partial native results do not qualify the corrected tree.
 
 | Earlier studio profile | Corrected studio profile |
 | --- | --- |
