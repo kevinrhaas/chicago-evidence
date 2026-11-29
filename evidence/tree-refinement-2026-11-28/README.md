@@ -1,7 +1,7 @@
 # Better Trees — official integration progress saved
 
 PR #2443 is **not merged**. Current pushed application head: `f485d11f138801a80e74d1951a4a52b15d91df90`.
-Saved at 2026-11-29T06:12:18.481345+00:00; this snapshot is not a final release qualification.
+Saved at 2026-11-29T06:21:22.242653+00:00; this snapshot is not a final release qualification.
 
 The canonical lap run 46226007617 pushed the large Dev integration from H6 to
 `f485d11f138801a80e74d1951a4a52b15d91df90`. Its completed raw job log and exact commit
@@ -12,7 +12,8 @@ head predates the later 1871 season/snow changes.
 The already accepted scoped retry is run 46230149339, currently
 `in_progress` / `None`. Its request is persisted; never send a
 duplicate while it is pending. Read the live PR and request before acting. The
-watcher restores draft and takes a fresh free own lap after its push. While
+active run restores draft and takes a fresh free own lap after its push; the saved
+watcher is available after reconciling live state. While
 eligible for the official lap the PR can be non-draft and its own lap released;
 this does not mean the final published release gates have passed.
 
@@ -41,6 +42,9 @@ release only the exact own marker, verify served Dev and save final evidence.
 No production promotion. No subagents. Do not modify/reset the immutable H4/H5/H6
 or protected earlier seasons checkout.
 
-Latest detailed snapshot: [official-progress/2026-11-29-061218-utc](official-progress/2026-11-29-061218-utc/README.md).
+Prepared H7 helpers are retained separately. Unless an actual H7 source proof
+exists, these are preparation only, with no final-head or qualification claim.
+
+Latest detailed snapshot: [official-progress/2026-11-29-062122-utc](official-progress/2026-11-29-062122-utc/README.md).
 
 Earlier complete proofs and raw records remain in their original source-labelled folders.
