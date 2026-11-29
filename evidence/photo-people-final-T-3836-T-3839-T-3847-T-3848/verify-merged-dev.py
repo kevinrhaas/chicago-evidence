@@ -17,7 +17,14 @@ live=live.stdout.strip()
 if subprocess.run(['git','merge-base','--is-ancestor',merged['sha'],live],capture_output=True).returncode:
  print(json.dumps({'status':'pending','liveBuild':build,'mergeCommit':merged['sha'],'reason':'Live build does not contain the merged change yet.'}));sys.exit(75)
 view=load('release-native-eyes/dorothy-open.png.json');appearance=load('release-appearance-preservation.json')
-expected={'walk/js/'+name:sha for name,sha in view['modules'].items()}
+module_hashes=view['modules'];assessment=None
+if(w/'postmerge-upstream-assessment.json').exists():
+ assessment=load('postmerge-upstream-assessment.json')
+ assert assessment['actualMergeCommit']==merged['sha'] and assessment['focusedIntegrationComplete']
+ assert assessment['ownPathsExactToTestedCandidate']==127 and assessment['allTestedHumanHostLinesPreservedInOrder']
+ module_hashes=assessment['expectedModules']
+ assert all(module_hashes[name]==sha for name,sha in view['modules'].items()if name!='humans.js')
+expected={'walk/js/'+name:sha for name,sha in module_hashes.items()}
 expected.update({'data/'+p.removeprefix('assets/'):sha for p,sha in appearance['exactSkinImages'].items()})
 assert len(expected)==12 and len(view['modules'])==8 and len(appearance['exactSkinImages'])==4
 def check(item):
@@ -25,6 +32,6 @@ def check(item):
  assert receipt['match'],json.dumps(receipt);return receipt
 with concurrent.futures.ThreadPoolExecutor(max_workers=6)as pool:checked=list(pool.map(check,expected.items()))
 data,endReceipt=get('build.json');after=json.loads(data);assert after['sha']==build['sha'],'The deployment changed during verification; retry against one coherent build.'
-report={'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'url':base,'deployed':True,'sourceHead':q['sourceHead'],'qualifiedTree':q['tree'],'mergeCommit':merged['sha'],'liveCommit':live,'mergeIsAncestorOfLive':True,'liveBuild':build,'buildStartReceipt':startReceipt,'buildEndReceipt':endReceipt,'exactModules':8,'exactNewSkinImages':4,'httpFiles':checked,'method':'Direct HTTP reads bypass the service worker and compare the eight face/crowd JS modules and all four new full-head skin/front JPGs with the actual tested combined app. Fetched git ancestry proves the live dev build includes this merge.'}
+report={'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'url':base,'deployed':True,'sourceHead':q['sourceHead'],'qualifiedTree':q['tree'],'actualMergeTree':merged['tree'],'mergeCommit':merged['sha'],'liveCommit':live,'mergeIsAncestorOfLive':True,'liveBuild':build,'buildStartReceipt':startReceipt,'buildEndReceipt':endReceipt,'exactModules':8,'exactNewSkinImages':4,'httpFiles':checked,'upstreamAssessment':'postmerge-upstream-assessment.json'if assessment else None,'method':'Direct HTTP reads bypass the service worker and compare all eight face/crowd JS modules and all four new full-head skin/front JPGs. Seven modules and all images match the earlier full qualification; the additive humans.js ready-level host comes from the audited actual merge and passed five focused integration checks. Fetched git ancestry proves the live dev build includes this merge.'}
 (w/'merged-dev-verification.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({'deployed':True,'url':base,'mergeCommit':merged['sha'],'liveCommit':live,'exactModules':8,'exactNewSkinImages':4},indent=2))

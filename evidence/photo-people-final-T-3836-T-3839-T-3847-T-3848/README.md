@@ -4,6 +4,24 @@ Qualified source tree: `fc1bbb797601951df17f34a9d3f55a2826c2b89f`. The 31 app im
 
 Dorothy and Alice use the owner's revised six-view models as fitted heads with period photo skins. Unseen angles and period styling are declared reconstructions. The original Grey mappings and all 411 catalog head/photo records remain protected. Photographic iris/sclera detail is extracted for the eye surfaces, while all five input face views supply neighbouring skin gradients to the moving lids. New full-head imports default to that separation.
 
+## Verified dev deployment
+
+[Open dev](https://dev.chicago.polecat.live/4d/dev/). Live commit `b0aa0e1863b80bd33a9106aa3795ec310983189c` includes merge `d1ca80f6b83647d2e6f51caf7ba5b6a4e87774de`. Direct HTTP hashes verify all eight audited merged face/crowd modules and all four new full-head skin/front JPGs. See merged-dev-verification.json. The app images below retain their actual captured source labels.
+
+## Actual merged-build blink views
+
+PR #2453 merged as `d1ca80f6b83647d2e6f51caf7ba5b6a4e87774de`, tree `724ee98472db29dafdcd789d8496a920726dcea4`. Several independent upstream PRs landed while the earlier pinned candidate was being tested. Of the 128 authored paths, 127 remain exact; humans.js retains every tested line in order and adds a ready-level loading fallback outside the unchanged face-build path. Seven other face/crowd modules and all four new skin/front JPGs remain exact. The new LOD-parking test and the existing skin/eyes, life, variation and photo-deployment tests pass on this actual merge. Its official published-source comparison also passes.
+
+These nine additional images were newly captured and manually reviewed from that actual merged published app. They retain their own source tree, received hashes, exact persons/skin bindings and native blink phases, with zero page or shader errors. The earlier complete CI receipts remain scoped to their original candidate; they are not relabelled as tests of the later merge. See postmerge-upstream-assessment.json and postmerge-capture-proof.json.
+
+| Person | Open | Halfway blink | Closed |
+| --- | --- | --- | --- |
+| Dorothy | ![](postmerge-native-eyes/dorothy-open.png) | ![](postmerge-native-eyes/dorothy-mid-blink.png) | ![](postmerge-native-eyes/dorothy-closed.png) |
+| Alice | ![](postmerge-native-eyes/alice-open.png) | ![](postmerge-native-eyes/alice-mid-blink.png) | ![](postmerge-native-eyes/alice-closed.png) |
+| Sarah Grey, retained mapping | ![](postmerge-native-eyes/sarah-open.png) | ![](postmerge-native-eyes/sarah-mid-blink.png) | ![](postmerge-native-eyes/sarah-closed.png) |
+
+The new lids contain surrounding skin, with no duplicate iris/sclera image. Coarse lid facets and Sarah's darker retained closed-lid shading remain visible at this extreme magnification.
+
 ## Fresh combined-build blink views
 
 These nine new screenshots were captured from the actual published GitHub PR test merge `f81583a0b2d83905adb576f5c00eab73a9dbb321`, tree `6a94a8e40351290ae0bf3a95a40219def372c5da`, combining source `fcd798e6584b80ec06f9e8e6e683b3ccd34d5274` with dev `a255191a24c55d32c927c75320ca58dad08122c1`. Every view retains its real source metadata, received module/image hashes and native blink phase. The earlier images below are preserved with their original labels.
