@@ -1,0 +1,29 @@
+--- run_living_flora_native_r7.py
++++ run_living_flora_native_r8.py
+@@ -1,21 +1,21 @@
+-"""Fresh original Native in the receipt-bound R7 execution clone, before its manual commit."""
++"""Fresh original Native with the R8 layout in the existing R7 execution root, before its manual commit."""
+ import datetime, hashlib, heapq, json, os, re, shlex, signal, subprocess, sys, time
+ from pathlib import Path
+-import living_flora_native_execution_layout as execution_layout_guard
++import living_flora_native_execution_layout_r8 as execution_layout_guard
+ W=Path('/workspace/work');MANUAL_R=W/'living-flora';R=Path('/dev/shm/living-flora-native-source-r7');A=R/'chicago/4d'
+ tag=sys.argv[1] if len(sys.argv)>1 else ''
+-assert tag == 'r7'
++assert tag == 'r8'
+ source_name=f'living-flora-candidate-{tag}-source.json' if tag else 'living-flora-candidate-source.json'
+ prefix=f'living-flora-native-{tag}' if tag else 'living-flora-native'
+ p=json.loads((W/source_name).read_text())
+ env=dict(os.environ)
+ for k in ('GH_TOKEN','GITHUB_TOKEN','CHICAGO_TICKETS_DIR'):env.pop(k,None)
+-env.update(PATH='/tmp/tree-refinement-packages/usr/bin:/workspace/work/node22/bin:/workspace/work/vegetation-venv/bin:'+env['PATH'],NODE_PATH='/dev/shm/living-flora-native-r7-support/node_modules',NPM_CONFIG_PREFIX='/workspace/work/node22',C4D_GATE_REQUIRE_READERS='1',C4D_GATE_REQUIRE_BASE='1',CHECK_DRIVERS_STRICT='1',CHECK_JOBS='4',OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',TMPDIR='/tmp/living-flora-native-tmp-r7')
++env.update(PATH='/tmp/tree-refinement-packages/usr/bin:/workspace/work/node22/bin:/workspace/work/vegetation-venv/bin:'+env['PATH'],NODE_PATH='/dev/shm/living-flora-native-r7-support/node_modules',NPM_CONFIG_PREFIX='/workspace/work/node22',C4D_GATE_REQUIRE_READERS='1',C4D_GATE_REQUIRE_BASE='1',CHECK_DRIVERS_STRICT='1',CHECK_JOBS='4',OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',TMPDIR='/tmp/living-flora-native-tmp-r8')
+ Path(env['TMPDIR']).mkdir(exist_ok=True)
+ def digest(q):
+     with Path(q).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+ def git(*args):return subprocess.check_output(['git',*args],cwd=R,env=env,text=True).strip()
+-layout_reader={'path':str(W/'living_flora_native_execution_layout.py'),'sha256':digest(W/'living_flora_native_execution_layout.py')}
++layout_reader={'path':str(W/'living_flora_native_execution_layout_r8.py'),'sha256':digest(W/'living_flora_native_execution_layout_r8.py')}
+ assert Path(execution_layout_guard.__file__).resolve()==Path(layout_reader['path'])
+ def source_ok():
+     assert digest(layout_reader['path'])==layout_reader['sha256'],'execution-layout reader drift'
