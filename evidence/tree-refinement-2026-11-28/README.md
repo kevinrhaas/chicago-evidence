@@ -13,7 +13,7 @@ the verbatim tree progress section to avoid an inherited-encoding merge conflict
 preserving all other roadmap bytes. The original assertions, caps and performance
 profiles are preserved, and full Native preceded each manual commit separately.
 
-Merged to Dev by expected-head squash `ab845d41a7fc4139e10b87d26812bf078d41de74` with the exact qualified tree and parent. All four canonical tickets are done and the owned lap is absent. The dedicated Dev preview refresh is accepted; served-preview verification is pending. This checkpoint makes no served-preview claim.
+Merged to **Dev** by expected-head squash `ab845d41a7fc4139e10b87d26812bf078d41de74`, tree `52a8bb41458eacaa445c3f8c78a5d18f2ec3eab7`. Its single parent and tree match the fresh release guard. All four canonical tickets are done and the owned lap ref is verified absent. Served Dev `f45d30ecc80d407d047d22f65a29d6c7aaf5dd1e` contains the actual squash and serves the qualified runtime modules and planting with its Dev banner and noindex marker.
 
 [1871 Dev preview](https://dev.chicago.polecat.live/4d/dev/walk/?year=1871)
 
