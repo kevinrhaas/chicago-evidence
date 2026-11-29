@@ -1,9 +1,9 @@
 # Better Trees — official integration progress saved
 
 PR #2443 is **not merged**. Current pushed application head: `0c9aba565618e38db5a6a7aabf2bb734b5a7d959`.
-Saved at 2026-11-29T09:18:00.553836+00:00; this snapshot is not a final release qualification.
+Saved at 2026-11-29T09:36:13.445336+00:00; this snapshot is not a final release qualification.
 
-The exact manually integrated H7 source is pushed and pinned at
+The exact manually authored source is pushed and pinned at
 `0c9aba565618e38db5a6a7aabf2bb734b5a7d959`, tree `0f51dbeef8bf2922d5fc7717b7e31d3b82e41e61`, Dev base `948008ab13a1c8735546cd99bb4ef30951f75532`. Complete original
 Native on that exact staged tree preceded the manual application commit; its
 actual authored/push receipt and raw Native logs are retained. The two earlier
@@ -14,6 +14,14 @@ receipt before any request; never duplicate an already accepted run.
 This saved manual source may predate later functional Dev changes. Reconcile the
 live base through the normal canonical refresh before pinning the final H7 source
 in the separate latest-release checkout; keep the manual source immutable.
+
+A separate **uncommitted** teardown-only harness fix is staged on tree
+`9de2aa88fc0759da1049dcbe02133311fbed7007` in two isolated Native workspaces. Its exact patch
+is `records/tree-refinement-h8-working.patch` (SHA-256 `1bdb7816794fb41d0e4ff4c13f4236cd437537b3e7cd585f3a0a306f19c2c735`). It applies only the
+same departing-page hold as the completed107-check desktop diagnostic, preserving
+all prior tree source, original assertions and limits. Complete Native on this
+new tree is mandatory before its own manual commit; prior-tree passes do not
+qualify it. Read its current progress and actual qualification before resuming.
 
 
 The canonical lap run 46226007617 pushed the large Dev integration from H6 to
@@ -58,6 +66,6 @@ or protected earlier seasons checkout.
 Prepared H7 helpers are retained separately. Unless an actual H7 source proof
 exists, these are preparation only, with no final-head or qualification claim.
 
-Latest detailed snapshot: [official-progress/2026-11-29-091800-utc](official-progress/2026-11-29-091800-utc/README.md).
+Latest detailed snapshot: [official-progress/2026-11-29-093613-utc](official-progress/2026-11-29-093613-utc/README.md).
 
 Earlier complete proofs and raw records remain in their original source-labelled folders.
