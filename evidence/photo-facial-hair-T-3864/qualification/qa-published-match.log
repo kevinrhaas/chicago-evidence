@@ -1,5 +1,5 @@
 transport publication: 7 declared source masters retained outside the mirror
-published mirror: 3324 file(s) byte-identical to source, 6604 transformed under 25 declared rule(s), 0 unmapped
+published mirror: 3327 file(s) byte-identical to source, 6629 transformed under 25 declared rule(s), 0 unmapped
   10x transformed — tools/write_year_packs.mjs (T-2561) writes the per-year packs a visitor can keep on the device, each year's home-screen manifest, and sw.js — offline/sw.js, with its KILL line flipped when offline/sw-off exists
       e.g. 1812/app.webmanifest
       gate: write_year_packs.mjs --check (check.sh) asserts every file a pack lists ships at the hash and size it lists, each pack holds its own door, the index carries each pack's id, and sw.js is its source (or the killed form exactly when the switch is thrown); --self-test holds which files go in which year's pack and the update diff the page downloads by.
@@ -12,7 +12,7 @@ published mirror: 3324 file(s) byte-identical to source, 6604 transformed under 
   1x transformed — publish.sh writes it each run from the same BUILD_VERSION and BUILD_CT as the visible stamp
       e.g. build.json
       gate: tools/test_dev_preview.mjs reads it. Until 2026-08-15 it was written ONCE by hand and never again — this gate found it two days stale, claiming a version the mirror beside it did not have. That is the exact fault class this file exists for, found on its first run.
-  1175x transformed — gltf-transform meshopt derivative built by bake.sh from assets/gltf masters
+  1185x transformed — gltf-transform meshopt derivative built by bake.sh from assets/gltf masters
       e.g. data/gltf/agency_striker_log_house__log_1830.glb
       gate: R-BUG3c-b: check.sh asserts the committed master against the heightfield and REPORTS the derivative's FIT; the renderer conforms the ground to the field at load, so the drawn surface is the sampler by construction. Its POSITION BIT DEPTH is asserted rather than reported (T-0012): tools/measure_terrain_fit.mjs --gate recovers the depth from the shipped rungs and fails if it is coarser than tools/web_derivatives.sh asks for, because the derivative gate next door compares triangles, node identity, materials and a bounding box within four rungs and a bit-depth change moves none of them. This is the entry that cost three parcels — read #145 before adding another. T-3232: a GLB that shares a texture sheet is also rewritten by tools/share_glb_sheets.mjs, its sheet moved to an external buffer; that rewrite is gated below and by check.sh, view for view against assets/web.
   75x transformed — tools/share_glb_sheets.mjs (run by publish.sh) writes each image two or more published GLBs embed once, named by its hash, and points those GLBs at it as an external buffer (T-3232)
@@ -45,7 +45,7 @@ published mirror: 3324 file(s) byte-identical to source, 6604 transformed under 
   29x transformed — tools/pack_boot_sidecars.mjs (run by publish.sh) writes each scene's records packed against each other — every value three or more repeat shipped once in boot/shared.json — because a citation hundreds of records carry was paid for once per record on a first visit 1.51 MB over its 13 MB budget. scene-loader.js reads these and rehydrates; the records at their own URLs are untouched (T-2315)
       e.g. data/sidecars/1812/boot/part-0.json
       gate: pack_boot_sidecars.mjs --check (check.sh) rehydrates every boot copy with the loader's own function and asserts it equals the shipped record key for key, with none missing and none extra.
-  2126x transformed — T-3548: remaining sidecars ship without JSON indentation; earlier transforms retain their own stronger checks
+  2141x transformed — T-3548: remaining sidecars ship without JSON indentation; earlier transforms retain their own stronger checks
       e.g. data/sidecars/1812/burns_house_1812.json
       gate: Every parsed field is compared with its source; no field is omitted or rewritten
   4x transformed — the same tool adds `boot: { shared, dir }` to each scene's sidecar index, which is how the loader knows the packed copies exist without probing for them (T-2315)
@@ -75,4 +75,4 @@ published mirror: 3324 file(s) byte-identical to source, 6604 transformed under 
   1x transformed — a nine-line re-export of js/changelog.js, written by tools/stamp-changelog.mjs (which owns the shim text) and installed by publish.sh's `--write-mirrors` call
       e.g. walk/js/changelog.js
       gate: T-0722. Both published paths carried the changelog verbatim until 2026-09-05, so the site shipped the same 1.31 MB twice — 4.1 % of its 32 MB budget on a byte-for-byte copy, growing at double the rate of the record, which is what put dev at 31.999 MB with no room for any PR to add a changelog entry. The shipped form is gated three ways: tools/validate.py refuses any two published files over 64 KB with identical bytes (so the duplicate cannot return the way it arrived); tools/test_changelog_mirror.mjs asserts the shim is what lands here and that it names the file it re-exports; and the smoke's What's-new leg loads the tab out of the published tree, which is the shim resolving or not.
-shared sheets: 135 GLB(s) read back to their sources through 75 sheet(s)
+shared sheets: 145 GLB(s) read back to their sources through 75 sheet(s)
