@@ -1,0 +1,40 @@
+# Human presence review — T-3902, T-3903, T-3904, T-3905
+
+Actual-app review for [Chicago PR #2546](https://github.com/kevinrhaas/chicago/pull/2546). The project owner authorized public publication of this review evidence on 30 November 2026.
+
+These are **fresh captures** made after the execution workspace was replaced. They do not recover or reproduce the bytes of the earlier local review bundle. Original local native receipts, matched hand/scalp comparisons and earlier turn captures were unavailable in the replacement workspace and are not silently reconstructed here.
+
+## Look at the people
+
+The contact images arrange genuine renders of the native 1904 town into labelled grids. They are conveniences for review; the corresponding PNGs and per-frame JSON records are retained.
+
+- [Sarah, desktop Full](expressions/captures/sarah-full-contact.jpg)
+- [Dorothy, desktop Full](expressions/captures/dorothy-full-contact.jpg)
+- [Sarah, phone Balanced](expressions/captures/sarah-phone-balanced-contact.jpg)
+- [Dorothy, phone Balanced](expressions/captures/dorothy-phone-balanced-contact.jpg)
+- [Sarah, Light](expressions/captures/sarah-light-contact.jpg)
+- [Dorothy, Light](expressions/captures/dorothy-light-contact.jpg)
+
+The 66 expression captures comprise 48 desktop views (two people × three detail levels × eight controls), two fresh-phone default Light views, and 16 phone Balanced views. Controls are neutral, smile, laugh, surprise, mad, scared, sad and indifferent. The fresh-phone run has no stored detail preference and reports touch input, coarse pointer, Light detail, zero expression heads and zero added expression bytes.
+
+The native town, actors, costumes, hats, lighting and background remain in the pictures. Diagnostic scene, routine, life and clip clocks are explicitly held for repeatable review. No generated image stands in for an app render. `expressions/captures/proof.json`, `summary.json` and `artifact-manifest.json` record the observations and hashes; the complete scripts are retained beside them.
+
+## Exact source and practical limits
+
+- Captured source: `76a1da9b48e199c65a2e3d8604a42e5b6b35a53d`, tree `a03a893cc01b21f60f2acc18dc32278c29d8d352`.
+- Frozen publication: built 2026-11-30T22:31:24Z. All 52 frozen human/runtime modules match the source; all 50 actually observed runtime modules and 23 observed human GLBs match their frozen bytes.
+- Expression capture completed 2026-11-30T23:14:05.904Z. All persisted checks pass; zero page, WebGL and HTTP status errors. Two known narration CORS fetch failures produce four console lines, one per browser context; these are retained in the error ledger.
+- Chromium uses SwiftShader software WebGL. These captures do **not** qualify physical-GPU frame time, low-power hardware throughput or final photographic likeness.
+- Full expression residency caps at 32 MiB/four heads; Balanced at 16 MiB/two heads; Light adds none. Accounting includes CPU arrays/staging and padded GPU morph textures. Actual costs can admit fewer heads: Sarah Full 19,447,620 bytes, Dorothy Full 17,983,836; Sarah Balanced 13,294,300, Dorothy Balanced 12,376,944. Existing teeth may add one draw when the jaw opens.
+- Neutral geometry UUIDs, morph names, weights and pool restoration are checked. Sarah Full neutral return is pixel-identical; Dorothy Full differs at 12 of 1,024,000 raster-edge pixels, maximum channel difference 14/255. No broader pixel-identity claim is made.
+- The naturally observed cloth-worker path sent/carried 21 jobs with zero fallback. All 21 replies carried the plain hand report and all 19 shown bodies reported it before native `show()`. The Nelson coachman lod2 report records skin triangles 3201→3000 and lod3 1614→1270. This is a packet/report observation, not independent worker-index readback.
+
+Root visual inspection recognizes the photographic likeness and period presentation. The eyes still look flat beneath the lids and the expression pass does not establish film-quality acting. Eye/lid fit, gaze and blinks remain a subsequent fidelity priority.
+
+## Source qualification
+
+`source-qualification.json` is an intermediate observation until it explicitly records the final results. At initial publication, portable-human run [46518148060](https://github.com/kevinrhaas/chicago/actions/runs/46518148060) and moving-frame run [46518148084](https://github.com/kevinrhaas/chicago/actions/runs/46518148084) passed on head `76a1da9b`; native run [46518148516](https://github.com/kevinrhaas/chicago/actions/runs/46518148516) retained successful parts 1/3/4/6 with 2/5/7/8 queued. No final all-green or merged claim is implied.
+
+CI's tested merge commit is `8e0372201ae5d4b37b3e0e699f5edad5c3d1c248`, tree `cc727a3ca67424e49c622440d43de6d56815d9ab`. Its human and driver files match the captured source; the six-file difference is sign-in/changelog integration. The final actual merge tree will be recorded separately, preserving concurrent dev work.
+
+`check-published.log` is a read-only published/source consistency check on the fresh frozen publication, not a replacement for the native gate. The original prepared bundle's file counts and hashes are intentionally not reused as fresh evidence.
