@@ -1,0 +1,158 @@
+--- /workspace/work/living-flora-canonical-proposed-0e17-trees-r1/baseline-living_flora_canonical_refresh.py
++++ /workspace/work/living-flora-canonical-proposed-0e17-trees-r1/proposed-living_flora_canonical_refresh.py
+@@ -64,6 +64,66 @@
+     '.github/workflows/chicago-4d-moving-frames.yml',
+ )
+ 
++# Proposed only: these exact bytes were reconstructed from the retained actual
++# 79c...0e17 comparison and matched its Git blob OIDs. Original approvals above
++# remain valid. A different future manifest/isolation file needs a new review.
++REVIEWED_DEV_PROTOCOL = {
++    'reviewed_commit': '0e17f3e92486da2655a6c6ffd26ecf9a2887a825',
++    'manifest_path': 'chicago/4d/tools/derived_manifest.json',
++    'manifest_sha256': 'e7b4e52400f7e97902a4ed0d52e6730dfe68b0051bf1f23ec9a790a221632daa',
++    'isolation_path': 'chicago/4d/tools/step_isolation.json',
++    'isolation_sha256': '1321756bdc01630adfba5f56a060682e3d6117e877530689cf5d7d13d91dadd0',
++    'check_sha256_at_review': 'e690d48d44209ef558e2c2fab80997c43cb84f55bec71c448e5c503af42a83e9',
++}
++TREES_COMPOSITION = {
++    'path': 'chicago/4d/renderers/web/js/trees.js',
++    'manual_base': '79c238dca750617a1d262f6354346f6c4f2f165d',
++    'manual_tree': '35c78d7230a5f4a8104a031c8c066ffefff879be',
++    'reviewed_upstream_commit': '0e17f3e92486da2655a6c6ffd26ecf9a2887a825',
++    'base_sha256': '63934989ebb2af96ed03ac2452a7acac3761f89818228325097c9629c581d4d4',
++    'manual_sha256': '852f428369d7f1026bc5c88a06088fa59ca6ebeca8d64ef8418479b2c31c13b4',
++    'upstream_sha256': 'bab5235df5f7c610136de4856a52722b3d74741bbbedf47d863c3cc95f3a20f7',
++    # Static literal composition only; no H2, Hout or successful run is implied.
++    'expected_output_sha256': '077749c4b3e5efb3fb61ad6f6442159f1ca99e9d3a71a4e655b42ca5a3600651',
++}
++_TREES_OWN_REPLACEMENTS = (
++    (b"          berries: sp.july?.phenology === 'fruiting' ? sp.july?.inflorescence ?? null : null,\n",
++     b"          // These are the record's hard green JULY grapes, not fruit asserted\n"
++     b"          // for every seasonal view. Yard plants supply their own seasonal fruit.\n"
++     b"          berries: sp.july?.phenology === 'fruiting' && sp.july?.inflorescence\n"
++     b"            ? { ...sp.july.inflorescence, season: 'summer' } : null,\n"),
++    (b"      : { ...rec, form: 'edge_shrub', bark: PW.bark[id] ?? rec.bark, bloom: rec.flower ?? null };\n",
++     b"      : { ...rec, form: 'edge_shrub', bark: PW.bark[id] ?? rec.bark,\n"
++     b"        bloom: rec.flower ? { ...rec.flower, season: 'summer' } : null };\n"),
++)
++_TREES_UPSTREAM_REPLACEMENTS = (
++    (b"     * shared season uniforms' (season.js chiFoliage), installed on first use.\n"
++     b"     */\n"
++     b"    async setSeason(crown = {}, { foliage = null } = {}) {\n",
++     b"     * shared season uniforms' (season.js chiFoliage), installed on first use.\n"
++     b"     * T-3867: `checkpoint` is the yield this re-grow takes (main.js hands an\n"
++     b"     * in-town Season the 40 ms one); without it, the one the layer was built with.\n"
++     b"     */\n"
++     b"    async setSeason(crown = {}, { foliage = null, checkpoint: grow = checkpoint } = {}) {\n"),
++    (b"          const candidate = await grown.build({ ...grownMats, checkpoint, season: { ...crown } });\n",
++     b"          const candidate = await grown.build({ ...grownMats, checkpoint: grow, season: { ...crown } });\n"),
++)
++
++
++def approved_source_matches(approved, name, sha256):
++    return sha256 == approved[name] or (
++        approved is APPROVED_DERIVATION_PROTOCOL
++        and name == REVIEWED_DEV_PROTOCOL['manifest_path']
++        and sha256 == REVIEWED_DEV_PROTOCOL['manifest_sha256'])
++
++
++def derivation_requirements(manifest_sha256):
++    required = set(DERIVATION_REQUIRED)
++    if manifest_sha256 == REVIEWED_DEV_PROTOCOL['manifest_sha256']:
++        required.add(REVIEWED_DEV_PROTOCOL['isolation_path'])
++    return required
++
++
+ # Root-reviewed actual PR2490 listener disposal, after the sole R5 manual commit.
+ # This is one exact file/input combination, not a general functional merge rule.
+ FLORA_COMPOSITION = {
+@@ -232,7 +292,7 @@
+             data = blob(ref, name)
+             assert re.fullmatch(r'[0-9a-f]{64}', binding['sha256']) and _sha(data) == binding['sha256'], name
+             if approved and name in approved:
+-                assert binding['sha256'] == approved[name], ('Automation protocol changed: fresh review required', name)
++                assert approved_source_matches(approved, name, binding['sha256']), ('Automation protocol changed: fresh review required', name)
+             if retained:
+                 assert 'retained' in binding, name
+             if 'retained' in binding:
+@@ -390,6 +450,41 @@
+                 'git_version': text('--version'), 'three_way_stdout_sha256': _sha(merged.stdout),
+                 'both_complete_inputs_preserved_by_commuting_exact_changes': True}
+ 
++    def reviewed_trees_composition(upstream, output):
++        approved = TREES_COMPOSITION
++        name = approved['path']
++        assert manual_base == approved['manual_base'] and manual_tree == approved['manual_tree']
++        ancestor(approved['reviewed_upstream_commit'], upstream)
++        refs = (manual_base, manual_head, upstream, output)
++        bodies = [blob(ref, name) for ref in refs]
++        assert [mode(ref, name) for ref in refs] == [b'100644'] * 4
++        original, ours, theirs, final = bodies
++        assert [_sha(data) for data in bodies] == [approved[key] for key in (
++            'base_sha256', 'manual_sha256', 'upstream_sha256', 'expected_output_sha256')], 'Unreviewed trees composition inputs or actual output'
++
++        def replace_once(body, changes):
++            for before, after in changes:
++                assert body.count(before) == 1
++                body = body.replace(before, after)
++            return body
++
++        assert replace_once(original, _TREES_OWN_REPLACEMENTS) == ours
++        assert replace_once(original, _TREES_UPSTREAM_REPLACEMENTS) == theirs
++        assert replace_once(ours, _TREES_UPSTREAM_REPLACEMENTS) == replace_once(theirs, _TREES_OWN_REPLACEMENTS) == final
++        blob_ids = [text('rev-parse', ref+':'+name) for ref in (manual_head, manual_base, upstream)]
++        command = ['git', '--no-optional-locks', 'merge-file', '--object-id', '--stdout', *blob_ids]
++        merged = subprocess.run(command, cwd=repo, env=env, capture_output=True)
++        assert merged.returncode == 0, ('Reviewed trees standard three-way did not merge cleanly', merged.returncode, merged.stderr.decode(errors='replace'))
++        assert merged.stdout == final, 'Actual Hout differs from clean standard trees three-way'
++        return {'path': name, 'method': 'reviewed exact own summer metadata and Dev checkpoint callback composition',
++                'manual_base': manual_base, 'manual_head': manual_head, 'manual_tree': manual_tree,
++                'actual_upstream': upstream, 'reviewed_upstream_commit': approved['reviewed_upstream_commit'],
++                'base_sha256': approved['base_sha256'], 'manual_sha256': approved['manual_sha256'],
++                'upstream_sha256': approved['upstream_sha256'], 'sha256': _sha(final),
++                'git_command': command, 'git_exit_code': merged.returncode, 'git_version': text('--version'),
++                'three_way_stdout_sha256': _sha(merged.stdout),
++                'both_complete_inputs_preserved_by_commuting_exact_changes': True}
++
+     def content(upstream, output, row):
+         proofs = []
+         special = {LIB, LIBDOC, COVERAGE}
+@@ -407,6 +502,8 @@
+                 proofs.append({'path': name, 'method': 'exact Native-qualified feature bytes', 'sha256': _sha(ours)})
+             elif name == FLORA_COMPOSITION['path']:
+                 proofs.append(reviewed_flora_composition(upstream, output))
++            elif name == TREES_COMPOSITION['path']:
++                proofs.append(reviewed_trees_composition(upstream, output))
+             elif name == 'chicago/4d/docs/STATUS.md' and original and ours.endswith(original):
+                 proofs.append(status_prepend(upstream, output))
+             elif name.endswith('.md'):
+@@ -575,8 +672,18 @@
+         assert not re.search(r'REAL CONFLICT|regeneration failed|rebuild itself failed|MERGE FAILED|NOT pushed|push rejected|produced no new commit', section)
+         proto = sources(row['protocol_sources'], checkout, set(APPROVED_PROTOCOL), APPROVED_PROTOCOL, retained=True)
+         drivers = sources(row['driver_sources'], base, set(APPROVED_DRIVERS), APPROVED_DRIVERS)
+-        derived_sources = sources(row['derivation_sources'], head, DERIVATION_REQUIRED, APPROVED_DERIVATION_PROTOCOL)
+-        for name in DERIVATION_REQUIRED:
++        manifest_sha = _sha(blob(head, REVIEWED_DEV_PROTOCOL['manifest_path']))
++        required_derivation = derivation_requirements(manifest_sha)
++        derived_sources = sources(row['derivation_sources'], head, required_derivation, APPROVED_DERIVATION_PROTOCOL)
++        reviewed_derivation = None
++        if manifest_sha == REVIEWED_DEV_PROTOCOL['manifest_sha256']:
++            ancestor(REVIEWED_DEV_PROTOCOL['reviewed_commit'], base)
++            isolation = REVIEWED_DEV_PROTOCOL['isolation_path']
++            assert derived_sources[isolation]['sha256'] == REVIEWED_DEV_PROTOCOL['isolation_sha256'], 'Changed step isolation needs fresh review'
++            reviewed_derivation = {**REVIEWED_DEV_PROTOCOL, 'actual_integration_base': base,
++                                  'actual_manifest_sha256': manifest_sha,
++                                  'actual_isolation_sha256': derived_sources[isolation]['sha256']}
++        for name in required_derivation:
+             assert blob(head, name) == blob(base, name), ('Canonical recipe changed outside current Dev', name)
+         parents = text('show', '-s', '--format=%P', head).split()
+         merge = row.get('merge_head')
+@@ -614,6 +721,7 @@
+                 'run_record': row['run_record'], 'job_record': row['job_record'], 'job_log': row['job_log'],
+                 'controlled_handoff': controlled_handoff,
+                 'protocol_sources': proto, 'driver_sources': drivers, 'derivation_sources': derived_sources,
++                'reviewed_derivation_protocol_addition': reviewed_derivation,
+                 'preservation': preservation, 'no_local_before_automation_commit_pass_claimed': True}
+         chain.append(edge)
+         current, previous_base = head, base

@@ -1,0 +1,47 @@
+--- baseline-living_flora_canonical_refresh.py
++++ proposed-living_flora_canonical_refresh.py
+@@ -87,7 +87,18 @@
+  'source_pins': {'chicago/4d/tools/check.sh': '0a770993584e3dee1a04ceadc1d92cfc87257fd512f010aaf175343216793d50',
+                  'chicago/4d/tools/smoke_budget.mjs': '9a4a6bb8b91f8762747988aa38c6b2e48067b0eb9a77cfe693a12d987dca58e1',
+                  'chicago/4d/tools/compile_source_use.py': 'c95c6e7870bf35bc59b2b0d614fd56e1defaa7f46ab7a52e966a4102856b1edf'}}
+-REVIEWED_DEV_PROTOCOLS = (REVIEWED_DEV_PROTOCOL, REVIEWED_FLEET_PROTOCOL)
++# Exact upstream PR2533 data-only manifest extension. Inherit all reviewed b149
++# gate/isolation/compiler/smoke pins, and require the actual four-line delta only.
++REVIEWED_DOWNTOWN_PROTOCOL = {
++    **REVIEWED_FLEET_PROTOCOL,
++    'reviewed_commit': 'bf538fe4c2f1bf86c32f548f63866662bcb4d69d',
++    'manifest_sha256': 'e95bed2f9bca35fb26a20347846dcc62db83748e4a4d3367f7056299a327eba9',
++    'manifest_added_source_sidecars': ['chicago/4d/data/sidecars/1835/sources/andreas_1885_v2_davis_landmark_plates.json',
++ 'chicago/4d/data/sidecars/1835/sources/edwards_1871_merchants_insurance_advertisement.json',
++ 'chicago/4d/data/sidecars/1835/sources/harpers_weekly_1871_davis_birds_eye_view.json',
++ 'chicago/4d/data/sidecars/1835/sources/loc_whitefield_1863_michigan_terrace.json']
++}
++REVIEWED_DEV_PROTOCOLS = (REVIEWED_DEV_PROTOCOL, REVIEWED_FLEET_PROTOCOL, REVIEWED_DOWNTOWN_PROTOCOL)
+ # Exact full calls, including unchanged command bodies; only these two reviewed
+ # house-walk label expansions are normalised for the original-call survivor check.
+ _FLEET_CALL_LABEL_UPDATES = (('step "every worked 1904 house has a walk from the public walk to its door, through an opening, that the '
+@@ -718,6 +729,15 @@
+             reviewed_derivation = {**reviewed_protocol, 'actual_integration_base': base,
+                                   'actual_manifest_sha256': manifest_sha,
+                                   'actual_isolation_sha256': derived_sources[isolation]['sha256']}
++            if reviewed_protocol is REVIEWED_DOWNTOWN_PROTOCOL:
++                normalized_manifest = blob(head, reviewed_protocol['manifest_path'])
++                for name in REVIEWED_DOWNTOWN_PROTOCOL['manifest_added_source_sidecars']:
++                    line = ('        "' + name + '",\n').encode()
++                    assert normalized_manifest.count(line) == 1
++                    normalized_manifest = normalized_manifest.replace(line, b'', 1)
++                normalized_sha = _sha(normalized_manifest)
++                assert normalized_sha == REVIEWED_FLEET_PROTOCOL['manifest_sha256'], 'Upstream manifest changed beyond four reviewed source outputs'
++                reviewed_derivation['manifest_exact_normalized_to_sha256'] = normalized_sha
+         for name in required_derivation:
+             assert blob(head, name) == blob(base, name), ('Canonical recipe changed outside current Dev', name)
+         parents = text('show', '-s', '--format=%P', head).split()
+@@ -749,7 +769,7 @@
+         assert final_control == manual_control, 'Original gate harness/control source changed: fresh review required'
+         preserved_decl = list(final_decl)
+         reviewed_label_updates = []
+-        if reviewed_protocol is REVIEWED_FLEET_PROTOCOL:
++        if reviewed_protocol is REVIEWED_FLEET_PROTOCOL or reviewed_protocol is REVIEWED_DOWNTOWN_PROTOCOL:
+             assert _sha(blob(head, CHECK)) == REVIEWED_FLEET_PROTOCOL['check_sha256_at_review']
+             for original_call, reviewed_call in _FLEET_CALL_LABEL_UPDATES:
+                 assert preserved_decl.count(reviewed_call) == 1 and original_call not in preserved_decl

@@ -1,0 +1,21 @@
+--- /workspace/work/living-flora-reported-shrub-revisions/r6-before-explicit-grown-layer-state/living-flora-reported-shrubs.mjs
++++ /workspace/work/living-flora-reported-shrubs.mjs
+@@ -155,7 +155,7 @@
+       const beforeSlots=visible();a.renderer.render=window.__reportedShrubDraw;let quiet;
+       for(let draw=1;draw<=40;draw++){const before={...a.programWarm.counters};a.renderer.shadowMap.needsUpdate=true;a.renderer.render(a.scene3d,a.camera);a.renderer.getContext().finish();const after={...a.programWarm.counters};quiet={draw,deferred_in_last_draw:(after.deferredDraws||0)-(before.deferredDraws||0),shadow_held_in_last_draw:(after.shadowHeld||0)-(before.shadowHeld||0),failed:after.failed||0};if(!quiet.deferred_in_last_draw&&!quiet.shadow_held_in_last_draw)break;await new Promise(requestAnimationFrame);}
+       if(quiet.deferred_in_last_draw||quiet.shadow_held_in_last_draw||quiet.failed)throw Error('Real programs/shadows not quiet');
+-      const statsBefore=JSON.parse(JSON.stringify(a.frontYards.stats));a.frontYards.settle(a.camera);a.frontYards.update(0,a.camera);const stableBefore={...a.programWarm.counters};a.renderer.shadowMap.needsUpdate=true;a.renderer.render(a.scene3d,a.camera);a.renderer.getContext().finish();const stableAfter={...a.programWarm.counters};
++      const statsBefore=JSON.parse(JSON.stringify(a.frontYards.stats));if(statsBefore.detail!==item.tier||statsBefore.mode!==item.season)throw Error('Actual grown front-yard layer did not apply requested tier/season');a.frontYards.settle(a.camera);a.frontYards.update(0,a.camera);const stableBefore={...a.programWarm.counters};a.renderer.shadowMap.needsUpdate=true;a.renderer.render(a.scene3d,a.camera);a.renderer.getContext().finish();const stableAfter={...a.programWarm.counters};
+       if((stableAfter.deferredDraws||0)!==(stableBefore.deferredDraws||0)||(stableAfter.shadowHeld||0)!==(stableBefore.shadowHeld||0))throw Error('Real programs unquiet on verification');
+       const slots=visible(),statsAfter=JSON.parse(JSON.stringify(a.frontYards.stats));
+       const planOnly=s=>s.map(x=>[x.target_id,x.batch,x.instance,x.geometry_id,x.matrix]);
+--- /workspace/work/living-flora-reported-shrub-revisions/r6-before-explicit-grown-layer-state/qualify_living_flora_reported_shrubs.py
++++ /workspace/work/qualify_living_flora_reported_shrubs.py
+@@ -107,6 +107,7 @@
+                 assert entry['all4_unoccluded_claimed'] is False
+             q = row['quiet']; assert q['front_distance_plan_stable'] is True
+             assert q['stats_before'] == q['stats_after']
++            assert q['stats_before']['detail'] == row['tier'] and q['stats_before']['mode'] == row['season']
+             assert q['programs']['observed_pending'] == 0 and q['programs']['counters'].get('failed',0) == 0
+             assert q['programs']['deferred_in_last_draw'] == q['programs']['shadow_held_in_last_draw'] == q['programs']['failed'] == 0
+             assert all(not v['stems'] or v['fading'] == 0 for v in q['lod'].values())

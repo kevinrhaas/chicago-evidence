@@ -1,0 +1,106 @@
+--- baseline-living_flora_canonical_refresh.py
++++ proposed-living_flora_canonical_refresh.py
+@@ -75,6 +75,35 @@
+     'isolation_sha256': '1321756bdc01630adfba5f56a060682e3d6117e877530689cf5d7d13d91dadd0',
+     'check_sha256_at_review': 'e690d48d44209ef558e2c2fab80997c43cb84f55bec71c448e5c503af42a83e9',
+ }
++
++# Exact reviewed b149 fleet/source metadata only. All original approvals and
++# the prior Kerfoot variant remain valid; other future bytes need fresh review.
++REVIEWED_FLEET_PROTOCOL = {'reviewed_commit': 'b149e08dd8c1062a56f4fcf1e4f02940972fa1e9',
++ 'manifest_path': 'chicago/4d/tools/derived_manifest.json',
++ 'manifest_sha256': 'a6bde7b65511966cda303955c623e70580aaf1fea9cf175e49559d6b95b8dd07',
++ 'isolation_path': 'chicago/4d/tools/step_isolation.json',
++ 'isolation_sha256': 'b28724b1f3b2cf5d73bf6a8b84ab83836b46f03fac3de07894b9ad22d57aea39',
++ 'check_sha256_at_review': '0a770993584e3dee1a04ceadc1d92cfc87257fd512f010aaf175343216793d50',
++ 'source_pins': {'chicago/4d/tools/check.sh': '0a770993584e3dee1a04ceadc1d92cfc87257fd512f010aaf175343216793d50',
++                 'chicago/4d/tools/smoke_budget.mjs': '9a4a6bb8b91f8762747988aa38c6b2e48067b0eb9a77cfe693a12d987dca58e1',
++                 'chicago/4d/tools/compile_source_use.py': 'c95c6e7870bf35bc59b2b0d614fd56e1defaa7f46ab7a52e966a4102856b1edf'}}
++REVIEWED_DEV_PROTOCOLS = (REVIEWED_DEV_PROTOCOL, REVIEWED_FLEET_PROTOCOL)
++# Exact full calls, including unchanged command bodies; only these two reviewed
++# house-walk label expansions are normalised for the original-call survivor check.
++_FLEET_CALL_LABEL_UPDATES = (('step "every worked 1904 house has a walk from the public walk to its door, through an opening, that the '
++  'walker can follow (T-3206)" \\\n'
++  '  python3 tools/check_house_walks.py --check',
++  'step "every worked 1904 house has a walk from the public walk to its door, through an opening, that the '
++  'walker can follow and that stands clear of the lawn (T-3206, T-3883)" \\\n'
++  '  python3 tools/check_house_walks.py --check'),
++ ('selftest "…and no walk, a fence with no gate on the walk, a walk short of the public walk, a footprint '
++  'across it, a coping run across it and a stale PENDING entry are each refused" \\\n'
++  '  python3 tools/check_house_walks.py --self-test',
++  'selftest "…and no walk, a fence with no gate on the walk, a walk short of the public walk, a footprint '
++  'across it, a coping run across it, ground through its flags and a stale PENDING entry are each refused" '
++  '\\\n'
++  '  python3 tools/check_house_walks.py --self-test'))
++
+ TREES_COMPOSITION = {
+     'path': 'chicago/4d/renderers/web/js/trees.js',
+     'manual_base': '79c238dca750617a1d262f6354346f6c4f2f165d',
+@@ -113,14 +142,16 @@
+ def approved_source_matches(approved, name, sha256):
+     return sha256 == approved[name] or (
+         approved is APPROVED_DERIVATION_PROTOCOL
+-        and name == REVIEWED_DEV_PROTOCOL['manifest_path']
+-        and sha256 == REVIEWED_DEV_PROTOCOL['manifest_sha256'])
++        and any(name == protocol['manifest_path'] and sha256 == protocol['manifest_sha256']
++                for protocol in REVIEWED_DEV_PROTOCOLS))
+ 
+ 
+ def derivation_requirements(manifest_sha256):
+     required = set(DERIVATION_REQUIRED)
+-    if manifest_sha256 == REVIEWED_DEV_PROTOCOL['manifest_sha256']:
+-        required.add(REVIEWED_DEV_PROTOCOL['isolation_path'])
++    for protocol in REVIEWED_DEV_PROTOCOLS:
++        if manifest_sha256 == protocol['manifest_sha256']:
++            required.add(protocol['isolation_path'])
++            required.update(protocol.get('source_pins', {}))
+     return required
+ 
+ 
+@@ -676,11 +707,15 @@
+         required_derivation = derivation_requirements(manifest_sha)
+         derived_sources = sources(row['derivation_sources'], head, required_derivation, APPROVED_DERIVATION_PROTOCOL)
+         reviewed_derivation = None
+-        if manifest_sha == REVIEWED_DEV_PROTOCOL['manifest_sha256']:
+-            ancestor(REVIEWED_DEV_PROTOCOL['reviewed_commit'], base)
+-            isolation = REVIEWED_DEV_PROTOCOL['isolation_path']
+-            assert derived_sources[isolation]['sha256'] == REVIEWED_DEV_PROTOCOL['isolation_sha256'], 'Changed step isolation needs fresh review'
+-            reviewed_derivation = {**REVIEWED_DEV_PROTOCOL, 'actual_integration_base': base,
++        reviewed_protocol = next((protocol for protocol in REVIEWED_DEV_PROTOCOLS
++                                  if manifest_sha == protocol['manifest_sha256']), None)
++        if reviewed_protocol is not None:
++            ancestor(reviewed_protocol['reviewed_commit'], base)
++            isolation = reviewed_protocol['isolation_path']
++            assert derived_sources[isolation]['sha256'] == reviewed_protocol['isolation_sha256'], 'Changed step isolation needs fresh review'
++            for name, expected_sha in reviewed_protocol.get('source_pins', {}).items():
++                assert derived_sources[name]['sha256'] == expected_sha, ('Changed reviewed gate/budget/source input needs fresh review', name)
++            reviewed_derivation = {**reviewed_protocol, 'actual_integration_base': base,
+                                   'actual_manifest_sha256': manifest_sha,
+                                   'actual_isolation_sha256': derived_sources[isolation]['sha256']}
+         for name in required_derivation:
+@@ -712,7 +747,16 @@
+         final_decl, final_control = _declaration_parts(blob(head, CHECK))
+         manual_decl, manual_control = _declaration_parts(manual_check)
+         assert final_control == manual_control, 'Original gate harness/control source changed: fresh review required'
+-        iterator = iter(final_decl)
++        preserved_decl = list(final_decl)
++        reviewed_label_updates = []
++        if reviewed_protocol is REVIEWED_FLEET_PROTOCOL:
++            assert _sha(blob(head, CHECK)) == REVIEWED_FLEET_PROTOCOL['check_sha256_at_review']
++            for original_call, reviewed_call in _FLEET_CALL_LABEL_UPDATES:
++                assert preserved_decl.count(reviewed_call) == 1 and original_call not in preserved_decl
++                preserved_decl[preserved_decl.index(reviewed_call)] = original_call
++                reviewed_label_updates.append({'original_full_call_sha256': _sha(original_call.encode()),
++                                               'reviewed_full_call_sha256': _sha(reviewed_call.encode())})
++        iterator = iter(preserved_decl)
+         assert all(any(old == item for item in iterator) for old in manual_decl), 'An original full manual gate call was removed or changed'
+         preservation = content(base, head, row)
+         edge = {'from_head': current, 'head': head, 'tree': row['tree'], 'base': base,
+@@ -722,6 +766,7 @@
+                 'controlled_handoff': controlled_handoff,
+                 'protocol_sources': proto, 'driver_sources': drivers, 'derivation_sources': derived_sources,
+                 'reviewed_derivation_protocol_addition': reviewed_derivation,
++                'reviewed_full_call_label_updates': reviewed_label_updates,
+                 'preservation': preservation, 'no_local_before_automation_commit_pass_claimed': True}
+         chain.append(edge)
+         current, previous_base = head, base
