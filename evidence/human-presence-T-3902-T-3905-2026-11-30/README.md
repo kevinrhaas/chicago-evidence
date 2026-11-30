@@ -19,6 +19,10 @@ The 66 expression captures comprise 48 desktop views (two people × three detail
 
 The native town, actors, costumes, hats, lighting and background remain in the pictures. Diagnostic scene, routine, life and clip clocks are explicitly held for repeatable review. No generated image stands in for an app render. `expressions/captures/proof.json`, `summary.json` and `artifact-manifest.json` record the observations and hashes; the complete scripts are retained beside them.
 
+## Walking turn review
+
+[Six fresh Full/Light city frames and complete 360-sample trace](turns/SUMMARY.md) show John J. Glessner on a controlled turning route. Both profiles record a 5.625-degree body turn with effectively fixed planted-shoe heading; sampled sole drift is 1.312 mm Full and 1.252 mm Light. All six PNGs were inspected and every recorded bound passes. The Light viewport is phone-sized in a desktop context; actual touch-phone evidence is in the expression packet. Two earlier bounded city-boot attempts produced no frames and remain recorded separately.
+
 ## Exact source and practical limits
 
 - Captured source: `76a1da9b48e199c65a2e3d8604a42e5b6b35a53d`, tree `a03a893cc01b21f60f2acc18dc32278c29d8d352`.
@@ -33,7 +37,7 @@ Root visual inspection recognizes the photographic likeness and period presentat
 
 ## Source qualification
 
-`source-qualification.json` is an intermediate observation until it explicitly records the final results. At initial publication, portable-human run [46518148060](https://github.com/kevinrhaas/chicago/actions/runs/46518148060) and moving-frame run [46518148084](https://github.com/kevinrhaas/chicago/actions/runs/46518148084) passed on head `76a1da9b`; native run [46518148516](https://github.com/kevinrhaas/chicago/actions/runs/46518148516) retained successful parts 1/3/4/6 with 2/5/7/8 queued. No final all-green or merged claim is implied.
+`source-qualification.json` is an intermediate observation until it explicitly records the final results. At initial publication, portable-human run [46518148060](https://github.com/kevinrhaas/chicago/actions/runs/46518148060) and moving-frame run [46518148084](https://github.com/kevinrhaas/chicago/actions/runs/46518148084) passed on head `76a1da9b`; native run [46518148516](https://github.com/kevinrhaas/chicago/actions/runs/46518148516) retained successful parts 1/3/4/6 with part 2 in progress and 5/7/8 queued. No final all-green or merged claim is implied.
 
 CI's tested merge commit is `8e0372201ae5d4b37b3e0e699f5edad5c3d1c248`, tree `cc727a3ca67424e49c622440d43de6d56815d9ab`. Its human and driver files match the captured source; the six-file difference is sign-in/changelog integration. The final actual merge tree will be recorded separately, preserving concurrent dev work.
 
