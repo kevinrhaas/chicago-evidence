@@ -1,0 +1,77 @@
+diff --git a/chicago/4d/renderers/web/css/person-creator.css b/chicago/4d/renderers/web/css/person-creator.css
+index 946640a322..ac247b41f3 100644
+--- a/chicago/4d/renderers/web/css/person-creator.css
++++ b/chicago/4d/renderers/web/css/person-creator.css
+@@ -161,7 +161,10 @@ html.pc-open { overflow: hidden; }
+   .pc-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(200px, 42%) minmax(0, 1fr); grid-template-areas: "head" "stage" "side"; }
+   .pc-head { padding: calc(6px + var(--safe-t, 0px)) 12px 6px; }
+   .pc-side { border-left: 0; }
+-  .pc-view { height: 94%; }
++  /* The canvas's intrinsic aspect must not enlarge the stage's implicit grid row.
++     Keep its whole image above the turn/zoom controls, including face close-ups. */
++  .pc-stage { grid-template-rows: minmax(0, 1fr); padding-bottom: 54px; }
++  .pc-view { height: 94%; min-height: 0; max-height: 100%; }
+   .pc-turn { width: 40px; height: 40px; }
+   .pc-turn-left { left: 8px; }
+   .pc-turn-right { right: 8px; }
+diff --git a/chicago/4d/tools/test_person_creator.mjs b/chicago/4d/tools/test_person_creator.mjs
+index c479f84566..6dc1a0f10a 100644
+--- a/chicago/4d/tools/test_person_creator.mjs
++++ b/chicago/4d/tools/test_person_creator.mjs
+@@ -200,7 +200,8 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
+ const base = `http://127.0.0.1:${server.address().port}/`;
+ 
+ const { chromium } = createRequire(import.meta.url)('playwright');
+-const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined });
++const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined,
++  args: process.env.T3932_LAYOUT_ONLY ? ['--disable-gpu', '--disable-software-rasterizer'] : [] });
+ try {
+   for (const [name, width, height] of [['desktop', 1280, 800], ['phone', 390, 780]]) {
+     const ctx = await browser.newContext({ viewport: { width, height } });
+@@ -274,6 +275,22 @@ try {
+     await p.click('.pc-seg [data-frame="face"]');
+     await p.waitForTimeout(200);
+     ok(await p.evaluate(() => { const d = t.calls.filter((c) => c.kind === 'draw' && c.w === 480).at(-1); return d.frame === 'face' && d.turn === 0; }), `${name}: the face zoom turns to the front`);
++    const portraitLayout = await p.evaluate(() => {
++      const stage = document.querySelector('.pc-stage'), canvas = document.querySelector('.pc-view'), tools = document.querySelector('.pc-stage-tools');
++      const rect = n => { const r = n.getBoundingClientRect(); return { left:r.left, top:r.top, right:r.right, bottom:r.bottom, width:r.width, height:r.height }; };
++      const css = getComputedStyle(canvas);
++      return { stage:rect(stage), canvas:rect(canvas), tools:rect(tools), computedCanvas:{width:css.width,height:css.height,alignSelf:css.alignSelf,aspectRatio:css.aspectRatio,maxWidth:css.maxWidth}, shellRows:getComputedStyle(document.querySelector('.pc-shell')).gridTemplateRows, stageRows:getComputedStyle(stage).gridTemplateRows,
++        layoutOnly:true, actorRendered:false, viewport:[innerWidth,innerHeight] };
++    });
++    if (name === 'phone') {
++      const {stage,canvas,tools} = portraitLayout;
++      ok(canvas.top >= stage.top && canvas.bottom <= tools.top && canvas.left >= stage.left && canvas.right <= stage.right,
++        `${name}: the entire face canvas fits above the view controls (${JSON.stringify(portraitLayout)})`);
++    }
++    if (process.env.T3932_LAYOUT_EVIDENCE) {
++      fs.mkdirSync(process.env.T3932_LAYOUT_EVIDENCE, { recursive:true });
++      fs.writeFileSync(path.join(process.env.T3932_LAYOUT_EVIDENCE, `${name}-layout.json`), JSON.stringify(portraitLayout,null,2)+'\n');
++    }
+     // Prepared face file: import does not apply; body mismatch refuses; preview is isolated;
+     // Use applies the ID only, and Remove restores the library and releases local URLs.
+     await p.click('.pc-tab[data-tab="face"]');
+@@ -300,6 +317,10 @@ try {
+     ok(flushed, `${name}: settle flushes and waits for a debounced post-choice portrait draw`);
+     ok(await p.evaluate(() => t.person.choice.photo_template?.length === 64 && !/blob:|nose_width|base64/.test(localStorage.getItem(t.person.catalog.storage_key))), `${name}: Use keeps the ID only in the visitor choice`);
+     ok(/25.5/.test(await p.textContent('.pc-panel')) && /Saved on this device/.test(await p.textContent('.pc-panel')), `${name}: reference age and cross-device storage are visible`);
++    if (name === 'phone') ok(await p.evaluate(() => {
++      const canvas=document.querySelector('.pc-view').getBoundingClientRect(),stage=document.querySelector('.pc-stage').getBoundingClientRect(),tools=document.querySelector('.pc-stage-tools').getBoundingClientRect();
++      return canvas.top >= stage.top && canvas.bottom <= tools.top && canvas.left >= stage.left && canvas.right <= stage.right;
++    }), `${name}: an imported face uses the same complete, unobscured canvas`);
+     const overflow = await p.evaluate(() => document.querySelector('.pc-panel').scrollWidth - document.querySelector('.pc-panel').clientWidth);
+     ok(overflow <= 0, `${name}: the prepared-face controls fit the panel (${overflow} px over)`);
+     if (process.env.T3932_EVIDENCE) {
+diff --git a/chicago/4d/tools/test_photo_template.mjs b/chicago/4d/tools/test_photo_template.mjs
+index b332bb7c3b..360ea79031 100644
+--- a/chicago/4d/tools/test_photo_template.mjs
++++ b/chicago/4d/tools/test_photo_template.mjs
+@@ -241,7 +241,7 @@ const browserInput = packagePath ? JSON.parse(fs.readFileSync(packagePath, 'utf8
+ const browserManifest = JSON.parse(browserInput.manifest);
+ let browser;
+ try {
+-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium', headless: true,
++  browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true,
+     args: ['--no-sandbox', '--disable-gpu'] });
+   const page = await browser.newPage(), errors = [];
+   page.on('pageerror', (e) => errors.push(e.message));
