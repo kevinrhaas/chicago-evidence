@@ -1,0 +1,16 @@
+--- /workspace/work/living-flora-r8-proof-selector-proposal-r1/baseline-verify_living_flora_data_cache_layout.py
++++ /workspace/work/living-flora-r8-proof-selector-proposal-r1/proposed-verify_living_flora_data_cache_layout.py
+@@ -147,7 +147,12 @@
+         native={'qualification':bound(p),'candidate':bound(pin),'kind':'Observed bound complete Native receipt; layout is not its qualifier'}
+         if ('execution_layout' in candidate or candidate.get('native_execution_root',str(R))!=str(R)
+                 or q.get('execution_root',str(R))!=str(R)):
+-            from living_flora_native_execution_post import verify
++            post_reader=Path(candidate['execution_post_verifier']['path']).resolve()
++            if post_reader==W/'living_flora_native_execution_post_r8.py':
++                from living_flora_native_execution_post_r8 import verify
++            else:
++                assert post_reader==W/'living_flora_native_execution_post.py'
++                from living_flora_native_execution_post import verify
+             assert candidate['primary_layout_scope']=='manual-checkout-only'
+             post=(W/active['native_execution_post']).resolve()
+             assert post.is_relative_to(W) and not post.is_relative_to(R) and not post.is_relative_to(W/'chicago-evidence')

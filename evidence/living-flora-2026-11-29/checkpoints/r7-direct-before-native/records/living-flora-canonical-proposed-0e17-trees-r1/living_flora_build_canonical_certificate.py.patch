@@ -1,0 +1,45 @@
+--- /workspace/work/living-flora-canonical-proposed-0e17-trees-r1/baseline-living_flora_build_canonical_certificate.py
++++ /workspace/work/living-flora-canonical-proposed-0e17-trees-r1/proposed-living_flora_build_canonical_certificate.py
+@@ -30,7 +30,8 @@
+     from living_flora_canonical_refresh import (
+         APPROVED_PROTOCOL, APPROVED_DRIVERS, APPROVED_DERIVATION_PROTOCOL,
+         DERIVATION_REQUIRED, SCHEMA, REPOSITORY, WORKFLOW, SCRIPT, LAP_SUBJECT,
+-        LIB, LIBDOC, COVERAGE, CHECK, FLORA_COMPOSITION, counts, verify)
++        LIB, LIBDOC, COVERAGE, CHECK, FLORA_COMPOSITION, TREES_COMPOSITION,
++        REVIEWED_DEV_PROTOCOL, approved_source_matches, derivation_requirements, counts, verify)
+ 
+     work, repo = Path(work).resolve(), Path(repo).resolve()
+     env = dict(os.environ)
+@@ -254,7 +255,7 @@
+                 data = blob(ref, name)
+                 sha = _sha(data)
+                 if approved and name in approved:
+-                    assert approved[name] == sha, ('Actual automation source changed: explicit review required', ref, name)
++                    assert approved_source_matches(approved, name, sha), ('Actual automation source changed: explicit review required', ref, name)
+                 if category == 'protocol':
+                     source = control['protocol_sources'][name]
+                     assert source['ref'] == ref and source['sha256'] == sha
+@@ -265,7 +266,9 @@
+ 
+         edge['protocol_sources'] = collect('protocol', checkout, set(APPROVED_PROTOCOL), APPROVED_PROTOCOL)
+         edge['driver_sources'] = collect('drivers', actual_base, set(APPROVED_DRIVERS), APPROVED_DRIVERS)
+-        edge['derivation_sources'] = collect('derivation', head, DERIVATION_REQUIRED, APPROVED_DERIVATION_PROTOCOL)
++        manifest_sha = _sha(blob(head, REVIEWED_DEV_PROTOCOL['manifest_path']))
++        required_derivation = derivation_requirements(manifest_sha)
++        edge['derivation_sources'] = collect('derivation', head, required_derivation, APPROVED_DERIVATION_PROTOCOL)
+         manifest = json.loads(blob(head, 'chicago/4d/tools/derived_manifest.json'))
+         owners = {}
+         for step in manifest['steps']:
+@@ -310,6 +313,12 @@
+                     and [v['sha256'] for v in (a, m, d, h)] == [FLORA_COMPOSITION[key] for key in (
+                         'base_sha256', 'manual_sha256', 'upstream_sha256', 'merged_sha256')]):
+                 row['classification'] = 'requires pinned reviewed flora disposal/own-wind standard three-way reproduction by pure verifier'
++            elif (name == TREES_COMPOSITION['path'] and manual_base == TREES_COMPOSITION['manual_base']
++                    and manual_tree == TREES_COMPOSITION['manual_tree'] and all((a, m, d, h))
++                    and [v['mode'] for v in (a, m, d, h)] == ['100644'] * 4
++                    and [v['sha256'] for v in (a, m, d, h)] == [TREES_COMPOSITION[key] for key in (
++                        'base_sha256', 'manual_sha256', 'upstream_sha256', 'expected_output_sha256')]):
++                row['classification'] = 'requires exact reviewed summer metadata/checkpoint callback composition and standard three-way by pure verifier'
+             elif name.endswith('.md'):
+                 row['classification'] = 'requires exact append-only or bounded STATUS prepend composition by pure verifier'
+                 if (d is None) != (a is None) or (d and a and d['sha256'] != a['sha256']) or not h or not m or h['sha256'] != m['sha256']:

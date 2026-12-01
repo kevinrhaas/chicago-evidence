@@ -1,0 +1,264 @@
+{
+  "schema": "living-flora-t0509-workbook-dependency-audit/v1",
+  "audited_utc": "2026-11-29T21:02:02.379248+00:00",
+  "scope": "Read-only static source/dependency inspection during ongoing original full rebuild; not a final-source or Native result",
+  "workbook": {
+    "path": "/workspace/work/living-flora/chicago/reference/resident-research/T-0509/T-0509_resident_research_working.xlsx",
+    "sha256": "82cb2440bad50f19445fa87d66d2f9b9d59d82d6dc6b96a9f3c993966a1cc879"
+  },
+  "workbook_bytes_observed": 24861,
+  "raw_workbook_hash_dependency_found": false,
+  "findings": [
+    {
+      "path": "chicago/4d/tools/complete_resident_research_pass_14.py",
+      "lines": "594-606",
+      "meaning": "Manifest step82 owns/writes working XLSX; --check rederives findings/source state, not raw workbook archive bytes."
+    },
+    {
+      "path": "chicago/4d/tools/synthesize_resident_research.py",
+      "lines": "49-50,320,525-545",
+      "meaning": "Resident research reads package CSVs. The separate openpyxl inventory reads only reference/census1840/validation workbooks and records semantic sheets/rows/headers; T0509 is outside its glob."
+    },
+    {
+      "path": "chicago/4d/tools/research_spend_ledger.py",
+      "lines": "40-55,232-236,1260",
+      "meaning": "Closed ledger reads JSON research units/rulings and semantic layer records, not XLSX bytes or hashes."
+    },
+    {
+      "path": "chicago/4d/tools/report_convergence_coverage.py",
+      "lines": "67-72,237",
+      "meaning": "Convergence joins resident/business JSON and location_reconciliation gzip rows; no XLSX reader or raw archive hash."
+    },
+    {
+      "path": "chicago/4d/tools/export_resident_research_package.py",
+      "lines": "450-477,534-547",
+      "meaning": "Manifest step205 package index reads CSV outcomes/dates and XLSX existence only; restoring an existing semantically equal XLSX changes none of these."
+    },
+    {
+      "path": "chicago/4d/tools/settle_family_cycle.py",
+      "lines": "101-105,218-225",
+      "meaning": "Its raw fingerprint covers app residents/reconstruction/research-residents plus Markdown, not chicago/reference/T0509."
+    },
+    {
+      "path": "chicago/4d/tools/rederive.mjs",
+      "lines": "455-476",
+      "meaning": "Tail fixed-point treeState uses throwaway Git index and stages only APP(chicago/4d); it is not a persisted raw-XLSX input digest in research gzip data."
+    }
+  ],
+  "manifest_positions": [
+    {
+      "manifest_step": 82,
+      "command": [
+        "python3",
+        "tools/complete_resident_research_pass_14.py"
+      ],
+      "reads": [],
+      "resolves": [
+        "chicago/4d/data/research/residents/pass_14_findings.json",
+        "chicago/reference/resident-research/T-0509/T-0509_resident_research_working.xlsx"
+      ]
+    },
+    {
+      "manifest_step": 101,
+      "command": [
+        "python3",
+        "tools/synthesize_resident_research.py"
+      ],
+      "reads": [],
+      "resolves": [
+        "chicago/4d/data/research/residents/synthesis_2026_09_02.json",
+        "chicago/4d/docs/RESEARCH/resident-household-synthesis-2026-09-02.md"
+      ]
+    },
+    {
+      "manifest_step": 119,
+      "command": [
+        "python3",
+        "tools/report_convergence_coverage.py",
+        "--build"
+      ],
+      "reads": [
+        "chicago/4d/data/research/location_reconciliation.json.gz"
+      ],
+      "resolves": [
+        "chicago/4d/data/research/convergence_coverage.json.gz",
+        "chicago/4d/docs/RESEARCH/convergence-coverage-2026-09.md"
+      ]
+    },
+    {
+      "manifest_step": 199,
+      "command": [
+        "python3",
+        "tools/measure_research_spend.py",
+        "--ledger-build"
+      ],
+      "reads": [],
+      "resolves": [
+        "chicago/4d/data/research/research_spend_ledger.json.gz",
+        "chicago/4d/docs/RESEARCH/research-spend-ledger-2026-09-15.md"
+      ]
+    },
+    {
+      "manifest_step": 204,
+      "command": [
+        "python3",
+        "tools/synthesize_resident_research.py",
+        "--shrink-baseline"
+      ],
+      "reads": [],
+      "resolves": []
+    },
+    {
+      "manifest_step": 205,
+      "command": [
+        "python3",
+        "tools/export_resident_research_package.py",
+        "--index"
+      ],
+      "reads": [],
+      "resolves": []
+    },
+    {
+      "manifest_step": 209,
+      "command": [
+        "python3",
+        "tools/rebuild_closing_set.py",
+        "--build"
+      ],
+      "reads": [],
+      "resolves": [
+        "chicago/4d/docs/RESEARCH/closing-convergence-2026-09.md"
+      ]
+    }
+  ],
+  "source_bindings": [
+    {
+      "path": "/workspace/work/living-flora/chicago/4d/tools/complete_resident_research_pass_14.py",
+      "sha256": "049813eb9a0ea0e8d83fe5cf08193f34bf06cc9989dc0cf7023e4adfc56170a6"
+    },
+    {
+      "path": "/workspace/work/living-flora/chicago/4d/tools/derived_manifest.json",
+      "sha256": "14c9c923989eca492a4c9fd4d77eb8a200c282b4e380113ef47426e1a0b9d7f1"
+    },
+    {
+      "path": "/workspace/work/living-flora/chicago/4d/tools/research_spend_ledger.py",
+      "sha256": "adc90095d95500ffd396c6c98c2f94286c9789267c879c2d39db6c2cb2939a5b"
+    },
+    {
+      "path": "/workspace/work/living-flora/chicago/4d/tools/measure_research_spend.py",
+      "sha256": "3a27c58960743358b16e59046a66c01bc32e5143805082d5baa887c41db60260"
+    },
+    {
+      "path": "/workspace/work/living-flora/chicago/4d/tools/report_convergence_coverage.py",
+      "sha256": "01dbc4741ccb516e20dfeacabbf4d2f7642945bb666cb4def3cbe3a702e02d16"
+    },
+    {
+      "path": "/workspace/work/living-flora/chicago/4d/tools/synthesize_resident_research.py",
+      "sha256": "12127bca46fedf519878c882543b7c80724eca75cdeb63a7254c4ff1bbac34cf"
+    },
+    {
+      "path": "/workspace/work/living-flora/chicago/4d/tools/export_resident_research_package.py",
+      "sha256": "eb3949d5da8444f940fe43a858093be539c4d708864d8e70c3332529893d3fb8"
+    },
+    {
+      "path": "/workspace/work/living-flora/chicago/4d/tools/rebuild_closing_set.py",
+      "sha256": "697858d257261287eaa91fd441d09144854c285d8f9d2d1a92309eef2cc3364d"
+    },
+    {
+      "path": "/workspace/work/living-flora/chicago/4d/tools/settle_family_cycle.py",
+      "sha256": "1b220bed6f199723245c0287d95a322702e09eb50348f689c57f1488045d5614"
+    },
+    {
+      "path": "/workspace/work/living-flora/chicago/4d/tools/rederive.mjs",
+      "sha256": "dfae0ca2dd6c4c07e009355230f1f60bb148a40b7edaac44fe808a91685a40fa"
+    },
+    {
+      "path": "/workspace/work/living-flora/chicago/4d/tools/compile_source_use.py",
+      "sha256": "bc60013a9a73e1d9450b1600f96c74c0cdedaa2aebf2a27a31047dc973af42e5"
+    }
+  ],
+  "observed_research_gzip_outputs": [
+    {
+      "path": "chicago/4d/data/research/convergence_coverage.json.gz",
+      "observed_sha256": "50756aeaa18bab687ecfbeffed4ec894689faaec68db67df0200281e2cbf0e55",
+      "matched_workbook_filename_or_raw_sha": []
+    },
+    {
+      "path": "chicago/4d/data/research/location_reconciliation.json.gz",
+      "observed_sha256": "dfc32b8f771e0ebbe5030bb3c4693e031e676eaeaff058d56ac0a76d773bc21e",
+      "matched_workbook_filename_or_raw_sha": []
+    },
+    {
+      "path": "chicago/4d/data/research/newberry_index/text/ocr/vol_04/pages_0001-0082.json.gz",
+      "observed_sha256": "a70d3bd9b046d8b2d4959bb483a77b442a1cf46d86120c177b25eb3355b0fae7",
+      "matched_workbook_filename_or_raw_sha": []
+    },
+    {
+      "path": "chicago/4d/data/research/newberry_index/text/ocr/vol_04/pages_0083-0164.json.gz",
+      "observed_sha256": "4e892a7f4485a1c9ef545bb2fa7e7364e29dde751dbb6f522f141aa269803a30",
+      "matched_workbook_filename_or_raw_sha": []
+    },
+    {
+      "path": "chicago/4d/data/research/newberry_index/text/ocr/vol_04/pages_0165-0246.json.gz",
+      "observed_sha256": "7fc846cac7b84c02a56b353f57ca8f8fe0f3c75264d8ccce1ee38c61e4b41369",
+      "matched_workbook_filename_or_raw_sha": []
+    },
+    {
+      "path": "chicago/4d/data/research/newberry_index/text/ocr/vol_04/pages_0247-0306.json.gz",
+      "observed_sha256": "cee67a99f6f11ddcb0d702589d7414d2a44855c3472332ede7e5252490f62b4a",
+      "matched_workbook_filename_or_raw_sha": []
+    },
+    {
+      "path": "chicago/4d/data/research/newberry_index/text/ocr/vol_04/pages_0307-0366.json.gz",
+      "observed_sha256": "d4f9110af16ca07c7f942f99972820f53e1726b7e0107c0a7ee7195fa9109dd9",
+      "matched_workbook_filename_or_raw_sha": []
+    },
+    {
+      "path": "chicago/4d/data/research/newberry_index/text/ocr/vol_04/pages_0367-0448.json.gz",
+      "observed_sha256": "0f37a68afc17f6589e8f07701bd95f7191ab044b18018b9cecfb24c21b58e592",
+      "matched_workbook_filename_or_raw_sha": []
+    },
+    {
+      "path": "chicago/4d/data/research/newberry_index/text/ocr/vol_04/pages_0449-0530.json.gz",
+      "observed_sha256": "f18eb08c77bc00d8fc21ff7a6f211da7dcff16c9c080e3d753438083ff6ae085",
+      "matched_workbook_filename_or_raw_sha": []
+    },
+    {
+      "path": "chicago/4d/data/research/newberry_index/text/ocr/vol_04/pages_0531-0612.json.gz",
+      "observed_sha256": "0ef8122f16daf91c40c01611bf3cf78c6103bbb9b1c28cf7bc689b3248710ab5",
+      "matched_workbook_filename_or_raw_sha": []
+    },
+    {
+      "path": "chicago/4d/data/research/newberry_index/text/ocr/vol_04/pages_0613-0694.json.gz",
+      "observed_sha256": "22d795537ad4adcba86ae0138a9fb514d067ba4986b66b627ceb0786ac47aa08",
+      "matched_workbook_filename_or_raw_sha": []
+    },
+    {
+      "path": "chicago/4d/data/research/newberry_index/text/ocr/vol_04/pages_0695-0770.json.gz",
+      "observed_sha256": "c876f98a85c62fe1c4a9f676662bab1eb5b95b95b87e096bd039da1b0d66fcb0",
+      "matched_workbook_filename_or_raw_sha": []
+    },
+    {
+      "path": "chicago/4d/data/research/newberry_index/text/ocr/vol_04/pages_0771-0846.json.gz",
+      "observed_sha256": "2fcfc81f2465f532c800a3151d93e1565fbb21ac706bce2686abcdc9717ddd3d",
+      "matched_workbook_filename_or_raw_sha": []
+    },
+    {
+      "path": "chicago/4d/data/research/newberry_index/text/ocr/vol_04/pages_0847-0918.json.gz",
+      "observed_sha256": "cc026923ebc52f08944cc13f163067aaa0a7cefa27024445e746aee65fc5d085",
+      "matched_workbook_filename_or_raw_sha": []
+    },
+    {
+      "path": "chicago/4d/data/research/research_spend_ledger.json.gz",
+      "observed_sha256": "6aa7435e57c028602a30b870ebe086be5c49ffa3bbce76012ce6475d0b350217",
+      "matched_workbook_filename_or_raw_sha": []
+    }
+  ],
+  "serialization_review": {
+    "path": "/workspace/work/living-flora-release-helper-review/20261129T171702218901Z/t0509-workbook-serialization-review.json",
+    "sha256": "43550b26b87e0c6f3720268981bbcae3f33d45188d552173e3488aa0d43c4dbd"
+  },
+  "assessment": "After the original full rebuild/tail finishes, preserve its emitted workbook and logs, reconfirm all XML infosets against exact Dev bytes, then restoring exact Dev workbook bytes has no identified raw-hash derived-output dependency to invalidate. No downstream research-gzip rebuild is indicated solely by this archive serialization restoration. Fresh unchanged original Native still qualifies the resulting frozen candidate. A later writer rerun may reproduce the serializer-format variant; do not relabel it as substantive research change.",
+  "mutations_or_tests_performed": false,
+  "qualification_claimed": false
+}

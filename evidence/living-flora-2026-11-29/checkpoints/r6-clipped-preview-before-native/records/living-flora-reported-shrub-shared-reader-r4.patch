@@ -1,0 +1,48 @@
+--- /workspace/work/living-flora-endgame-helper-revisions/reported-shrub-before-r4-20261129T213047467373Z/living_flora_reported_shrub_guard.py
++++ /workspace/work/living_flora_reported_shrub_guard.py
+@@ -292,7 +292,44 @@
+             assert row['date'] == image['observed_date'] == DATES[row['season']]
+             assert row['tier'] in TIERS and row['quiet']['front_distance_plan_stable'] is True
+             quiet = row['quiet']
+-            assert quiet['stats_before'] == quiet['stats_after']
++            # Only the documented cumulative renderer-entry counter is not
++            # placement state. Keep its raw values/presence/delta and compare
++            # every other stat; do not trust a pre-normalized receipt alone.
++            before_stats, after_stats = quiet['stats_before'], quiet['stats_after']
++            placement_before = json.loads(json.dumps(before_stats))
++            placement_after = json.loads(json.dumps(after_stats))
++            for placement in (placement_before, placement_after):
++                if 'grown' in placement:
++                    placement['grown'].pop('saved', None)
++            assert quiet['placement_stats_before'] == placement_before
++            assert quiet['placement_stats_after'] == placement_after
++            assert placement_before == placement_after
++            before_grown, after_grown = before_stats.get('grown', {}), after_stats.get('grown', {})
++            saved_before, saved_after = before_grown.get('saved'), after_grown.get('saved')
++            counter = quiet['cumulative_saved_entries']
++            assert counter['before'] == saved_before and counter['after'] == saved_after
++            assert counter['delta'] == (saved_after or 0) - (saved_before or 0)
++            before_present, after_present = 'saved' in before_grown, 'saved' in after_grown
++            raw_changes = []
++            if before_present != after_present or saved_before != saved_after:
++                change = {'path': 'grown.saved', 'before_present': before_present, 'after_present': after_present}
++                if before_present:
++                    change['before'] = saved_before
++                if after_present:
++                    change['after'] = saved_after
++                raw_changes.append(change)
++            assert quiet['raw_stats_changes'] == raw_changes
++            # Baseline is recorded after a quiet real draw. The only slot
++            # fields excluded from equality describe released CPU color arrays;
++            # every retained non-green-wood probe is still checked below.
++            plans = [[{k: v for k, v in slot.items() if k not in ('green_vertex_count', 'retained_color_vertices')}
++                      for slot in quiet[name]] for name in ('baseline_slots', 'verification_slots')]
++            assert plans[0] == plans[1] and not quiet['target_plan_changes']
++            assert quiet['verification_slots'] == row['visible_target_slots']
++            for retained in (*quiet['pre_quiet_slots'], *quiet['baseline_slots'], *quiet['verification_slots']):
++                if retained['batch'].endswith('-wood'):
++                    assert retained['green_vertex_count'] in (None, 0)
++                    assert retained['green_vertex_count'] is not None or retained['retained_color_vertices'] == 0
+             assert quiet['stats_before']['detail'] == row['tier'] and quiet['stats_before']['mode'] == row['season']
+             assert quiet['programs']['observed_pending'] == quiet['programs']['failed'] == 0
+             assert quiet['programs']['deferred_in_last_draw'] == quiet['programs']['shadow_held_in_last_draw'] == 0
