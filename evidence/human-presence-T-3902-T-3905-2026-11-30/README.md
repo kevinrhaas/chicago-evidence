@@ -44,3 +44,7 @@ PR #2546 merged into **DEV** at 2026-12-01T00:26:01Z (30 November, Chicago). Act
 CI tested provisional merge `8e0372201ae5d4b37b3e0e699f5edad5c3d1c248`, tree `cc727a3ca67424e49c622440d43de6d56815d9ab`. This is recorded separately from both the capture source and the final actual merge. `source-qualification.json` retains all three identities and the final check results.
 
 `check-published.log` is a read-only published/source consistency check on the fresh frozen publication, not a replacement for the native gate. The original prepared bundle's file counts and hashes are intentionally not reused as fresh evidence.
+
+## Live DEV verification
+
+The dedicated [DEV preview deployment](https://github.com/kevinrhaas/chicago-dev/actions/runs/46548094475) passed at 2026-12-01T00:58:45Z. A direct no-cache read at 01:00:17Z verified [the live build](https://dev.chicago.polecat.live/4d/dev/build.json) as `73f9f7477`, one commit after the #2546 merge. That intervening commit adds ground/lawn and Unreal web-slice changes; its human and driver files remain unchanged. The served `humans.js` SHA-256 exactly matches the captured source. `dev-live-verification.json` retains URLs, hashes and metadata. A successful older refresh dispatch had skipped deployment; the dedicated DEV workflow supplied the actual publication.
