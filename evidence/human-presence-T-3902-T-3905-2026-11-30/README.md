@@ -37,8 +37,10 @@ Root visual inspection recognizes the photographic likeness and period presentat
 
 ## Source qualification
 
-`source-qualification.json` is an intermediate observation until it explicitly records the final results. At initial publication, portable-human run [46518148060](https://github.com/kevinrhaas/chicago/actions/runs/46518148060) and moving-frame run [46518148084](https://github.com/kevinrhaas/chicago/actions/runs/46518148084) passed on head `76a1da9b`; native run [46518148516](https://github.com/kevinrhaas/chicago/actions/runs/46518148516) retained successful parts 1/3/4/6 with part 2 in progress and 5/7/8 queued. No final all-green or merged claim is implied.
+All required checks passed on source head `76a1da9b`: native run [46518148516](https://github.com/kevinrhaas/chicago/actions/runs/46518148516), all eight parts and aggregate (attempt 2); portable-human run [46518148060](https://github.com/kevinrhaas/chicago/actions/runs/46518148060), attempt 2; and moving-frame run [46518148084](https://github.com/kevinrhaas/chicago/actions/runs/46518148084), attempt 1. No override was used.
 
-CI's tested merge commit is `8e0372201ae5d4b37b3e0e699f5edad5c3d1c248`, tree `cc727a3ca67424e49c622440d43de6d56815d9ab`. Its human and driver files match the captured source; the six-file difference is sign-in/changelog integration. The final actual merge tree will be recorded separately, preserving concurrent dev work.
+PR #2546 merged into **DEV** at 2026-12-01T00:26:01Z (30 November, Chicago). Actual merge commit `d2ebc5ce25d8363e17ec773809690f6043651980`, tree `02385179a6b569ff5b37b9e57325b811bd4b0315`, has parents `1e6d6bb71ec562e90815101f2cbde5ae9bca7c63` and the reviewed source `76a1da9b`. The complete 24-file source-to-merge difference preserves concurrent sign-in, console, stream and changelog work; human and driver code, main.js, and human assets/data/tests are byte-equivalent to the captured source.
+
+CI tested provisional merge `8e0372201ae5d4b37b3e0e699f5edad5c3d1c248`, tree `cc727a3ca67424e49c622440d43de6d56815d9ab`. This is recorded separately from both the capture source and the final actual merge. `source-qualification.json` retains all three identities and the final check results.
 
 `check-published.log` is a read-only published/source consistency check on the fresh frozen publication, not a replacement for the native gate. The original prepared bundle's file counts and hashes are intentionally not reused as fresh evidence.
