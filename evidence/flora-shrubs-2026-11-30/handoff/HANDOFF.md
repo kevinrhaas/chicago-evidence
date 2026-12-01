@@ -15,6 +15,8 @@ Status: active delivery, begun 30 November 2026 in America/Chicago. This draft i
 - Dev merge and deployed preview verification: **pending**.
 - T-3930 is `review`, linked to PR #2588. A live `lap/pr-2588` lock protects the work; release after merge or an explicit handoff.
 
+Dev advanced at 04:58 UTC to `09a033b3a95ad321f1d1678504996e99871b1acd` (PR #2585). Its five changed files cover routing, travel, a frame spinner, a small main.js hook and its changelog entry; none overlaps this PR's nine files or changes the tree model. The saved `f6fa…` test build predates it. Preserve those upstream changes and use the normal Dev-sync/check process before merging; the existing results remain dated evidence of their recorded tree.
+
 ## What changed
 
 The two clipped globe arborvitae at 1824 Prairie exposed long branch arches around their foliage after the earlier opaque green body was removed. Supporting growth now stops and tapers inside the crown, child supporting branches start on retained wood, and small shrubs use shorter segments and finer radii. Retained outer clusters and irregular masked sprays fill cones, columns, globes and clear-stem standards.
@@ -38,7 +40,7 @@ Earlier flora PR #2500 / T-3866 is already merged at `fcb13d7fca6860d4a87c1417d9
 | Actual published walking-height review | Complete: 48 unique frames, two shrubs × four seasons × three tiers × desktop/phone; zero recorded renderer errors |
 | Same-pose before/after | Both shrubs, desktop Full summer; originals retained |
 | Full published release smoke on proposed merge | PENDING: all twenty original workflow dispatches accepted at `f6fa37421b…`; stages 1–15 at both viewports must actually pass. All twenty actual jobs were still unassigned at 05:10 UTC |
-| Supplementary local flora smoke | RUNNING on official CI Playwright 1.56.1 / Chromium 141; original stage filters and assertions |
+| Supplementary local flora smoke | PASS mobile stage 5: 30 passed / 0 failed, all detail tiers, zero page errors, 9m23s. Desktop stage 5 running; remaining planned sections unrun. Official CI Playwright 1.56.1 / Chromium 141; original assertions |
 | Original boot-payload budget on proposed merge | Incomplete: three original 90-second readiness waits timed out; no byte-budget verdict. Isolated diagnostic found the scene ready at 83.9 seconds, with no captured page, console or failed-request errors |
 | Final-head Native / moving-frame / upload CI | PENDING |
 | Dev merge, deployment, ticket settlement | PENDING |
@@ -50,6 +52,7 @@ Evidence repository: [flora session index](https://github.com/kevinrhaas/chicago
 - All sixteen correct-runtime Native transcripts/results: `native-complete`, commit `3bc8794110b1f9351e5afed1361b201186a1c00f`.
 - First integration, full preflight and recovery patch: `preflight-base4c`, commit `7d7cbe666289d6050d2baf4e8fc0abfd51e1997c`.
 - Latest integration: `preflight-latest/` contains the complete 1,503-step preflight, regeneration and final publication logs, source recovery patch and dispatch requests. No queued run is a pass.
+- Browser history: `browser-checkpoint/` contains the incomplete payload attempts, observer and snapshot, interrupted unfiltered crawl and complete twenty-run resume index. Supplementary completed smoke logs are in `local-flora-smoke/`.
 
 The earlier default-Node-24 attempt is retained as setup history and does not qualify Node 22. No assertion was relaxed. Old private 27/96/138-image plans were unrun historical plans; do not turn them into new release requirements or claim they passed. Use the project's existing checks and workflows.
 
@@ -79,7 +82,7 @@ Both full preflights and the final publication completed successfully. The publi
 
 The original boot-budget command exited 2 with `page.waitForFunction: Timeout 90000ms exceeded.` on system Chromium 154, official Chromium 141 alongside the crawl, and an isolated official-browser attempt. The last attempt used a logging-only external observer: it changed no source, browser options, assertion, timeout or verdict. The retained snapshot shows `api.ready: true`, `api.error: null`, first rendering/ready at about 83.9 seconds, all essential phases ended, and no captured page/console/request errors. The tool still timed out before measuring bytes. This does not establish a payload-budget breach or a pass; investigate its animation-frame polling and confirm on the original command in suitable conditions. Do not increase the timeout to label this green.
 
-Local focused runner: session `69938`, `local-flora-smoke.log`, with per-leg `local-pw156-<viewport>-stage-<n>.log` and `local-flora-smoke-results.json`. Planned order is stages 5, 14, 10, 11, each mobile then desktop. These supplement the complete remote gate. It stops starting legs near the wrap window; list only actual completed results in the final update.
+Local focused runner: session `69938`, `local-flora-smoke.log`, with per-leg `local-pw156-<viewport>-stage-<n>.log` and `local-flora-smoke-results.json`. Mobile stage 5 completed at 05:25 UTC: original footer `SMOKE PASS`, 17 staged checks + 13 always-on checks = 30 passed, 0 failed, zero page errors, both vendor checks. Desktop stage 5 is running. Planned order is stages 5, 14, 10, 11, each mobile then desktop. These supplement the complete remote gate. It stops starting legs near the wrap window; list only actual completed results in the final update.
 
 Source commit/push, ticket review write, app ticket refresh and publication are complete. Keep source and publication fixed during smoke. The separate ticket clone is `/workspace/chicago-tickets`; `CHICAGO_TICKETS_DIR` selects it. Ticket commands also mirror `tickets.json`, so perform any further writes after browser gates.
 
