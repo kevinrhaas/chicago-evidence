@@ -6,10 +6,10 @@ index 0000000000..049ab87563
 @@ -0,0 +1 @@
 +{"title":"Explore and furnish Places in four views","kind":"feature","items":["Open the scanned source, review tidying, preview the empty shell or restore furnishings.","Expand the Navigator to browse furniture photos and place pieces.","Download your edited room as a textured GLB."]}
 diff --git a/chicago/4d/docs/ROADMAP.md b/chicago/4d/docs/ROADMAP.md
-index aa750585d2..e1ed18aeeb 100644
+index c3b7180f91..0ab443c403 100644
 --- a/chicago/4d/docs/ROADMAP.md
 +++ b/chicago/4d/docs/ROADMAP.md
-@@ -26,6 +26,10 @@ Keep the visitor list and year entries available while Cloud Play loads. Include
+@@ -30,6 +30,10 @@ Keep the visitor list and year entries available while Cloud Play loads. Include
  
  Move the in-year sign-out control to Settings → You so visitors can find it beside their profile. Reuse the year's entry screen after sign-out and offer a retry if the session cannot be ended.
  
@@ -21,10 +21,10 @@ index aa750585d2..e1ed18aeeb 100644
  
  The first scan pilot walks the Wine Store through the existing Chicago 4D launcher and controls. The converter runs as a local or cloud CPU job. The owner confirmed public sharing of this sample, recorded in the Wine Store package metadata. Multi-floor routing can follow once the single-floor process is established. See [the import and preview instructions](PLACES.md).
 diff --git a/chicago/4d/docs/STATUS.md b/chicago/4d/docs/STATUS.md
-index 43c5d3f386..458c6d8786 100644
+index 8e84739629..a14801ceaf 100644
 --- a/chicago/4d/docs/STATUS.md
 +++ b/chicago/4d/docs/STATUS.md
-@@ -29,6 +29,14 @@ Cloud Play could replace successful Firestore reads with an earlier site view. T
+@@ -35,6 +35,14 @@ Cloud Play could replace successful Firestore reads with an earlier site view. T
  
  Settings → You shows the current account above the character editor in every year. Sign out returns to that year's sign-in screen after the session ends. If sign-out fails, the visitor can retry in place.
  
@@ -5962,10 +5962,10 @@ index 0000000000..2124dd5ad2
 +print(f'Blender round-trip passed with {len(meshes)} meshes, {len(images)} embedded textures and {len(plan.get("placements", []))} verified placements.')
 diff --git a/chicago/4d/tools/places/test_views.mjs b/chicago/4d/tools/places/test_views.mjs
 new file mode 100644
-index 0000000000..321b4026ce
+index 0000000000..bb0e15593d
 --- /dev/null
 +++ b/chicago/4d/tools/places/test_views.mjs
-@@ -0,0 +1,328 @@
+@@ -0,0 +1,356 @@
 +import assert from 'node:assert/strict';
 +import { createServer } from 'node:http';
 +import { createReadStream } from 'node:fs';
@@ -6072,6 +6072,14 @@ index 0000000000..321b4026ce
 +  for (const phone of (process.env.PLACES_VIEWPORT === 'phone' ? [true] : useFirefox || process.env.PLACES_VIEWPORT === 'desktop' ? [false] : [false,true])) {
 +    const viewport = phone ? {width:390,height:780} : {width:1280,height:800};
 +    const ctx = await browser.newContext({viewport,isMobile:phone,hasTouch:phone});
++    if (!phone) {
++      await ctx.addInitScript(() => {
++        const pad = { index: 0, id: 'Navigator fixture controller', mapping: 'standard', connected: true,
++          axes: [0,0,0,0], buttons: Array.from({length:17}, () => ({pressed:false,value:0})) };
++        Object.defineProperty(navigator, 'getGamepads', {value: () => [pad]});
++        window.setNavigatorPadA = pressed => { pad.buttons[0] = {pressed,value:Number(pressed)}; };
++      });
++    }
 +    for (const [slug,title] of [['wine-store','Wine Store'],['aon-lobby','Aon Lobby']]) {
 +      const page = await ctx.newPage();
 +      const errors = [];
@@ -6112,8 +6120,15 @@ index 0000000000..321b4026ce
 +        await width.focus();
 +        await page.keyboard.press('Enter');
 +        assert.notEqual(await width.getAttribute('aria-expanded'), before);
-+        await width.press('Enter');
-+        assert.equal(await width.getAttribute('aria-expanded'), before);
++        await page.evaluate(() => window.setNavigatorPadA(true));
++        try {
++          await page.waitForFunction(expected =>
++            document.querySelector('.place-width')?.getAttribute('aria-expanded') === expected, before);
++        } finally {
++          await page.evaluate(() => window.setNavigatorPadA(false));
++        }
++        assert.equal(await page.evaluate(() => document.documentElement.dataset.input), 'gamepad');
++        assert(await width.evaluate(button => button === document.activeElement));
 +        assert.equal(await page.evaluate(() => document.pointerLockElement), null);
 +        await settle();
 +        const point = await page.evaluate(() => {
@@ -6261,6 +6276,19 @@ index 0000000000..321b4026ce
 +      assert.equal(await mode('Scanned').getAttribute('aria-pressed'),'true');
 +      await press(mode('Restored'));
 +      await settle();
++      if (!phone) {
++        await press(panel.locator('[data-action="replay"]'));
++        const replay = page.getByRole('dialog', {name:'Cleanup replay'});
++        await replay.waitFor();
++        const bounds = await replay.boundingBox();
++        const outside = {x:viewport.width-16,y:16};
++        assert(bounds && (outside.x > bounds.x+bounds.width || outside.y < bounds.y));
++        await page.mouse.click(outside.x,outside.y);
++        assert(await replay.isVisible());
++        assert.equal(await page.evaluate(() => document.pointerLockElement), null);
++        await replay.locator('[data-action="close"]').click();
++        await settle();
++      }
 +      const after = await download(panel.getByRole('button',{name:'Download edit plan'}));
 +      assert.deepEqual(JSON.parse(await readFile(await after.path(),'utf8')),plan,'the same edited layout survives reload');
 +      if (!phone && slug === 'wine-store') {
