@@ -1336,10 +1336,10 @@ index 0000000000..d76de7bd8f
 +The checked-in launcher Places configuration leaves private imports disabled. The launcher accepts waitlist requests in that configuration. File selection opens only after the approved account receives a positive service readiness response. A hosted trial requires an approved CPU host with private durable storage, a restricted worker identity and network isolation, a private route from the starter to the CPU service, and a dev-only switch of `privateImportsEnabled` in `renderers/web/portal/places-import-config.js`. The launcher uses its existing `streamStarter` address. Set `PLACES_CPU_ORIGIN` on the starter to the fixed private HTTPS origin (or loopback for a co-located service). Only the starter needs to be browser-accessible. Test with real Firebase accounts before enabling access. The existing starter deployment packages only its Node streaming service and creates GPU machines for play sessions. The gateway forwards the bearer token only to that configured origin. The companion shares the starter’s authorization code and has no machine allocation, budget mutation or public catalog route. The synthetic verification does not establish capacity for full-size field scans. Applying reviewed geometry edits and exporting cleaned models are subsequent work.
 diff --git a/chicago/4d/tools/places/private/check_dev.sh b/chicago/4d/tools/places/private/check_dev.sh
 new file mode 100755
-index 0000000000..68e821364f
+index 0000000000..9461b08fda
 --- /dev/null
 +++ b/chicago/4d/tools/places/private/check_dev.sh
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,46 @@
 +#!/usr/bin/env bash
 +# Rehearse the candidate against a fresh local Firestore database, a private CPU
 +# worker and fixture identities. Requires the published site and the emulator JAR.
@@ -1381,7 +1381,10 @@ index 0000000000..68e821364f
 +done
 +curl --silent --show-error --max-time 2 --output /dev/null "http://$FIRESTORE_EMULATOR_HOST/"
 +node tools/test_launch_rights_emulator.mjs
-+PLACES_PUBLISHED_SITE="$(cd ../../site/4d && pwd)" node tools/places/private/test_import.mjs
++export PLACES_PUBLISHED_SITE="$(cd ../../site/4d && pwd)"
++for viewport in desktop phone; do
++  PLACES_TEST_VIEWPORT="$viewport" node tools/places/private/test_import.mjs
++done
 +node tools/places/private/test_visits.mjs
 diff --git a/chicago/4d/tools/places/private/fixture_accounts.mjs b/chicago/4d/tools/places/private/fixture_accounts.mjs
 new file mode 100644
@@ -1636,10 +1639,10 @@ index 0000000000..b36877817f
 +                bundle.writestr(name, data)
 diff --git a/chicago/4d/tools/places/private/test_import.mjs b/chicago/4d/tools/places/private/test_import.mjs
 new file mode 100644
-index 0000000000..ce69f94226
+index 0000000000..49e121767b
 --- /dev/null
 +++ b/chicago/4d/tools/places/private/test_import.mjs
-@@ -0,0 +1,276 @@
+@@ -0,0 +1,282 @@
 +/** Browser and private API integration, offline, with two test identities and real CPU conversion. */
 +import assert from 'node:assert/strict';
 +import { generateKeyPairSync, sign } from 'node:crypto';
@@ -1772,7 +1775,11 @@ index 0000000000..ce69f94226
 +  }
 +  browser = await playwright.chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined,
 +    args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
-+  const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
++  const phone = process.env.PLACES_TEST_VIEWPORT === 'phone';
++  const context = await browser.newContext(phone
++    ? { viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true }
++    : { viewport: { width: 1280, height: 800 } });
++  const activate = control => phone ? control.tap() : control.click();
 +  const page = await context.newPage();
 +  let enabled = false;
 +  const identities = Object.fromEntries(['alice', 'admin'].map(uid => [uid, { uid, email: emailOf(uid), token: signedToken(uid) }]));
@@ -1789,12 +1796,13 @@ index 0000000000..ce69f94226
 +      export const gateMode=()=>'on'; export const recordSignedInVisitor=()=>{};
 +      export const signedInUser=async()=>({account:account()});
 +      export const signInGate=async()=>{sessionStorage.fixtureUid='alice';return {account:account()}};`}));
-+  page.on('pageerror', err => console.error('Launcher error:', err.message));
++  const pageErrors = [];
++  context.on('weberror', event => pageErrors.push(event.error().message));
 +  const posts = [];
 +  page.on('request', req => { if (req.url() === base && req.method() === 'POST') posts.push(req); });
 +  await page.goto(origin + '/4d/places/');
 +  const join = page.getByRole('button', {name:'Join the import waitlist'});
-+  await join.click();
++  await activate(join);
 +  await page.getByRole('button', {name:'Import request pending'}).waitFor().catch(async error => {
 +    console.error('Invitation state:', await page.locator('#import-open').textContent(), await page.locator('#import-invitation').textContent()); throw error;
 +  });
@@ -1809,8 +1817,8 @@ index 0000000000..ce69f94226
 +  const adminPage = await context.newPage();
 +  await adminPage.addInitScript(() => { sessionStorage.fixtureUid = 'admin'; });
 +  await adminPage.goto(origin + '/4d/places/');
-+  await adminPage.locator('#admin-open').click();
-+  await adminPage.getByRole('button', {name:'Approve import'}).click();
++  await activate(adminPage.locator('#admin-open'));
++  await activate(adminPage.getByRole('button', {name:'Approve import'}));
 +  await adminPage.getByText('No pending import requests.').waitFor();
 +  await adminPage.close();
 +  await page.reload();
@@ -1822,7 +1830,7 @@ index 0000000000..ce69f94226
 +  assert.equal(auditDb.prepare('SELECT count(*) AS n FROM places').get().n, 0, 'rejected files allocate no job');
 +  assert.deepEqual((await (await fetch(base, {headers:headers('alice')})).json()).places, []);
 +  enabled = true; await page.reload();
-+  await page.getByRole('button', {name:'Import Model',exact:true}).click();
++  await activate(page.getByRole('button', {name:'Import Model',exact:true}));
 +  await page.locator('#places-import[open]').waitFor();
 +  const pick = page.locator('#import-archive'), start = page.locator('#import-start');
 +  await pick.setInputFiles({ name:'bad.zip', mimeType:'application/zip', buffer: Buffer.from('bad zip') });
@@ -1836,12 +1844,12 @@ index 0000000000..ce69f94226
 +  await page.locator('#import-license').fill('Original synthetic test fixture');
 +  await page.waitForFunction(() => !document.querySelector('#import-start').disabled);
 +  assert.equal(posts.length, 0);
-+  await start.click();
++  await activate(start);
 +  await page.locator('#import-render canvas').waitFor({timeout:125000});
 +  await page.locator('#import-fragment').selectOption({index:1});
 +  await page.locator('#import-flag').check();
 +  await page.locator('#import-angle').fill('120');
-+  await page.locator('#import-save').click();
++  await activate(page.locator('#import-save'));
 +  await page.waitForFunction(() => document.querySelector('#import-status').textContent.includes('Saved to your private library'));
 +  if (process.env.PLACES_SCREENSHOT) await page.locator('#import-review').screenshot({path:process.env.PLACES_SCREENSHOT});
 +  const list = async (token, url = base) => (await (await fetch(url, {headers:headers(token)})).json()).places;
@@ -1872,7 +1880,7 @@ index 0000000000..ce69f94226
 +  await page.locator('#import-close').click();
 +  await page.setViewportSize({ width: 390, height: 780 });
 +  await page.goto(origin + '/places/'); await page.waitForFunction(() => document.querySelector('#account-label').textContent.includes('alice'));
-+  await page.getByRole('button', {name:'Import Model',exact:true}).click();
++  await activate(page.getByRole('button', {name:'Import Model',exact:true}));
 +  await page.getByRole('button',{name:'cedar · saved'}).click();
 +  await page.locator('#import-render canvas').waitFor();
 +  await page.locator('#import-fragment').selectOption(saved.flags[0]);
@@ -1911,7 +1919,8 @@ index 0000000000..ce69f94226
 +  api = await makeService(); const afterRestart = await listen(api);
 +  assert.equal((await list('alice',afterRestart+'/places'))[0].id,saved.id);
 +  assert.deepEqual(await list('bob',afterRestart+'/places'),[]);
-+  console.log('Both Places doors passed. Invalid files sent zero POSTs. Real import: 14 triangles, five original textures, ' + saved.inventory.candidates.length
++  assert.deepEqual(pageErrors, []);
++  console.log((phone ? 'Phone' : 'Desktop') + ': both Places doors passed. Invalid files sent zero POSTs. Real import: 14 triangles, five original textures, ' + saved.inventory.candidates.length
 +    + ' fragment candidates, one persisted review flag. Independent second import, owner isolation, retry, restart, public catalog and historical source checks passed.');
 +} finally {
 +  await browser?.close(); starter?.kill(); api?.close(); web?.close(); await rm(root,{recursive:true,force:true});
