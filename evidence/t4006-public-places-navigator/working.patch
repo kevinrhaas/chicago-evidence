@@ -1,3 +1,10 @@
+diff --git a/chicago/4d/changelog.d/T-4006.json b/chicago/4d/changelog.d/T-4006.json
+new file mode 100644
+index 0000000000..049ab87563
+--- /dev/null
++++ b/chicago/4d/changelog.d/T-4006.json
+@@ -0,0 +1 @@
++{"title":"Explore and furnish Places in four views","kind":"feature","items":["Open the scanned source, review tidying, preview the empty shell or restore furnishings.","Expand the Navigator to browse furniture photos and place pieces.","Download your edited room as a textured GLB."]}
 diff --git a/chicago/4d/places/furniture/armchair.webp b/chicago/4d/places/furniture/armchair.webp
 new file mode 100644
 index 0000000000000000000000000000000000000000..0c56c42eedda08503e62f161f19be70c44065fd2
@@ -465,7 +472,7 @@ index 2b202b0884..afb5a661fc 100644
 +  html[data-places="viewer"] .navigator[data-detent="dock"]:has(.place-mode-rail) { height: calc(94px + env(safe-area-inset-bottom)); }
 +}
 diff --git a/chicago/4d/renderers/web/js/places-cleanup-editor.js b/chicago/4d/renderers/web/js/places-cleanup-editor.js
-index 82554affd0..b0b34e1650 100644
+index 82554affd0..068943c42b 100644
 --- a/chicago/4d/renderers/web/js/places-cleanup-editor.js
 +++ b/chicago/4d/renderers/web/js/places-cleanup-editor.js
 @@ -53,7 +53,7 @@ const copy = LANG === 'es' ? {
@@ -564,7 +571,7 @@ index 82554affd0..b0b34e1650 100644
  
    function edited(change, { persist = true, repaint = true, focus = false, message = '' } = {}) {
 -    if (!reviewOpen || view !== 'tidied' || transform || emptying) return;
-+    if (!reviewOpen || view !== 'restored' || transform || emptying) return;
++    if (!reviewOpen || view !== 'restored' || exporting || transform || emptying) return;
      const before = snapshot();
      change();
      if (!remember(before, persist)) return;
@@ -730,12 +737,16 @@ index 82554affd0..b0b34e1650 100644
        }
  
        paintArrangements = (selection = arrangements.value) => {
-@@ -895,26 +942,34 @@ export function createCleanupEditor({
+@@ -895,26 +942,38 @@ export function createCleanupEditor({
        };
  
        paintPanel = () => {
 -        workspace.setAttribute('aria-busy', String(pending));
 +        workspace.setAttribute('aria-busy', String(pending || exporting));
++        // Freeze the exported arrangement while materials are being encoded.
++        for (const child of workspace.children) {
++          if (!child.hasAttribute('data-model-export')) child.inert = exporting;
++        }
 +        workspace.dataset.mode = view;
 +        workspace.dataset.kind = kind;
 +        level.value = tidyLevel;
@@ -771,7 +782,7 @@ index 82554affd0..b0b34e1650 100644
          position.disabled = hide.disabled = !editable || removed;
          resetPosition.disabled = !editable || !(move.some(Boolean) || degrees);
          resetFinish.disabled = !editable || !patchesFor(selectedId).some((id) => draft.finishes.has(id));
-@@ -934,6 +989,20 @@ export function createCleanupEditor({
+@@ -934,6 +993,20 @@ export function createCleanupEditor({
          if (routeFeedback.textContent !== routeMessage) routeFeedback.textContent = routeMessage;
          paintList();
        };
@@ -792,7 +803,7 @@ index 82554affd0..b0b34e1650 100644
        chooseItem = (id, focus, { preview = true, browseFurniture = false } = {}) => {
          if (emptying) return;
          const nextKind = library.has(id) ? 'library' : browseFurniture ? 'furniture' : isSurface(id) ? 'surfaces' : 'objects';
-@@ -954,6 +1023,7 @@ export function createCleanupEditor({
+@@ -954,6 +1027,7 @@ export function createCleanupEditor({
          const next = event.target.closest('button[data-kind]')?.dataset.kind;
          if (!next || next === kind || transform || emptying) return;
          kind = next;
@@ -800,7 +811,7 @@ index 82554affd0..b0b34e1650 100644
          selectedId = null;
          search.value = '';
          paintKind();
-@@ -1003,7 +1073,11 @@ export function createCleanupEditor({
+@@ -1003,7 +1077,11 @@ export function createCleanupEditor({
          else search.focus();
        });
  
@@ -813,7 +824,7 @@ index 82554affd0..b0b34e1650 100644
        snap.addEventListener('change', () => { snapping = snap.checked; });
        const numeric = [...offsets, rotation];
        for (const input of numeric) {
-@@ -1060,7 +1134,7 @@ export function createCleanupEditor({
+@@ -1060,7 +1138,7 @@ export function createCleanupEditor({
        arrangements.addEventListener('change', paintArrangementActions);
        saveForm.addEventListener('submit', (event) => {
          event.preventDefault();
@@ -822,7 +833,7 @@ index 82554affd0..b0b34e1650 100644
          const name = arrangementName.value.trim();
          if (!name || name.length > nameLimit) return;
          const saved = draft.arrangements();
-@@ -1084,7 +1158,7 @@ export function createCleanupEditor({
+@@ -1084,7 +1162,7 @@ export function createCleanupEditor({
            return;
          }
          edited(() => restore({ plan: saved, hidden: [] }));
@@ -831,7 +842,7 @@ index 82554affd0..b0b34e1650 100644
          arrangementFeedback.textContent = copy.arrangementLoaded;
        });
        deleteArrangement.addEventListener('click', () => {
-@@ -1101,11 +1175,11 @@ export function createCleanupEditor({
+@@ -1101,11 +1179,11 @@ export function createCleanupEditor({
          arrangementFeedback.textContent = copy.arrangementDeleted;
        });
  
@@ -845,7 +856,7 @@ index 82554affd0..b0b34e1650 100644
        emptyRoomButton.addEventListener('click', () => { void emptyRoom(); });
        walk.addEventListener('click', () => { void toggleWalk(); });
        undoButton.addEventListener('click', undo);
-@@ -1121,8 +1195,29 @@ export function createCleanupEditor({
+@@ -1121,8 +1199,29 @@ export function createCleanupEditor({
          film.showModal();
          void present({ filmPreview: true });
        });
@@ -876,7 +887,7 @@ index 82554affd0..b0b34e1650 100644
          const data = new Blob([JSON.stringify(draft.plan(), null, 2) + '\n'], { type: 'application/json' });
          const url = URL.createObjectURL(data);
          const link = document.createElement('a');
-@@ -1141,11 +1236,18 @@ export function createCleanupEditor({
+@@ -1141,11 +1240,18 @@ export function createCleanupEditor({
    };
  
    return {
@@ -897,20 +908,45 @@ index 82554affd0..b0b34e1650 100644
      undo,
      select(id) {
        if (!reviewOpen || film.open || walking || transform || emptying || !itemFor(id)) return false;
-@@ -1155,7 +1257,7 @@ export function createCleanupEditor({
+@@ -1155,7 +1261,7 @@ export function createCleanupEditor({
      beginTransform(id) {
        const absolute = draft.placements.has(id);
        const scanned = draft.decisions.has(id) && draft.decisions.get(id) !== 'remove';
 -      if (!reviewOpen || !ready || pending || film.open || transform || emptying || walking || view !== 'tidied'
-+      if (!reviewOpen || !ready || pending || film.open || transform || emptying || walking || view !== 'restored'
++      if (!reviewOpen || !ready || pending || exporting || film.open || transform || emptying || walking || view !== 'restored'
            || (!absolute && !scanned) || hidden.has(id)) return null;
        const initial = draft.transformFor(id);
        transform = { id, before: snapshot(), initial };
 diff --git a/chicago/4d/renderers/web/js/places-cleanup-view.js b/chicago/4d/renderers/web/js/places-cleanup-view.js
-index ceeb3883d0..3f3a566508 100644
+index ceeb3883d0..0f91019a0a 100644
 --- a/chicago/4d/renderers/web/js/places-cleanup-view.js
 +++ b/chicago/4d/renderers/web/js/places-cleanup-view.js
-@@ -341,6 +341,12 @@ export function createCleanupView({
+@@ -105,6 +105,7 @@ export function createCleanupView({
+   record, refinedScene, world, loadOriginal, capturePose, restorePose, showEntry, showObject, redraw,
+   previewLayout = () => unavailableLayout, useDraftFloor = () => {}, furniture, furnitureCatalog = [],
+   shellHeight = () => Infinity, suggestFurniture = () => null,
++  onSourceReady = () => {}, scannedHidden = () => [],
+ }) {
+   const review = record.cleanupReview;
+   if (!review?.objects.length) return null;
+@@ -266,6 +267,7 @@ export function createCleanupView({
+         return;
+       }
+       source = { scene, layers };
++      onSourceReady(scene);
+       world.add(scene);
+     }).finally(() => { pending = null; });
+     return pending;
+@@ -328,7 +330,7 @@ export function createCleanupView({
+     return begin(plan, (edits) => {
+       mode = 'review';
+       player.pause();
+-      const hidden = new Set(empty ? refined.objects.keys() : hiddenIds);
++      const hidden = new Set(empty ? refined.objects.keys() : original ? scannedHidden() : hiddenIds);
+       const showFurniture = !original && !empty;
+       present(edits.decisions, edits, { original, hidden, showFurniture });
+       if (original) routeStatus = unavailableLayout;
+@@ -341,6 +343,12 @@ export function createCleanupView({
  
    return {
      get active() { return loading || !!mode; },
@@ -955,7 +991,7 @@ index 4fd666764c..349ce6e843 100644
      canvas.setPointerCapture(event.pointerId);
 diff --git a/chicago/4d/renderers/web/js/places-export.js b/chicago/4d/renderers/web/js/places-export.js
 new file mode 100644
-index 0000000000..019b205bea
+index 0000000000..e35b0c3d73
 --- /dev/null
 +++ b/chicago/4d/renderers/web/js/places-export.js
 @@ -0,0 +1,53 @@
@@ -973,7 +1009,7 @@ index 0000000000..019b205bea
 +  for (const name of ['placeObject', 'placeSurface']) {
 +    if (typeof node.userData[name] === 'string') copy.userData[name] = node.userData[name];
 +  }
-+  node.updateMatrix();
++  if (node.matrixAutoUpdate) node.updateMatrix();
 +  copy.matrixAutoUpdate = false;
 +  copy.matrix.copy(node.matrix);
 +  for (const child of node.children) {
@@ -991,9 +1027,9 @@ index 0000000000..019b205bea
 +    sourceSha256: record.source.sha256, furniture: catalog.filter(p => used.has(p.id))
 +      .map(p => ({id:p.id, credit:p.provenance.credit, license:p.provenance.license, sha256:p.sha256}))};
 +  for (const root of roots) {
++    root.updateWorldMatrix(true, false);
 +    const copy = copyVisible(root);
 +    if (!copy) continue;
-+    root.updateWorldMatrix(true, false);
 +    copy.matrix.copy(root.matrixWorld); room.add(copy);
 +  }
 +  if (!room.children.length) throw new Error('There are no visible room meshes to export.');
@@ -1086,8 +1122,53 @@ index 0000000000..bcd482710a
 +  select('original'); updateSize();
 +  return { select, library() { size(preference !== 'compact'); } };
 +}
+diff --git a/chicago/4d/renderers/web/js/places-objects.js b/chicago/4d/renderers/web/js/places-objects.js
+index 1c1a488be5..ca4253f3d6 100644
+--- a/chicago/4d/renderers/web/js/places-objects.js
++++ b/chicago/4d/renderers/web/js/places-objects.js
+@@ -25,10 +25,15 @@ export function inspectObjects(entries, model, camera, { slug, prepare, inspecte
+   if (!entries?.length) return null;
+   const objects = new Map(entries.map((entry) => [entry.id, { entry, nodes: [] }]));
+   const storageKey = `chicago4d.places.objects.v1.${slug}`;
+-  model.traverse((node) => {
+-    objects.get(node.userData.placeObject)?.nodes.push({ node, visible: node.visible });
+-  });
+-  for (const [id, object] of objects) if (!object.nodes.length) throw new Error('Missing place object ' + id);
++  function indexModel(root) {
++    model = root;
++    for (const object of objects.values()) object.nodes = [];
++    model.traverse((node) => {
++      objects.get(node.userData.placeObject)?.nodes.push({ node, visible: node.visible });
++    });
++    for (const [id, object] of objects) if (!object.nodes.length) throw new Error('Missing place object ' + id);
++  }
++  indexModel(model);
+ 
+   const dialog = document.createElement('dialog');
+   dialog.id = 'place-object-card';
+@@ -145,6 +150,7 @@ export function inspectObjects(entries, model, camera, { slug, prepare, inspecte
+   }
+ 
+   function open(point) {
++    refreshRayTargets();
+     camera.updateMatrixWorld();
+     ray.far = INSPECTION_DISTANCE_M;
+     ray.setFromCamera(point || center, camera);
+@@ -233,5 +239,11 @@ export function inspectObjects(entries, model, camera, { slug, prepare, inspecte
+     },
+   };
+ 
+-  return { app, open, canSee, get active() { return dialog.open; } };
++  return { app, open, canSee,
++    useScannedModel(root) {
++      if (root !== model) indexModel(root);
++      refreshRayTargets();
++    },
++    get hiddenIds() { return [...overrides.keys()]; },
++    get active() { return dialog.open; } };
+ }
 diff --git a/chicago/4d/renderers/web/js/places-viewer.js b/chicago/4d/renderers/web/js/places-viewer.js
-index 996b1ceda6..4f556cbe5d 100644
+index 996b1ceda6..f0db90115d 100644
 --- a/chicago/4d/renderers/web/js/places-viewer.js
 +++ b/chicago/4d/renderers/web/js/places-viewer.js
 @@ -3,6 +3,7 @@ import * as THREE from 'three';
@@ -1135,7 +1216,16 @@ index 996b1ceda6..4f556cbe5d 100644
    });
    canvas.addEventListener('webglcontextlost', () => {
      started = false;
-@@ -566,7 +579,8 @@ async function boot() {
+@@ -540,6 +553,8 @@ async function boot() {
+     loadModel: (piece) => loadFurnitureModel(loader, piece, catalogURL),
+   }) : null;
+   cleanup = createCleanupView({ record, refinedScene: gltf.scene, world,
++    onSourceReady: scene => inspection?.useScannedModel(scene),
++    scannedHidden: () => inspection?.hiddenIds || [],
+     loadOriginal: async (file) => (await loadPlaceModel(loader, file, url, config.dataset.reviewBase,
+       record.cleanupReview.parts ?? record.modelIntegrity?.[file])).scene,
+     capturePose: () => ({ local_e: walker.state.e, local_n: walker.state.n,
+@@ -566,7 +581,8 @@ async function boot() {
    // Editor draft restoration needs the declared catalog to preserve saved placements.
    if (cleanup && !catalogUnavailable) {
      cleanupEditor = createCleanupEditor({
@@ -1145,7 +1235,7 @@ index 996b1ceda6..4f556cbe5d 100644
          intent.clear();
          if (document.pointerLockElement) document.exitPointerLock();
        },
-@@ -579,7 +593,10 @@ async function boot() {
+@@ -579,7 +595,10 @@ async function boot() {
      });
      apps.push(cleanupEditor.app);
      navigatorUi.register(cleanupEditor.app);
@@ -1157,7 +1247,7 @@ index 996b1ceda6..4f556cbe5d 100644
    }
    renderer.render(world, camera);
    if (gl.isContextLost()) return;
-@@ -609,6 +626,7 @@ async function boot() {
+@@ -609,6 +628,7 @@ async function boot() {
      started = true;
      backends.activate(coarse ? touch : mouse);
      canvas.focus({ preventScroll: true });
@@ -1165,7 +1255,7 @@ index 996b1ceda6..4f556cbe5d 100644
      if (withTour) tour.start();
      if (!coarse && !mouse.dragLook && backends.active === mouse) mouse.lock();
      if (editStatus) hud.say(editStatus, 7000);
-@@ -625,7 +643,7 @@ async function boot() {
+@@ -625,7 +645,7 @@ async function boot() {
      cleanup?.advance(dt);
      backends.active?.update(dt);
      const inspect = intent.takeInteract();
@@ -5177,7 +5267,7 @@ index 7babf1da2c..03f54c30d2 100644
      (target / "catalog.json").write_text(json.dumps({"version": 1, "pieces": entries},
                                                     ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 diff --git a/chicago/4d/tools/places/check_published_browser.mjs b/chicago/4d/tools/places/check_published_browser.mjs
-index 4544ef6a18..c9ed74e11e 100644
+index 4544ef6a18..fc535be229 100644
 --- a/chicago/4d/tools/places/check_published_browser.mjs
 +++ b/chicago/4d/tools/places/check_published_browser.mjs
 @@ -1,6 +1,6 @@
@@ -5271,12 +5361,196 @@ index 4544ef6a18..c9ed74e11e 100644
  const cameraPose = (page) => page.evaluate(() => {
    const { walker, hud } = window.__chicago4d;
    return [walker.enu.e, walker.enu.n, walker.bearingDeg, walker.state.pitch, hud.settings.fov];
+@@ -197,9 +121,13 @@ async function observeScene(page) {
+   });
+ }
+ 
++function placeMode(page, label) {
++  return page.getByRole('navigation', { name: 'Place views' }).getByRole('button', { name: label, exact: true });
++}
++
+ async function exportDraft(page, editor) {
+   const downloaded = page.waitForEvent('download');
+-  await editor.getByRole('button', { name: 'Export plan' }).click();
++  await editor.getByRole('button', { name: 'Download edit plan' }).click();
+   return JSON.parse(readFileSync(await (await downloaded).path(), 'utf8'));
+ }
+ 
+@@ -222,7 +150,7 @@ async function checkSharedFurniture(page, { comparison = false } = {}) {
+   await button('Shared library').click();
+   await editor.getByLabel('Category', { exact: true }).selectOption('Tables');
+   await editor.getByRole('searchbox', { name: 'Find library furniture' }).fill('cafe');
+-  await button('Café table').click();
++  await editor.locator('.place-gallery-item .nav-choice').filter({hasText:'Café table'}).click();
+   const model = page.waitForResponse((response) => response.ok() && isFurniture(response.url()));
+   await button('Add to room').click();
+   assert.match((await model).url(), /\/cafe-table\.glb$/);
+@@ -267,14 +195,22 @@ async function checkSharedFurniture(page, { comparison = false } = {}) {
+       return response.json();
+     });
+     assert.equal(demo.placements.length, 7);
+-    for (const [label, count] of [['Compare with scan', 0], ['Restored', 0], ['Empty', 0],
+-      ['Refurnished', demo.placements.length], ['Tidied', 2]]) {
+-      await button(label).click();
++    for (const [label, count] of [['Scanned', 0], ['Tidied', 0], ['Emptied', 0], ['Restored', 2]]) {
++      await placeMode(page,label).click();
+       await settled();
+-      assert.equal(await button(label).getAttribute('aria-pressed'), 'true');
++      assert.equal(await placeMode(page,label).getAttribute('aria-pressed'), 'true');
+       await countModels(count);
+       assert.deepEqual(await cameraPose(page), pose, label + ' holds the matched camera');
+     }
++    for (const [label, count] of [['Recreated originals',0], ['Furnished preset',demo.placements.length]]) {
++      await button(label).click();
++      await settled();
++      await countModels(count);
++      await button('Undo').click();
++      await settled();
++      await countModels(2);
++      assert.deepEqual(await cameraPose(page), pose);
++    }
+     assert.deepEqual(await exportDraft(page, editor), plan, 'comparison preserves the visitor draft');
+   }
+ 
+@@ -291,7 +227,7 @@ async function checkSharedFurniture(page, { comparison = false } = {}) {
+   await settled();
+   await countModels(2);
+   assert.deepEqual(await exportDraft(page, editor), plan, 'undo restores the same model IDs and poses');
+-  await button('Empty the room').click();
++  await button('Blank arrangement').click();
+   await settled();
+   await countModels(0);
+   await arrangements.click();
+@@ -308,17 +244,14 @@ async function checkCleanupEditor(page, models, assets) {
+     return cleanupReview && { ...cleanupReview, recipePinned: cleanup?.sha256 };
+   });
+   assert.ok(review, 'the released Wine Store has editable scan layers');
+-  assert.ok(!models.some(isReview), 'the original scan loads only on demand');
++  assert.ok(models.some(isReview), 'Scanned opens with its source model');
+   assert.ok(!models.some(isFurniture), 'library models load only when selected');
+   const pose = async () => (await cameraPose(page)).slice(0, 3);
+   const before = await pose();
+   await observeScene(page);
+   try {
+     const editor = page.locator('#nav-app-place-cleanup');
+-    await page.locator('#year-badge').click();
+-    const originalAsset = page.waitForResponse((response) => response.ok() && isReview(response.url()));
+-    await page.getByRole('tab', { name: 'Edit place', exact: true }).click();
+-    await (await originalAsset).finished();
++    await placeMode(page, 'Restored').click();
+     await editor.getByRole('button', { name: 'Replay cleanup', exact: true }).waitFor();
+     await editor.locator('.place-edit-workspace[aria-busy="false"]').waitFor();
+     assets.assertOriginal(models);
+@@ -345,13 +278,14 @@ async function checkCleanupEditor(page, models, assets) {
+     }, { id: chair, e, n });
+     const findObject = editor.getByRole('searchbox', { name: 'Find objects' });
+     await findObject.fill(chairName);
+-    await editor.getByRole('button', { name: chairName, exact: true }).click();
+-    const compare = editor.getByRole('button', { name: 'Compare with scan' });
+-    await compare.click();
++    await editor.locator('.place-edit-results .nav-choice:visible').filter({hasText:chairName}).click();
++    await placeMode(page, 'Scanned').click();
+     await editor.getByText('Original scan', { exact: true }).waitFor();
+     const original = await chairAt();
+     assert.ok(original?.every(Number.isFinite));
+-    await compare.click();
++    await placeMode(page, 'Restored').click();
++    await findObject.fill(chairName);
++    await editor.locator('.place-edit-results .nav-choice:visible').filter({hasText:chairName}).click();
+     await editor.getByLabel('Treatment').selectOption('keep');
+     await editor.getByRole('spinbutton', { name: 'East (m)' }).fill('0.24');
+     await editor.getByRole('spinbutton', { name: 'North (m)' }).fill('0.12');
+@@ -379,7 +313,7 @@ async function checkCleanupEditor(page, models, assets) {
+     await editor.getByRole('button', { name: 'Undo', exact: true }).click();
+     assert.equal(await editor.getByRole('spinbutton', { name: 'Rotation (°)' }).inputValue(), '0');
+ 
+-    const empty = editor.getByRole('button', { name: 'Empty', exact: true });
++    const empty = placeMode(page,'Emptied');
+     await empty.click();
+     await page.waitForFunction((id) => {
+       let found = false;
+@@ -387,7 +321,9 @@ async function checkCleanupEditor(page, models, assets) {
+       return !found;
+     }, chair);
+     assert.deepEqual(await pose(), movedPose, 'comparing empty holds the camera');
+-    await editor.getByRole('button', { name: 'Tidied', exact: true }).click();
++    await placeMode(page,'Restored').click();
++    await findObject.fill(chairName);
++    await editor.locator('.place-edit-results .nav-choice:visible').filter({hasText:chairName}).click();
+     await waitForChair(original[0] + 0.24, original[1] + 0.12);
+ 
+     if (review.recipePinned) {
+@@ -425,7 +361,7 @@ async function checkCleanupEditor(page, models, assets) {
+     }
+ 
+     const downloaded = page.waitForEvent('download');
+-    await editor.getByRole('button', { name: 'Export plan' }).click();
++    await editor.getByRole('button', { name: 'Download edit plan' }).click();
+     const plan = JSON.parse(readFileSync(await (await downloaded).path(), 'utf8'));
+     assert.equal(plan.sourceSha256, await page.evaluate(() => window.__chicago4d.record.source.sha256));
+     assert.equal(plan.recipeSha256, review.recipePinned);
+@@ -445,13 +381,13 @@ async function checkCleanupEditor(page, models, assets) {
+         return visible.size === expected.length && expected.every((id) => visible.has(id));
+       }, { ids: review.objects, expected });
+       const emptyPose = await pose();
+-      await editor.getByRole('button', { name: 'Empty the room', exact: true }).click();
++      await editor.getByRole('button', { name: 'Blank arrangement', exact: true }).click();
+       await editor.getByText('Room emptied. You can undo this change.', { exact: true }).waitFor();
+       await showOnly([]);
+       assert.deepEqual(await pose(), emptyPose, 'emptying the room holds the camera');
+       await editor.getByText('All walkthrough stops are reachable.', { exact: true }).waitFor();
+       const clearedDownload = page.waitForEvent('download');
+-      await editor.getByRole('button', { name: 'Export plan' }).click();
++      await editor.getByRole('button', { name: 'Download edit plan' }).click();
+       const cleared = JSON.parse(readFileSync(await (await clearedDownload).path(), 'utf8'));
+       assert.equal(cleared.recipeSha256, plan.recipeSha256);
+       assert.equal(cleared.sourceSha256, plan.sourceSha256);
+@@ -480,7 +416,7 @@ async function checkCleanupEditor(page, models, assets) {
+       assert.equal(await editor.getByRole('spinbutton', { name: 'East (m)' }).inputValue(), '0.24');
+ 
+       const furnishedDownload = page.waitForEvent('download');
+-      await editor.getByRole('button', { name: 'Export plan' }).click();
++      await editor.getByRole('button', { name: 'Download edit plan' }).click();
+       const furnished = JSON.parse(readFileSync(await (await furnishedDownload).path(), 'utf8'));
+       assert.deepEqual(furnished, {
+         ...cleared,
+@@ -562,18 +498,15 @@ async function checkAonLobby(page, models) {
+   assert.equal(source.sha256, '92ccabcce9ba64f73145370b917ee46eae126da9874e2324547e59946b05c485');
+   assert.equal(originalTextures, 80);
+   assets.assertScan(models, modelFile);
+-  assert.ok(!models.some(isReview) && !models.some(isFurniture));
++  assert.ok(models.some(isReview) && !models.some(isFurniture));
+   assert.ok(cleanupReview.stops.length > 1, 'the lobby has reviewed walking stops');
+   assert.deepEqual(await walkReviewedRooms(page, cleanupReview.stops), cleanupReview.stops.map(({ name }) => name));
+   await observeScene(page);
+-  await page.locator('#year-badge').click();
+-  const original = page.waitForResponse((response) => response.ok() && isReview(response.url()));
+-  await page.getByRole('tab', { name: 'Edit place', exact: true }).click();
+-  await (await original).finished();
++  await placeMode(page,'Restored').click();
+   const editor = page.locator('#nav-app-place-cleanup');
+   await editor.locator('.place-edit-workspace[aria-busy="false"]').waitFor();
+   assets.assertOriginal(models);
+-  await editor.getByRole('button', { name: 'Empty the room', exact: true }).click();
++  await editor.getByRole('button', { name: 'Blank arrangement', exact: true }).click();
+   await editor.getByText('Room emptied. You can undo this change.', { exact: true }).waitFor();
+   await checkSharedFurniture(page);
+ }
+@@ -636,7 +569,7 @@ try {
+       await signIn.waitFor();
+       assert.deepEqual(models, []);
+       await signIn.click();
+-      await page.getByRole('button', { name: 'First time? Take the tour' }).waitFor();
++      await page.getByRole('button', { name: 'First time? Take the tour' }).waitFor({timeout:90000});
+       await page.getByRole('button', { name: 'Enter Wine Store' }).click({ timeout: 90000 });
+       assert.equal(await page.evaluate(() => document.activeElement?.id), 'view');
+       const snapshot = () => page.evaluate(() => ({ pose: window.__chicago4d.walker.enu, fov: window.__chicago4d.hud.settings.fov }));
 diff --git a/chicago/4d/tools/places/published_models.mjs b/chicago/4d/tools/places/published_models.mjs
 new file mode 100644
-index 0000000000..43f59e3f1c
+index 0000000000..94f11b23f6
 --- /dev/null
 +++ b/chicago/4d/tools/places/published_models.mjs
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,80 @@
 +import assert from 'node:assert/strict';
 +import { execFileSync } from 'node:child_process';
 +import { readFileSync } from 'node:fs';
@@ -5357,7 +5631,6 @@ index 0000000000..43f59e3f1c
 +    assertOriginal: (models) => assertLoaded(models, originals),
 +  };
 +}
-+
 diff --git a/chicago/4d/tools/places/render_furniture_thumbnails.py b/chicago/4d/tools/places/render_furniture_thumbnails.py
 new file mode 100644
 index 0000000000..fed0aabf53
@@ -5447,10 +5720,10 @@ index 0000000000..2124dd5ad2
 +print(f'Blender round-trip passed with {len(meshes)} meshes, {len(images)} embedded textures and {len(plan.get("placements", []))} verified placements.')
 diff --git a/chicago/4d/tools/places/test_views.mjs b/chicago/4d/tools/places/test_views.mjs
 new file mode 100644
-index 0000000000..069bc07039
+index 0000000000..2b38d87130
 --- /dev/null
 +++ b/chicago/4d/tools/places/test_views.mjs
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,298 @@
 +import assert from 'node:assert/strict';
 +import { createServer } from 'node:http';
 +import { createReadStream } from 'node:fs';
@@ -5476,7 +5749,77 @@ index 0000000000..069bc07039
 +});
 +await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
 +const origin = 'http://127.0.0.1:' + server.address().port;
-+const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE, args:['--enable-unsafe-swiftshader'] });
++const browser = await chromium.launch({ headless: process.env.PLACES_HEADED !== '1', executablePath: process.env.PW_EXECUTABLE, args:['--enable-unsafe-swiftshader'] });
++// Read the real rendered camera and meshes only to choose an exposed chair pixel.
++// Every selection and transform below comes from a browser pointer event.
++async function observeFrame(page) {
++  await page.evaluate(() => {
++    const renderer = window.__chicago4d.renderer;
++    const render = renderer.render;
++    renderer.render = function(scene,camera,...args) {
++      window.placeTestFrame = {scene,camera};
++      return render.call(this,scene,camera,...args);
++    };
++  });
++}
++
++async function exposedChair(page) {
++  return page.evaluate(async () => {
++    const {Box3,Vector3,Raycaster,Vector2} = await import('three');
++    const {scene,camera} = window.placeTestFrame;
++    scene.updateMatrixWorld(); camera.updateMatrixWorld();
++    const meshes = [], chairs = [];
++    scene.traverseVisible(node => {
++      if (node.isMesh && !node.userData.placeContactShadow) meshes.push(node);
++      if (node.userData.placeObject?.startsWith('furniture-')) chairs.push(node);
++    });
++    const ray = new Raycaster();
++    for (const chair of chairs.reverse()) {
++      const box = new Box3().setFromObject(chair);
++      for (const y of [.6,.42,.76,.25,.86]) for (const x of [.5,.25,.72,.14,.88]) {
++        for (const z of [.5,.3,.75]) {
++          const ndc = new Vector3(x,y,z).multiply(box.getSize(new Vector3())).add(box.min).project(camera);
++          if (Math.abs(ndc.x)>=.95 || Math.abs(ndc.y)>=.93 || ndc.z>=1) continue;
++          const point = {x:(ndc.x+1)*innerWidth/2,y:(1-ndc.y)*innerHeight/2};
++          if (document.elementFromPoint(point.x,point.y)?.id !== 'view') continue;
++          ray.setFromCamera(new Vector2(ndc.x,ndc.y),camera);
++          let node = ray.intersectObjects(meshes,false)[0]?.object;
++          while (node && !node.userData.placeObject) node=node.parent;
++          if (node?.userData.placeObject===chair.userData.placeObject)
++            return {...point,id:chair.userData.placeObject};
++        }
++      }
++    }
++    return null;
++  });
++}
++
++async function dragChair(page,ctx,phone,point) {
++  const end = {x:point.x+(point.x>260?-24:24),y:point.y-6};
++  if (phone) {
++    await page.touchscreen.tap(point.x,point.y);
++  } else {
++    await page.mouse.click(point.x,point.y);
++  }
++  assert.equal(await page.evaluate(()=>document.pointerLockElement),null,'selecting a chair keeps the pointer free');
++  await page.locator('.place-edit-inspector:visible').waitFor();
++  if (phone) {
++    const input = await ctx.newCDPSession(page);
++    const touch = (type,points) => input.send('Input.dispatchTouchEvent',{type,touchPoints:points});
++    await touch('touchStart',[{x:point.x,y:point.y}]);
++    await touch('touchMove',[{x:(point.x+end.x)/2,y:(point.y+end.y)/2}]);
++    await touch('touchMove',[end]);
++    await touch('touchEnd',[]);
++    await input.detach();
++  } else {
++    await page.mouse.move(point.x,point.y);
++    await page.mouse.down();
++    await page.mouse.move(end.x,end.y,{steps:6});
++    await page.mouse.up();
++  }
++  assert.equal(await page.evaluate(()=>document.pointerLockElement),null,'dragging a chair keeps the pointer free');
++}
++
 +try {
 +  for (const phone of [false,true]) {
 +    const viewport = phone ? {width:390,height:780} : {width:1280,height:800};
@@ -5484,6 +5827,11 @@ index 0000000000..069bc07039
 +    for (const [slug,title] of [['wine-store','Wine Store'],['aon-lobby','Aon Lobby']]) {
 +      const page = await ctx.newPage();
 +      const errors = [];
++      let missingThumb = false;
++      await page.route('**/stool.webp', async route => {
++        missingThumb = true;
++        await route.fulfill({status:404, body:''});
++      });
 +      page.on('pageerror', e => { errors.push(e.message); console.error('Viewer error',e.stack); });
 +      await page.goto(origin+'/places/?signin=preview');
 +      const href = new URL(await page.getByRole('link',{name:new RegExp(title)}).evaluate(a => a.href));
@@ -5497,12 +5845,38 @@ index 0000000000..069bc07039
 +      const panel = page.locator('#nav-app-place-cleanup');
 +      const mode = name => rail.getByRole('button',{name,exact:true});
 +      await mode('Scanned').waitFor();
++      await observeFrame(page);
 +      assert.equal(await mode('Scanned').getAttribute('aria-pressed'),'true');
 +      if (!phone) {
 +        await page.keyboard.press('Escape');
 +        await page.waitForFunction(() => !document.pointerLockElement);
 +      }
 +      const press = async locator => phone ? locator.tap() : locator.click();
++      await press(mode('Scanned'));
++      await panel.locator('[data-source-credit]').waitFor();
++      assert.match(await panel.locator('[data-source-credit]').innerText(), /Matterport/i);
++      const width = rail.locator('.place-width');
++      const settle = () => panel.locator('.place-edit-workspace[aria-busy="false"]').waitFor();
++      if (!phone) {
++        const before = await width.getAttribute('aria-expanded');
++        await width.focus();
++        await page.keyboard.press('Enter');
++        assert.notEqual(await width.getAttribute('aria-expanded'), before);
++        await width.press('Enter');
++        assert.equal(await width.getAttribute('aria-expanded'), before);
++        assert.equal(await page.evaluate(() => document.pointerLockElement), null);
++        await settle();
++        const point = await page.evaluate(() => {
++          const x = innerWidth - 74, y = 160;
++          return document.elementFromPoint(x,y)?.id === 'view' ? {x,y} : null;
++        });
++        assert(point, 'a strip of exposed room remains next to the Navigator');
++        await page.mouse.click(point.x,point.y);
++        await page.waitForFunction(() => document.pointerLockElement?.id === 'view',null,{timeout:4000});
++        await page.keyboard.press('Escape');
++        await page.waitForFunction(() => !document.pointerLockElement);
++        console.log(title + ' room canvas recaptured pointer lock after Escape and sidebar use');
++      }
 +      await press(mode('Tidied'));
 +      const level=panel.locator('[data-tidy-level] select');
 +      await level.selectOption('reviewed');
@@ -5516,6 +5890,23 @@ index 0000000000..069bc07039
 +      await panel.locator('[data-kind="library"]').click();
 +      const tile=panel.locator('.place-gallery-item').filter({hasText:'Club armchair'});
 +      await tile.getByRole('button',{name:'Add Club armchair to room'}).waitFor();
++      const last = panel.locator('.place-gallery-item:visible').last();
++      await last.scrollIntoViewIfNeeded();
++      const missing = panel.locator('.place-gallery-item').filter({has:page.getByRole('button',{name:/Add .*stool to room/i})});
++      await missing.scrollIntoViewIfNeeded();
++      await page.waitForFunction(() => !Array.from(document.querySelectorAll('.place-gallery-item')).find(el => /stool/i.test(el.innerText))?.querySelector('img'));
++      assert(missingThumb && await missing.getByRole('button',{name:/Add .*stool to room/i}).isVisible());
++      if (phone) {
++        for (const size of [{width:630,height:412},viewport]) {
++          await page.setViewportSize(size);
++          await page.evaluate(async () => {await Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})));});
++          assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
++        }
++        await press(width);
++        await press(width);
++        assert.equal(await page.evaluate(()=>document.pointerLockElement),null);
++      }
++      await tile.scrollIntoViewIfNeeded();
 +      await tile.locator('img').evaluate(img => img.decode());
 +      await press(tile.getByRole('button',{name:'Add Club armchair to room'}));
 +      await panel.getByText('Furniture added.',{exact:true}).waitFor();
@@ -5524,9 +5915,28 @@ index 0000000000..069bc07039
 +      await panel.locator('[data-kind="objects"]').click();
 +      await panel.getByRole('searchbox').fill('armchair');
 +      await panel.locator('.place-edit-results li:visible button').last().click();
++      await settle();
++      if (!phone && await width.getAttribute('aria-expanded') === 'true') await width.click();
++      if (phone && await width.getAttribute('aria-expanded') === 'true') await width.tap();
++      const previousFile = await download(panel.getByRole('button',{name:'Download edit plan'}));
++      const previous = JSON.parse(await readFile(await previousFile.path(),'utf8'));
++      const chairPoint = await exposedChair(page);
++      assert(chairPoint, 'a placed chair is visible on exposed canvas');
++      await dragChair(page,ctx,phone,chairPoint);
++      await settle();
 +      await panel.locator('[data-rotation]').fill('30');
 +      await panel.locator('[data-rotation]').press('Tab');
 +      await panel.locator('.place-edit-workspace[aria-busy="false"]').waitFor();
++      const floor = 'north-lounge-aisle-floor', donor = 'north-lounge-window-floor';
++      if (slug === 'wine-store') {
++        await panel.getByRole('button',{name:'Back to list'}).click();
++        await press(panel.locator('[data-kind="surfaces"]'));
++        await panel.getByRole('searchbox').fill('North lounge aisle floor');
++        await panel.getByRole('button',{name:'North lounge aisle floor',exact:true}).click();
++        await panel.getByLabel('Photo texture').selectOption(donor);
++        await panel.getByLabel('Tint').fill('#c9b28d');
++        await settle();
++      }
 +      async function download(button) {
 +        const [file] = await Promise.all([page.waitForEvent('download',{timeout:120000}),press(button)]);
 +        return file;
@@ -5534,7 +5944,11 @@ index 0000000000..069bc07039
 +      const planFile = await download(panel.getByRole('button',{name:'Download edit plan'}));
 +      const plan = JSON.parse(await readFile(await planFile.path(),'utf8'));
 +      assert.equal(plan.placements.length,2);
-+      assert(plan.placements.some(p=>p.rotation===30));
++      const moved = plan.placements.find(p=>p.id===chairPoint.id);
++      const initial = previous.placements.find(p=>p.id===chairPoint.id);
++      assert.equal(moved.rotation,30);
++      assert(Math.hypot(...moved.at.map((n,i)=>n-initial.at[i]))>.005,'the browser drag moves the chair in world space');
++      console.log((phone?'touch-emulated':'mouse')+' chair dragged in '+title+' from '+initial.at+' to '+moved.at);
 +      const exported = await download(panel.getByRole('button',{name:'Export model',exact:true}));
 +      assert.equal(exported.suggestedFilename(),slug+'-edited.glb');
 +      const dst = path.join(output,slug+'.glb'), planPath=path.join(output,slug+'.json');
@@ -5544,6 +5958,17 @@ index 0000000000..069bc07039
 +      const gltf = JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12)));
 +      assert(gltf.scenes[0].extras.credit && gltf.scenes[0].extras.license);
 +      assert(gltf.images.every(i=>i.bufferView!==undefined && !i.uri));
++      if (slug === 'wine-store') {
++        assert.deepEqual(plan.surfaceEdits[floor],{textureFrom:donor,tint:'#c9b28d'});
++        function material(id) {
++          const node = gltf.nodes.find(n=>n.name === 'place-surface-'+id || n.extras?.placeSurface === id);
++          return gltf.materials[gltf.meshes[node.mesh].primitives[0].material].pbrMetallicRoughness;
++        }
++        const chosen = material(floor), reference = material(donor);
++        assert.equal(chosen.baseColorTexture.index, reference.baseColorTexture.index);
++        const linear = [0xc9,0xb2,0x8d].map(v=>((v/255+.055)/1.055)**2.4);
++        assert(linear.every((v,i)=>Math.abs(v-chosen.baseColorFactor[i])<.001));
++      }
 +      const report = execFileSync(process.env.BLENDER_BIN || 'blender',['-b','-t','2','--disable-autoexec','--python-exit-code','1','-P',fileURLToPath(new URL('test_edited_glb.py',import.meta.url)),'--',dst,planPath], {encoding:'utf8',timeout:120000});
 +      assert(report.includes('Blender round-trip passed'));
 +      console.log(report.split('\n').find(line=>line.includes('Blender round-trip passed')));
@@ -5557,6 +5982,39 @@ index 0000000000..069bc07039
 +      await press(mode('Scanned'));
 +      await press(mode('Restored'));
 +      assert(await panel.locator('[data-arrangements] option').filter({hasText:'My room'}).count());
++      await page.goto('about:blank');
++      await page.goto(href.href);
++      const signInAgain = page.getByRole('button',{name:'Continue with Google'});
++      await signInAgain.click();
++      await enter.click({timeout:120000});
++      if (!phone) {
++        await page.keyboard.press('Escape');
++        await page.waitForFunction(() => !document.pointerLockElement);
++      }
++      assert.equal(await mode('Scanned').getAttribute('aria-pressed'),'true');
++      await press(mode('Restored'));
++      await settle();
++      const after = await download(panel.getByRole('button',{name:'Download edit plan'}));
++      assert.deepEqual(JSON.parse(await readFile(await after.path(),'utf8')),plan,'the same edited layout survives reload');
++      if (!phone && slug === 'wine-store') {
++        let releaseImport;
++        const wait = new Promise(resolve => {releaseImport = resolve;});
++        await page.route('**/places-export.js', async route => {
++          await wait;
++          await route.fulfill({status:503,body:'unavailable'});
++        });
++        let downloads = 0;
++        page.on('download', () => {downloads++;});
++        const exportButton = panel.getByRole('button',{name:'Export model',exact:true});
++        await press(exportButton);
++        try {
++          assert(await exportButton.isDisabled());
++          assert.equal(await panel.locator('[data-export-status]').textContent(),'Preparing the textured room…');
++        } finally { releaseImport(); }
++        await panel.getByText('The model could not be exported.',{exact:false}).waitFor();
++        assert.equal(downloads,0);
++        assert(await exportButton.isEnabled());
++      }
 +      assert.deepEqual(errors,[]);
 +      console.log((phone?'phone':'desktop')+' '+title+' four modes, reversible cleanup, library thumbnail and saved arrangement passed');
 +      await page.close();
