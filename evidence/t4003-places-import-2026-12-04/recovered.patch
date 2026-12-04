@@ -1,0 +1,1152 @@
+diff --git a/chicago/4d/changelog.d/T-4003.json b/chicago/4d/changelog.d/T-4003.json
+new file mode 100644
+index 0000000000..b37f656b8f
+--- /dev/null
++++ b/chicago/4d/changelog.d/T-4003.json
+@@ -0,0 +1,5 @@
++{
++  "title": "Check a MatterPak from Places",
++  "kind": "feature",
++  "items": ["Open Import Model to check a ZIP for its mesh, materials and textures before sending any files.", "Where private CPU imports are enabled, review the textured scan and save flagged fragments to your library."]
++}
+diff --git a/chicago/4d/docs/ROADMAP.md b/chicago/4d/docs/ROADMAP.md
+index aa750585d2..440954ad19 100644
+--- a/chicago/4d/docs/ROADMAP.md
++++ b/chicago/4d/docs/ROADMAP.md
+@@ -26,6 +26,10 @@ Keep the visitor list and year entries available while Cloud Play loads. Include
+ 
+ Move the in-year sign-out control to Settings → You so visitors can find it beside their profile. Reuse the year's entry screen after sign-out and offer a retry if the session cannot be ended.
+ 
++## T-4003 — Private Places import
++
++Exercise the bounded CPU service with real accounts and persistent private storage before enabling a hosted trial. Follow the fixture with a rights-cleared full-size archive to measure practical limits. Confirm semantic objects visually, apply reviewed edits to a derivative, then verify cleaned-model export and source credits in each supported format.
++
+ ## T-3970 — Places and MatterPak (2 December 2026)
+ 
+ The first scan pilot walks the Wine Store through the existing Chicago 4D launcher and controls. The converter runs as a local or cloud CPU job. The owner confirmed public sharing of this sample, recorded in the Wine Store package metadata. Multi-floor routing can follow once the single-floor process is established. See [the import and preview instructions](PLACES.md).
+diff --git a/chicago/4d/docs/STATUS.md b/chicago/4d/docs/STATUS.md
+index 43c5d3f386..0dd102eb79 100644
+--- a/chicago/4d/docs/STATUS.md
++++ b/chicago/4d/docs/STATUS.md
+@@ -29,6 +29,10 @@ Cloud Play could replace successful Firestore reads with an earlier site view. T
+ 
+ Settings → You shows the current account above the character editor in every year. Sign out returns to that year's sign-in screen after the session ends. If sign-out fails, the visitor can retry in place.
+ 
++## T-4003 — Private Places import
++
++The launcher checks the OBJ, MTL and referenced textures on the device before upload. A local CPU import of the textured cedar-room fixture produced 14 triangles, five original color textures and four fragment candidates. The private preview supports visual review, cutaway and saved cleanup flags. Hosted imports are disabled. See the [private import service](../tools/places/private/README.md).
++
+ ## T-3970 — Places pilot and Wine Store (2 December 2026)
+ 
+ The Wine Store pilot imports one MatterPak into an editable Blender scene, a GLB with all 62 source color maps intact, two walkthrough tiers and a walkable floor grid. The Places launcher and viewer share Chicago 4D accounts, settings, Navigator and controls. The owner approved public sharing of this sample on 2 December 2026. The published package carries both web tiers, the source record, the floor grid, and a launcher photo. See [Places and MatterPak imports](PLACES.md).
+diff --git a/chicago/4d/renderers/web/css/places.css b/chicago/4d/renderers/web/css/places.css
+index 2b202b0884..58ad4a00b2 100644
+--- a/chicago/4d/renderers/web/css/places.css
++++ b/chicago/4d/renderers/web/css/places.css
+@@ -194,3 +194,15 @@ body:has(> #place-cleanup-replay[open]) :is(#hud, #navigator, #tour, #nav-hint)
+ #place-exit::backdrop { background: color-mix(in srgb, var(--page, #05070d) 62%, transparent); backdrop-filter: blur(3px); }
+ [data-places="viewer"] #gate[data-signin="open"] #gate-sub { display: none; }
+ [data-places="viewer"] #gate-btn:not(:disabled) { display: inline-flex; align-items: center; justify-content: center; }
++
++#places-import { max-height: 86dvh; overflow: auto; }
++.place-import-body { display: grid; gap: .8rem; padding: 1rem; }
++.place-import-body label, #import-review { display: grid; gap: .4rem; }
++.place-import-body input:not([type=checkbox]), .place-import-body select { max-width: 100%; padding: .45rem; }
++.place-import-body button, #import-open { cursor: pointer; padding: .5rem .8rem; }
++.place-import-body button:disabled { cursor: default; opacity: .55; }
++.place-import-body p { overflow-wrap: anywhere; }
++#import-review[hidden] { display: none; }
++#import-render canvas { display: block; width: 100%; height: auto; }
++#import-library > div { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin: .4rem 0; }
++.place-import-body label:has(input[type=checkbox]) { display: flex; align-items: center; gap: .5rem; }
+diff --git a/chicago/4d/renderers/web/portal/launch.js b/chicago/4d/renderers/web/portal/launch.js
+index 7b84966f6b..4cae08ed47 100644
+--- a/chicago/4d/renderers/web/portal/launch.js
++++ b/chicago/4d/renderers/web/portal/launch.js
+@@ -568,6 +568,15 @@ async function loadAccess() {
+   return accessMod;
+ }
+ const gateModeHere = () => signIn.gateMode({ config, hostname: location.hostname, search: location.search, webdriver: !!navigator.webdriver });
++let importPanel;
++if (placesCatalog) {
++  $('#import-open').addEventListener('click', async () => {
++    const { mountImport } = await import('./places-import.js');
++    await loadSignIn();
++    importPanel ??= mountImport(() => ({ account: state.account, endpoint: config?.streamStarter }));
++    importPanel.open();
++  });
++}
+ function paintAccount() {
+   const a = state.account;
+   const label = $('#account-label');
+@@ -581,7 +590,9 @@ function paintAccount() {
+ }
+ async function afterSignIn(account) {
+   const arrived = account?.uid && state.account?.uid !== account.uid;
++  if (state.account && account?.uid !== state.account.uid) importPanel?.reset();
+   state.account = account || null;
++  importPanel?.refresh();
+   if (arrived && gateModeHere() === 'on') {
+     void signIn.recordSignedInVisitor(account, { projectId: config.firebase.projectId });
+   }
+@@ -631,6 +642,7 @@ $('#account-sign-out').addEventListener('click', async () => {
+     note.hidden = false;
+     return;
+   }
++  importPanel?.reset();
+   state.account = null; state.rights = []; state.cloud = { offered: false, ready: false }; state.waiting = false; state.preview = { waiting: false, latest: null }; paintCloud(); paintPreview();
+   paintAccount(); paintVerdict();
+   accountDialog.close();
+@@ -642,6 +654,11 @@ $('#account-sign-out').addEventListener('click', async () => {
+     if (gateModeHere() !== 'on') return;
+     const r = await signIn.signedInUser(config);
+     if (r?.account) await afterSignIn(r.account);
++    if (placesCatalog && r?.authMod?.onAuthStateChanged) {
++      r.authMod.onAuthStateChanged(r.auth, user => {
++        if (state.account && state.account.uid !== user?.uid) void afterSignIn(null);
++      });
++    }
+   } catch (err) { console.warn('[launch] account', err); }
+   // T-3934: /4d/#teach, once the page knows who is signed in.
+   if (teachAsked) $('#account-open').click();
+diff --git a/chicago/4d/renderers/web/portal/places-check-worker.js b/chicago/4d/renderers/web/portal/places-check-worker.js
+new file mode 100644
+index 0000000000..aa80f6b404
+--- /dev/null
++++ b/chicago/4d/renderers/web/portal/places-check-worker.js
+@@ -0,0 +1,6 @@
++import { checkMatterPak } from './places-preflight.js';
++
++self.onmessage = async ({ data: file }) => {
++  try { self.postMessage({ result: await checkMatterPak(file) }); }
++  catch (error) { self.postMessage({ error: error.message }); }
++};
+diff --git a/chicago/4d/renderers/web/portal/places-import-config.js b/chicago/4d/renderers/web/portal/places-import-config.js
+new file mode 100644
+index 0000000000..63b7a08c81
+--- /dev/null
++++ b/chicago/4d/renderers/web/portal/places-import-config.js
+@@ -0,0 +1,2 @@
++// Enable on the dev launcher once its Cloud Play starter has a private CPU service.
++export const privateImportsEnabled = false;
+diff --git a/chicago/4d/renderers/web/portal/places-import.html b/chicago/4d/renderers/web/portal/places-import.html
+new file mode 100644
+index 0000000000..a5bad8cd88
+--- /dev/null
++++ b/chicago/4d/renderers/web/portal/places-import.html
+@@ -0,0 +1,24 @@
++<dialog class="sheet" id="places-import" aria-labelledby="import-heading">
++  <header class="sheet-head"><h2 id="import-heading">Import Model</h2><button type="button" id="import-close" class="sheet-close" aria-label="Close import">×</button></header>
++  <div class="place-import-body">
++    <label>MatterPak ZIP <input id="import-archive" type="file" accept=".zip,application/zip"></label>
++    <small>Choose one textured OBJ with its MTL and images in a ZIP up to 16 MiB. Files are checked on this device.</small>
++    <label>Place name <input id="import-title" maxlength="240" required></label>
++    <label>Source credit <input id="import-credit" maxlength="240" required></label>
++    <label>License or private-use permission <input id="import-license" maxlength="240" required></label>
++    <p id="import-check" role="status"></p>
++    <button id="import-start" type="button" disabled>Prepare private preview</button>
++    <p id="import-status" role="status"></p>
++    <section id="import-review" hidden>
++      <h3 id="import-name"></h3>
++      <div id="import-render"></div>
++      <label>Rotate preview <input id="import-angle" type="range" min="-180" max="180" value="0"></label>
++      <label>Cutaway height <input id="import-cut" type="range" min="1" max="100" value="85"></label>
++      <p id="import-summary"></p>
++      <label>Review a fragment <select id="import-fragment"></select></label>
++      <label><input type="checkbox" id="import-flag"> Flag for cleanup</label>
++      <button type="button" id="import-save">Save to my library</button>
++    </section>
++    <section><h3>My imports</h3><p id="import-access"></p><div id="import-library"></div></section>
++  </div>
++</dialog>
+diff --git a/chicago/4d/renderers/web/portal/places-import.js b/chicago/4d/renderers/web/portal/places-import.js
+new file mode 100644
+index 0000000000..f04bd6cf4c
+--- /dev/null
++++ b/chicago/4d/renderers/web/portal/places-import.js
+@@ -0,0 +1,160 @@
++import { privateImportsEnabled } from './places-import-config.js';
++
++export function mountImport(readSession) {
++  const session = () => {
++    const { account, endpoint } = readSession();
++    return { account, endpoint: privateImportsEnabled ? endpoint : '' };
++  };
++  const el = name => document.getElementById('import-' + name);
++  const dialog = document.getElementById('places-import');
++  let checker;
++  let generation = 0, selection = 0, check, preview, item, flags, timer, pending = false;
++  const text = (id, message) => { el(id).textContent = message; };
++  function clearReview() {
++    clearTimeout(timer);
++    preview?.dispose(); preview = null; item = null;
++    el('render').replaceChildren(); el('review').hidden = true;
++    el('fragment').replaceChildren(); text('name', ''); text('summary', '');
++  }
++  function reset() {
++    checker?.terminate();
++    generation++; selection++; pending = false; check = null; clearReview();
++    for (const field of ['archive','title','credit','license']) el(field).value = '';
++    for (const field of ['check','status','access','library']) text(field, '');
++    el('start').disabled = true;
++    if (dialog.open) dialog.close();
++  }
++  function enable() {
++    const { endpoint, account } = session();
++    el('start').disabled = !(check && endpoint && account && !pending && ['title','credit','license'].every(id => el(id).value.trim()));
++  }
++  async function call(path, init = {}, binary = false) {
++    const { account, endpoint } = session(), version = generation;
++    if (!account || !endpoint) throw new Error('Private imports require sign-in and a configured CPU service.');
++    const token = await account.idToken();
++    if (version !== generation) throw new Error('Account changed.');
++    const res = await fetch(endpoint.replace(/\/$/, '') + '/places' + path, { ...init, cache: 'no-store',
++      credentials: 'omit', redirect: 'error', headers: { Authorization: 'Bearer ' + token, ...init.headers } });
++    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || 'The private import service is unavailable.');
++    return binary ? res.arrayBuffer() : res.json();
++  }
++  async function action(fn) {
++    const version = generation;
++    try { await fn(version); } catch (err) { if (version === generation) text('status', err.message); }
++  }
++  function button(title, fn) {
++    const b = document.createElement('button'); b.type = 'button'; b.textContent = title;
++    b.onclick = () => void action(fn);
++    return b;
++  }
++  async function library(version) {
++    const { places } = await call('');
++    if (version !== generation) return;
++    el('library').replaceChildren();
++    text('access', places.length ? 'Only visible to your account.' : 'Your private library is empty.');
++    for (const entry of places) {
++      const row = document.createElement('div');
++      row.append(button(entry.title + ' · ' + entry.state, () => inspect(entry.id)));
++      if (!['scanning','converting'].includes(entry.state)) row.append(button('Remove', async () => {
++        if (!window.confirm('Remove this import and its saved review?')) return;
++        await call('/' + entry.id, { method: 'DELETE' });
++        if (generation !== version) return;
++        if (item?.id === entry.id) clearReview();
++        await library(version);
++      }));
++      el('library').append(row);
++    }
++  }
++  function draw() {
++    const chosen = item?.inventory.candidates.find(c => c.id === el('fragment').value);
++    el('flag').disabled = !chosen;
++    el('flag').checked = flags?.has(chosen?.id) || false;
++    preview?.draw(Number(el('angle').value), Number(el('cut').value), chosen);
++  }
++  async function inspect(id) {
++    clearReview();
++    const turn = ++generation;
++    async function poll() {
++      const entry = await call('/' + id);
++      if (turn !== generation) return;
++      if (['scanning','converting'].includes(entry.state)) {
++        text('status', entry.state === 'scanning' ? 'Inventorying the scan on the CPU worker…' : 'Converting the textured mesh…');
++        timer = setTimeout(() => void action(poll), 700);
++        return;
++      }
++      await library(turn);
++      if (turn !== generation) return;
++      if (!['ready','saved'].includes(entry.state)) {
++        text('status', entry.state === 'interrupted' ? 'The service restarted. Select the ZIP to retry.' :
++          'Conversion failed. Check texture integrity and that the mesh has a walkable floor, or try a smaller scan.');
++        return;
++      }
++      text('status', 'Loading private preview…');
++      const bytes = await call('/' + id + '/model', {}, true);
++      if (turn !== generation) return;
++      const { renderPreview } = await import('./places-preview.js');
++      const model = await renderPreview(bytes);
++      if (turn !== generation) { model.dispose(); return; }
++      preview = model; item = entry; flags = new Set(entry.flags);
++      el('render').replaceChildren(preview.canvas); el('review').hidden = false;
++      el('angle').value = 0; el('cut').value = 85;
++      text('name', item.title);
++      const { groups, triangles, textures, candidates } = item.inventory;
++      text('summary', triangles + ' triangles · ' + textures + ' original textures · ' + groups + ' capture chunks · ' + candidates.length
++        + ' unconfirmed fragments. Flag a fragment for later cleanup. Source: ' + entry.credit + '. Permission: ' + entry.license);
++      el('fragment').replaceChildren(new Option('Whole scan', ''), ...candidates.map(c => new Option(c.id + ' · ' + c.triangles + ' triangles', c.id)));
++      draw(); text('status', item.state === 'saved' ? 'Saved to your private library.' : 'Ready for review. Unsaved previews expire after 24 hours.');
++    }
++    await action(poll);
++  }
++  window.addEventListener('pagehide', reset);
++  el('close').onclick = () => dialog.close();
++  dialog.addEventListener('close', reset);
++  el('angle').oninput = draw; el('cut').oninput = draw; el('fragment').onchange = draw;
++  el('flag').onchange = () => { const id = el('fragment').value; if (el('flag').checked) flags.add(id); else flags.delete(id); };
++  el('archive').onchange = async () => {
++    checker?.terminate();
++    const seq = ++selection, file = el('archive').files[0];
++    check = null; enable(); text('check', file ? 'Checking files on this device…' : '');
++    if (!file) return;
++    try {
++      if (!/\.zip$/i.test(file.name)) throw new Error('Choose a MatterPak ZIP containing the OBJ, MTL and images together.');
++      checker = new Worker(new URL('./places-check-worker.js', import.meta.url), { type: 'module' });
++      const result = await new Promise((resolve, reject) => {
++        checker.onmessage = ({ data }) => data.error ? reject(new Error(data.error)) : resolve(data.result);
++        checker.onerror = () => reject(new Error('File checks could not run. Reopen the launcher in a current browser.'));
++        checker.postMessage(file);
++      });
++      if (seq !== selection) return;
++      check = result; if (!el('title').value) el('title').value = file.name.replace(/\.zip$/i, '').slice(0,240);
++      text('check', 'Checked on this device: ' + result.mesh + ', ' + result.triangles + ' triangles and ' + result.textures + ' referenced textures.');
++    } catch (err) { if (seq === selection) text('check', err.message); }
++    if (seq === selection) { checker?.terminate(); checker = null; }
++    enable();
++  };
++  for (const name of ['title','credit','license']) el(name).oninput = enable;
++  el('start').onclick = () => void action(async version => {
++    if (el('start').disabled) return;
++    pending = true; enable(); text('status', 'Sending the checked archive privately…');
++    try {
++      const form = new FormData(); form.set('archive', el('archive').files[0]);
++      for (const key of ['title','credit','license']) form.set(key, el(key).value.trim());
++      const job = await call('', { method: 'POST', body: form });
++      if (version === generation) await inspect(job.id);
++    } finally { pending = false; enable(); }
++  });
++  el('save').onclick = () => void action(async version => {
++    const entry = await call('/' + item.id + '/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ flags: [...flags] }) });
++    if (version !== generation) return;
++    item = entry; text('status', 'Saved to your private library.'); await library(version);
++  });
++  function refresh() {
++    if (!dialog.open) return;
++    enable();
++    const { account, endpoint } = session();
++    if (!endpoint) text('access', 'File checks are available. The private CPU service is not enabled on this site.');
++    else if (!account) text('access', 'Close this panel and sign in with a Cloud Play account to prepare a preview.');
++    else void action(library);
++  }
++  return { open() { dialog.showModal(); refresh(); }, refresh, reset };
++}
+diff --git a/chicago/4d/renderers/web/portal/places-preflight.js b/chicago/4d/renderers/web/portal/places-preflight.js
+new file mode 100644
+index 0000000000..ed7c0b94a9
+--- /dev/null
++++ b/chicago/4d/renderers/web/portal/places-preflight.js
+@@ -0,0 +1,173 @@
++// A bounded subset of ordinary single-disk MatterPak ZIPs, shared by the launcher and CPU service.
++export const archiveLimit = 16 * 1024 * 1024;
++const expandedLimit = 32 * 1024 * 1024;
++const decoder = new TextDecoder('utf-8', { fatal: true });
++const crcTable = Uint32Array.from({ length: 256 }, (_, byte) => {
++  for (let n = 0; n < 8; n++) byte = byte & 1 ? 0xedb88320 ^ (byte >>> 1) : byte >>> 1;
++  return byte >>> 0;
++});
++function requireValue(ok, message) { if (!ok) throw new Error(message); }
++function pathOK(name) {
++  return name.length <= 240 && name.split('/').every(part => /^[A-Za-z0-9_ -][A-Za-z0-9_. -]*$/.test(part) && part.trim() === part);
++}
++function zipDirectory(bytes) {
++  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
++  const u16 = pos => view.getUint16(pos, true);
++  const u32 = pos => view.getUint32(pos, true);
++  let end = bytes.length - 22;
++  for (; end >= Math.max(0, bytes.length - 65557); end--) {
++    if (u32(end) === 0x06054b50 && end + 22 + u16(end + 20) === bytes.length) break;
++  }
++  requireValue(end >= 0 && end >= bytes.length - 65557 && !u16(end + 4) && !u16(end + 6), 'Choose one complete, standard MatterPak ZIP.');
++  const count = u16(end + 10);
++  requireValue(count === u16(end + 8) && count > 0 && count <= 256, 'Choose a ZIP with 1–256 entries.');
++  let pos = u32(end + 16), expanded = 0;
++  const directory = pos;
++  requireValue(pos + u32(end + 12) === end, 'Re-export the ZIP. Its directory is incomplete.');
++  const entries = new Map();
++  for (let i = 0; i < count; i++) {
++    requireValue(pos + 46 <= end && u32(pos) === 0x02014b50, 'Re-export the ZIP. Its directory is damaged.');
++    const flags = u16(pos + 8), method = u16(pos + 10), length = u16(pos + 28);
++    const packed = u32(pos + 20), size = u32(pos + 24), crc = u32(pos + 16), local = u32(pos + 42);
++    const name = decoder.decode(bytes.subarray(pos + 46, pos + 46 + length));
++    requireValue(pathOK(name.replace(/\/$/, '')) && !entries.has(name), 'Use unique relative file paths inside the ZIP.');
++    requireValue(!(flags & ~0x080e) && [0, 8].includes(method) && (u32(pos + 38) >>> 28) !== 10,
++      'Use an unencrypted ZIP with regular stored or deflated files.');
++    requireValue(local + 30 <= directory && u32(local) === 0x04034b50 && u16(local + 6) === flags && u16(local + 8) === method,
++      'Re-export the ZIP. A file header is inconsistent.');
++    const start = local + 30 + u16(local + 26) + u16(local + 28);
++    requireValue(start + packed <= directory && decoder.decode(bytes.subarray(local + 30, local + 30 + u16(local + 26))) === name,
++      'Re-export the ZIP. A file is incomplete.');
++    expanded += size;
++    requireValue(expanded <= expandedLimit, 'Use a smaller ZIP (32 MiB expanded limit).');
++    entries.set(name, { name, start, packed, size, method, crc });
++    pos += 46 + length + u16(pos + 30) + u16(pos + 32);
++  }
++  requireValue(pos === end, 'Re-export the ZIP. Its file count is inconsistent.');
++  return entries;
++}
++async function readEntry(bytes, entry) {
++  const data = bytes.subarray(entry.start, entry.start + entry.packed);
++  let stream = new Blob([data]).stream();
++  if (entry.method === 8) stream = stream.pipeThrough(new DecompressionStream('deflate-raw'));
++  const reader = stream.getReader(), result = new Uint8Array(entry.size);
++  let offset = 0, crc = -1;
++  while (true) {
++    const { value, done } = await reader.read();
++    if (done) break;
++    if (offset + value.length > result.length) { await reader.cancel(); throw new Error('Re-export the ZIP. A file exceeds its declared size.'); }
++    result.set(value, offset);
++    offset += value.length;
++    for (const byte of value) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
++  }
++  requireValue(offset === result.length && ((~crc) >>> 0) === entry.crc, 'Re-export the ZIP. A referenced file failed its integrity check.');
++  return result;
++}
++function dependency(entries, source, name, suffix) {
++  const path = source.slice(0, source.lastIndexOf('/') + 1) + name;
++  requireValue(pathOK(name) && suffix.test(name), 'Use relative OBJ, MTL and JPEG/PNG dependencies with ordinary filenames.');
++  requireValue(entries.has(path), 'Add the missing file to the ZIP: ' + path);
++  return path;
++}
++// Check dimensions before a browser or Blender allocates decoded pixels.
++function texturePixels(data, name) {
++  const bad = 'Replace the incomplete or mislabeled image: ' + name;
++  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
++  let width, height;
++  if (/\.png$/i.test(name)) {
++    requireValue(data.length >= 45 && view.getUint32(0) === 0x89504e47 && view.getUint32(4) === 0x0d0a1a0a
++      && view.getUint32(8) === 13 && view.getUint32(12) === 0x49484452 && view.getUint32(data.length - 8) === 0x49454e44, bad);
++    width = view.getUint32(16); height = view.getUint32(20);
++  } else {
++    requireValue(data.length >= 12 && view.getUint16(0) === 0xffd8 && view.getUint16(data.length - 2) === 0xffd9, bad);
++    let pos = 2;
++    while (pos + 4 <= data.length && data[pos] === 255) {
++      const marker = data[pos + 1];
++      if (marker === 255) { pos++; continue; }
++      const length = view.getUint16(pos + 2);
++      requireValue(length >= 2 && pos + 2 + length <= data.length, bad);
++      if ([0xc0, 0xc1, 0xc2].includes(marker)) {
++        requireValue(length >= 8, bad);
++        height = view.getUint16(pos + 5); width = view.getUint16(pos + 7); break;
++      }
++      if (marker === 0xda) break;
++      pos += 2 + length;
++    }
++  }
++  requireValue(width > 0 && height > 0 && width <= 8192 && height <= 8192, bad + ' (8192 px per side maximum).');
++  return width * height;
++}
++function* fields(text) {
++  let start = 0, count = 0;
++  while (start < text.length) {
++    const newline = text.indexOf('\n', start);
++    const end = newline === -1 ? text.length : newline;
++    requireValue(end - start <= 8192 && ++count <= 800000, 'Use a smaller mesh with ordinary OBJ and MTL lines.');
++    const line = text.slice(start, end).split('#', 1)[0].trim();
++    if (line) yield line.split(/\s+/);
++    start = end + 1;
++  }
++}
++export async function checkMatterPak(file) {
++  requireValue(file && file.size > 0 && file.size <= archiveLimit, 'Choose one nonempty MatterPak ZIP up to 16 MiB.');
++  const bytes = new Uint8Array(await file.arrayBuffer());
++  let entries;
++  try { entries = zipDirectory(bytes); } catch (err) {
++    if (err instanceof RangeError || err instanceof TypeError) throw new Error('Re-export the MatterPak as a complete UTF-8 ZIP.');
++    throw err;
++  }
++  const meshes = [...entries.keys()].filter(name => /\.obj$/i.test(name));
++  requireValue(meshes.length === 1, 'Include exactly one OBJ mesh and its referenced MTL and texture files.');
++  const [mesh] = meshes, materials = new Set(), images = new Set();
++  async function lines(name) {
++    const content = await readEntry(bytes, entries.get(name));
++    try { return fields(decoder.decode(content)); }
++    catch { throw new Error('Save ' + name + ' as UTF-8 text and re-export the ZIP.'); }
++  }
++  let vertices = 0, uvs = 0, normals = 0, faces = 0, diffuse = 0;
++  const defined = new Set(), used = new Set();
++  const simpleName = /^[\w.-]+$/;
++  for (const [key, ...args] of await lines(mesh)) {
++    if (key === 'mtllib') materials.add(dependency(entries, mesh, args.join(' '), /\.mtl$/i));
++    else if (['o','g','usemtl','s'].includes(key)) {
++      requireValue(args.length === 1 && simpleName.test(args[0]), 'Use simple OBJ group and material names.');
++      if (key === 'usemtl') used.add(args[0]);
++    } else if (['v','vt','vn'].includes(key)) {
++      requireValue(args.length >= (key === 'vt' ? 2 : 3) && args.length <= 4 && args.every(n => Number.isFinite(Number(n)) && Math.abs(Number(n)) < 1e6), 'Correct invalid vertex coordinates in the OBJ.');
++      if (key === 'v') vertices++;
++      if (key === 'vt') uvs++;
++      if (key === 'vn') normals++;
++    } else if (key === 'f') {
++      requireValue(args.length >= 3 && args.length <= 64 && args.every(n => {
++        const indices = n.split('/');
++        const counts = [vertices, uvs, normals];
++        return /^-?\d+(?:\/-?\d*)?(?:\/-?\d+)?$/.test(n) && indices.every((v, i) => v === '' || (Number(v) !== 0 && Math.abs(Number(v)) <= counts[i]));
++      }), 'Correct invalid face indices in the OBJ.');
++      faces += args.length - 2;
++    } else throw new Error('Unsupported OBJ directive: ' + key.slice(0, 40));
++  }
++  requireValue(vertices && faces && vertices <= 250000 && faces <= 250000, 'Include a mesh with 1–250,000 vertices and triangles.');
++  requireValue(materials.size > 0, 'Add an mtllib reference to the OBJ and include its MTL file.');
++  for (const name of materials) {
++    for (const [key, ...args] of await lines(name)) {
++      if (key === 'newmtl' && args.length === 1 && simpleName.test(args[0])) defined.add(args[0]);
++      else if (key === 'map_Kd') { images.add(dependency(entries, name, args.join(' '), /\.(png|jpe?g)$/i)); diffuse++; }
++      else requireValue(['Ka','Kd','Ks','Ke','Ns','Ni','d','Tr','illum'].includes(key)
++        && args.length > 0 && args.length <= 3 && args.every(n => Number.isFinite(Number(n))),
++        'For this preview, export diffuse JPEG/PNG materials. Unsupported material line: ' + key.slice(0, 40));
++    }
++  }
++  requireValue(used.size && [...used].every(n => defined.has(n)), 'Define each used OBJ material in the MTL file.');
++  requireValue(diffuse, 'Add a map_Kd color texture to the material library.');
++  let pixels = 0;
++  for (const name of images) {
++    const data = await readEntry(bytes, entries.get(name));
++    pixels += texturePixels(data, name);
++    requireValue(pixels <= 32000000, 'Use JPEG or PNG textures totalling 32 megapixels or less.');
++    if (typeof createImageBitmap === 'function') {
++      try { (await createImageBitmap(new Blob([data]))).close(); }
++      catch { throw new Error('Replace the unreadable image: ' + name); }
++    }
++  }
++  return { mesh, vertices, triangles: faces, textures: images.size };
++}
+diff --git a/chicago/4d/renderers/web/portal/places-preview.js b/chicago/4d/renderers/web/portal/places-preview.js
+new file mode 100644
+index 0000000000..51660b6bc9
+--- /dev/null
++++ b/chicago/4d/renderers/web/portal/places-preview.js
+@@ -0,0 +1,47 @@
++import * as THREE from 'three';
++import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
++
++export async function renderPreview(bytes) {
++  const { scene: model } = await new GLTFLoader().parseAsync(bytes, '');
++  const renderer = new THREE.WebGLRenderer({ antialias: true });
++  renderer.setSize(640, 400, false);
++  renderer.setClearColor(0x263038);
++  renderer.domElement.setAttribute('aria-label', 'Textured private scan preview');
++  const scene = new THREE.Scene();
++  scene.add(model, new THREE.HemisphereLight(0xffffff, 0xd9cfc1, 2.6));
++  const bounds = new THREE.Box3().setFromObject(model);
++  const center = bounds.getCenter(new THREE.Vector3());
++  const radius = Math.max(.2, bounds.getSize(new THREE.Vector3()).length() * .85);
++  const camera = new THREE.PerspectiveCamera(48, 1.6, radius / 1000, radius * 10);
++  const marker = new THREE.Box3Helper(new THREE.Box3(), 0xffbf43);
++  marker.material.depthTest = false;
++  marker.renderOrder = 10;
++  scene.add(marker);
++  const cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
++  renderer.clippingPlanes = [cut];
++  function draw(degrees, height, candidate) {
++    cut.constant = THREE.MathUtils.lerp(bounds.min.y, bounds.max.y, height / 100) + radius * .0001;
++    const a = degrees * Math.PI / 180 + .65;
++    camera.position.set(center.x + radius * Math.cos(a), center.y + radius * .65, center.z + radius * Math.sin(a));
++    camera.lookAt(center);
++    marker.visible = !!candidate;
++    if (candidate) {
++      const { min, max } = candidate.bounds;
++      marker.box.min.set(min[0], min[2], -max[1]);
++      marker.box.max.set(max[0], max[2], -min[1]);
++      marker.box.expandByScalar(radius * .002);
++    }
++    renderer.render(scene, camera);
++  }
++  return { canvas: renderer.domElement, draw, dispose() {
++    scene.traverse(obj => {
++      obj.geometry?.dispose();
++      for (const mat of [].concat(obj.material || [])) {
++        for (const value of Object.values(mat)) if (value?.isTexture) { value.source?.data?.close?.(); value.dispose(); }
++        mat.dispose();
++      }
++    });
++    renderer.dispose();
++    renderer.forceContextLoss();
++  } };
++}
+diff --git a/chicago/4d/tools/places/private/README.md b/chicago/4d/tools/places/private/README.md
+new file mode 100644
+index 0000000000..b2b10cd465
+--- /dev/null
++++ b/chicago/4d/tools/places/private/README.md
+@@ -0,0 +1,15 @@
++# Private Places imports
++
++The launcher’s **Import Model** button checks a single textured MatterPak ZIP in a browser worker. The CPU service repeats the checks before creating a job. It uses the Cloud Play starter’s Firebase ID verification and rights lookup. Each request needs a verified, unblocked Cloud Play account. New imports also require Cloud Play to be open or the account to be an administrator. Library ownership always uses the verified UID, including for administrators.
++
++## Local verification
++
++From the 4D directory, run `node tools/places/private/test_import.mjs` on Linux with Node 22.13 or later, Python 3.11 or later, NumPy, Pillow, Blender 4.3 or later, Playwright and Chromium. Set `PW_EXECUTABLE` and `PLAYWRIGHT_NODEJS_PATH` if using an existing browser and Playwright installation. The test generates the cedar-room fixture locally, serves both real Places routes through the actual Cloud Play starter gateway, substitutes two test identities at the authentication boundary, runs the actual scan and Blender conversion, and reads the saved record after a restart. All scratch files are temporary. Set `PLACES_SCREENSHOT` to capture the private fixture review.
++
++## CPU service
++
++The local entry point is `tools/places/private/start.sh`. Set `PLACES_PRIVATE_ROOT` to an absolute, mode-0700 directory on a private persistent volume, `PLACES_ORIGINS` to the exact allowed launcher origins and optionally `PORT` (default 3034). The script holds an exclusive lock and the API listens on loopback. The converter inherits two CPU cores, a 90-second process CPU limit, four GiB of virtual memory and a 64 MiB file limit. The service terminates the worker process group after two minutes. One upload or conversion runs at a time. The private SQLite store holds at most eight imports per account and 32 overall. Removal is available in My imports. Unsaved previews expire after one day and are swept on access.
++
++An accepted archive has one OBJ, its material libraries and diffuse JPEG/PNG textures. This first version accepts up to 16 MiB compressed, 32 MiB expanded, 32 megapixels of referenced textures and 250,000 triangles. Stored metadata includes the SHA-256 of the exact input, credit and license or private-use permission as supplied. Preview and saved place use the GLB with original texture bytes. Available review actions rotate and cut away the view, highlight a fragment and save cleanup flags. Source chunks and fragment candidates require human review. Saving flags leaves model geometry intact. Scratch inputs are removed after conversion or on restart.
++
++The checked-in launcher Places configuration leaves private imports disabled. Local file checks work in that configuration. A hosted trial requires an approved CPU host with private durable storage, a restricted worker identity and network isolation, a private route from the starter to the CPU service, and a dev-only switch of `privateImportsEnabled` in `renderers/web/portal/places-import-config.js`. The launcher uses its existing `streamStarter` address. Set `PLACES_CPU_ORIGIN` on the starter to the fixed private HTTPS origin (or loopback for a co-located service). Only the starter needs to be browser-accessible. Test with real Firebase accounts before enabling access. The existing starter deployment packages only its Node streaming service and creates GPU machines for play sessions. The gateway forwards the bearer token only to that configured origin. The companion shares the starter’s authorization code and has no machine allocation, budget mutation or public catalog route. The synthetic verification does not establish capacity for full-size field scans. Applying reviewed geometry edits and exporting cleaned models are subsequent work.
+diff --git a/chicago/4d/tools/places/private/server.mjs b/chicago/4d/tools/places/private/server.mjs
+new file mode 100644
+index 0000000000..7e05acc563
+--- /dev/null
++++ b/chicago/4d/tools/places/private/server.mjs
+@@ -0,0 +1,169 @@
++/** Single-host CPU service. Run with a private persistent directory and Node 22.13+ on Linux. */
++import http from 'node:http';
++import { createHash, randomUUID } from 'node:crypto';
++import { spawn } from 'node:child_process';
++import { mkdir, mkdtemp, readFile, realpath, rm, writeFile, stat, readdir } from 'node:fs/promises';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++import { DatabaseSync } from 'node:sqlite';
++import { verifyIdToken, rightsOf } from '../../stream/starter/lib.mjs';
++import { checkMatterPak, archiveLimit } from '../../../renderers/web/portal/places-preflight.js';
++
++const worker = fileURLToPath(new URL('worker.py', import.meta.url));
++const day = 86400000;
++const failure = (status, message) => Object.assign(new Error(message), { status });
++async function player(token) {
++  let claims;
++  try { claims = await verifyIdToken(token); } catch { throw failure(401, 'Sign in again to open your library.'); }
++  const rights = await rightsOf({ token, email: claims.email });
++  return { uid: claims.sub, ...rights };
++}
++async function body(req, limit) {
++  let size = 0;
++  const chunks = [];
++  for await (const part of req) {
++    size += part.length;
++    if (size > limit) throw failure(413, 'Use a smaller file.');
++    chunks.push(part);
++  }
++  return Buffer.concat(chunks);
++}
++function metadata(value) {
++  if (!value || !['title','credit','license'].every(k => typeof value[k] === 'string' && value[k].trim() && value[k].length <= 240)) {
++    throw failure(400, 'Supply a title, source credit and license or private-use permission (up to 240 characters each).');
++  }
++  return Object.fromEntries(['title','credit','license'].map(k => [k, value[k].trim()]));
++}
++export async function importService({ root, origins, authenticate = player, python = 'python3' }) {
++  await mkdir(root, { recursive: true, mode: 0o700 });
++  if ((await stat(root)).mode & 0o077) throw new Error('Private storage must have mode 0700.');
++  const resolved = await realpath(root);
++  const repository = fileURLToPath(new URL('../../../../../', import.meta.url));
++  for (const tree of ['site', 'chicago/4d/places', 'chicago/4d/renderers']) {
++    const relative = path.relative(path.join(repository, tree), resolved);
++    if (!relative || (!relative.startsWith('..' + path.sep) && relative !== '..')) throw new Error('Store private imports outside the public site and Places sources.');
++  }
++  const db = new DatabaseSync(path.join(root, 'library.sqlite'));
++  db.exec(`PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS places (
++    id TEXT PRIMARY KEY, owner TEXT NOT NULL, digest TEXT NOT NULL, meta TEXT NOT NULL,
++    state TEXT NOT NULL, created INTEGER NOT NULL, inventory TEXT, model BLOB, flags TEXT DEFAULT '[]',
++    UNIQUE(owner,digest))`);
++  const one = (sql, ...args) => db.prepare(sql).get(...args);
++  const change = (sql, ...args) => db.prepare(sql).run(...args);
++  // One server per private volume. The entry point takes an OS lock for its lifetime.
++  change("UPDATE places SET state='interrupted' WHERE state IN ('scanning','converting')");
++  for (const name of await readdir(root)) if (/^job-[A-Za-z0-9]+$/.test(name)) await rm(path.join(root, name), { recursive: true, force: true });
++  let busy = false;
++  const fields = 'id,meta,state,inventory,flags';
++  function record(row) {
++    return { id: row.id, ...JSON.parse(row.meta), state: row.state, inventory: JSON.parse(row.inventory), flags: JSON.parse(row.flags) };
++  }
++  async function convert(id, dir) {
++    let child, timer;
++    try {
++      child = spawn(python, ['-B', worker], { cwd: dir, detached: true, stdio: ['ignore','pipe','ignore'],
++        env: { PATH: process.env.PATH, HOME: dir, TMPDIR: dir, OPENBLAS_NUM_THREADS: '1', OMP_NUM_THREADS: '2', LANG: 'C.UTF-8' } });
++      timer = setTimeout(() => { try { process.kill(-child.pid, 'SIGKILL'); } catch {} }, 120000);
++      child.stdout.on('data', chunk => { if (chunk.toString().includes('converting')) change("UPDATE places SET state='converting' WHERE id=?", id); });
++      const code = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
++      if (code !== 0) throw new Error('conversion failed');
++      const model = await readFile(path.join(dir, 'package/place-original.glb'));
++      if (model.length > 32 * 1024 ** 2) throw new Error('model too large');
++      const inventory = await readFile(path.join(dir, 'inventory.json'), 'utf8');
++      change("UPDATE places SET state='ready', inventory=?, model=? WHERE id=?", inventory, model, id);
++    } catch {
++      change("UPDATE places SET state='failed' WHERE id=?", id);
++    } finally {
++      clearTimeout(timer);
++      try { await rm(dir, { recursive: true, force: true }); }
++      finally { busy = false; }
++    }
++  }
++  const server = http.createServer(async (req, res) => {
++    const origin = req.headers.origin;
++    function send(status, data) {
++      const binary = Buffer.isBuffer(data);
++      res.writeHead(status, { 'Content-Type': binary ? 'model/gltf-binary' : 'application/json',
++        'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin',
++        ...(origins.includes(origin) ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Authorization, Content-Type',
++          'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS' } : {}) });
++      res.end(binary ? data : JSON.stringify(data));
++    }
++    try {
++      if (origin && !origins.includes(origin)) throw failure(403, 'Unrecognized launcher origin.');
++      if (req.method === 'OPTIONS') return send(204, {});
++      const token = /^Bearer (\S+)$/.exec(req.headers.authorization || '')?.[1];
++      if (!token) throw failure(401, 'Sign in to use your private library.');
++      const account = await authenticate(token);
++      if (!account.uid || account.blocked || !account.cloud) throw failure(403, 'This account needs Cloud Play access.');
++      const owner = account.uid, url = new URL(req.url, 'http://localhost');
++      change("DELETE FROM places WHERE state NOT IN ('saved','scanning','converting') AND created < ?", Date.now() - day);
++      if (url.pathname === '/places' && req.method === 'GET') {
++        return send(200, { places: db.prepare(`SELECT ${fields} FROM places WHERE owner=? ORDER BY created DESC`).all(owner).map(record) });
++      }
++      if (url.pathname === '/places' && req.method === 'POST') {
++        if (!account.open && !account.admin) throw failure(403, 'Cloud Play is closed for new imports.');
++        if (busy) throw failure(429, 'The CPU worker is busy. Try again when the current import finishes.');
++        busy = true;
++        let dir, launched = false;
++        try {
++          const input = await body(req, archiveLimit + 8192);
++          let form;
++          try { form = await new Response(input, { headers: { 'content-type': req.headers['content-type'] || '' } }).formData(); }
++          catch { throw failure(400, 'Upload a ZIP with its title and source information.'); }
++          const file = form.get('archive'), meta = metadata(Object.fromEntries(form));
++          if (form.getAll('archive').length !== 1 || !file || typeof file.arrayBuffer !== 'function') throw failure(400, 'Choose one ZIP.');
++          try { await checkMatterPak(file); } catch (err) { throw failure(422, err.message); }
++          const bytes = Buffer.from(await file.arrayBuffer());
++          const digest = createHash('sha256').update(bytes).digest('hex');
++          const prior = one(`SELECT ${fields} FROM places WHERE owner=? AND digest=?`, owner, digest);
++          if (prior && !['failed','interrupted'].includes(prior.state)) return send(200, record(prior));
++          if (!prior && (one('SELECT COUNT(*) n FROM places WHERE owner=?', owner).n >= 8 || one('SELECT COUNT(*) n FROM places').n >= 32)) {
++            throw failure(429, 'The import library is full. Remove a previous import and try again.');
++          }
++          const id = prior?.id || randomUUID();
++          dir = await mkdtemp(path.join(root, 'job-'));
++          await writeFile(path.join(dir, 'source.zip'), bytes);
++          await writeFile(path.join(dir, 'metadata.json'), JSON.stringify(meta));
++          change(`INSERT INTO places(id,owner,digest,meta,state,created) VALUES(?,?,?,?,'scanning',?)
++            ON CONFLICT(id) DO UPDATE SET state='scanning',meta=excluded.meta,created=excluded.created`, id, owner, digest, JSON.stringify(meta), Date.now());
++          launched = true;
++          void convert(id, dir).catch(() => console.error('Private scratch cleanup failed. Restart the service to retry.'));
++          return send(202, { id, state: 'scanning' });
++        } finally {
++          if (!launched) { if (dir) await rm(dir, { recursive: true, force: true }); busy = false; }
++        }
++      }
++      const match = /^\/places\/([a-f0-9-]{36})(?:\/(model|save))?$/.exec(url.pathname);
++      const row = match && one(`SELECT ${fields} FROM places WHERE id=? AND owner=?`, match[1], owner);
++      if (!row) throw failure(404, 'Place unavailable.');
++      const item = record(row);
++      if (!match[2] && req.method === 'GET') return send(200, item);
++      if (!match[2] && req.method === 'DELETE' && !['scanning','converting'].includes(item.state)) {
++        change('DELETE FROM places WHERE owner=? AND id=?', owner, item.id);
++        return send(200, { removed: true });
++      }
++      if (!['ready','saved'].includes(item.state)) throw failure(409, 'The preview is not ready.');
++      if (match[2] === 'model' && req.method === 'GET') return send(200, Buffer.from(one('SELECT model FROM places WHERE owner=? AND id=?', owner, item.id).model));
++      if (match[2] === 'save' && req.method === 'POST') {
++        let flags;
++        try { ({ flags } = JSON.parse(await body(req, 32768))); } catch { throw failure(400, 'Send the reviewed fragment selections.'); }
++        const ids = new Set(item.inventory.candidates.map(c => c.id));
++        if (!Array.isArray(flags) || flags.length > ids.size || !flags.every(id => ids.has(id))) throw failure(400, 'Choose candidates from this scan.');
++        const updated = change("UPDATE places SET state='saved', flags=? WHERE owner=? AND id=?", JSON.stringify([...new Set(flags)]), owner, item.id);
++        if (!updated.changes) throw failure(404, 'Place unavailable.');
++        return send(200, { ...item, state: 'saved', flags });
++      }
++      throw failure(404, 'Place unavailable.');
++    } catch (err) { send(err.status || 500, { message: err.status ? err.message : 'The private import service could not complete this request.' }); }
++  });
++  server.requestTimeout = 30000;
++  server.on('close', () => { if (!busy) db.close(); });
++  return server;
++}
++if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
++  const root = process.env.PLACES_PRIVATE_ROOT;
++  if (!root || !path.isAbsolute(root)) throw new Error('Set an absolute PLACES_PRIVATE_ROOT on private persistent storage.');
++  const service = await importService({ root, origins: (process.env.PLACES_ORIGINS || '').split(',').filter(Boolean) });
++  service.listen(Number(process.env.PORT || 3034), '127.0.0.1');
++}
+diff --git a/chicago/4d/tools/places/private/start.sh b/chicago/4d/tools/places/private/start.sh
+new file mode 100755
+index 0000000000..665c269fd9
+--- /dev/null
++++ b/chicago/4d/tools/places/private/start.sh
+@@ -0,0 +1,6 @@
++#!/bin/sh
++set -eu
++: "${PLACES_PRIVATE_ROOT:?Set a private persistent directory outside the published site}"
++umask 077
++mkdir -p "$PLACES_PRIVATE_ROOT"
++exec flock -n -F "$PLACES_PRIVATE_ROOT" node "$(dirname "$0")/server.mjs"
+diff --git a/chicago/4d/tools/places/private/test_fixture.py b/chicago/4d/tools/places/private/test_fixture.py
+new file mode 100644
+index 0000000000..b36877817f
+--- /dev/null
++++ b/chicago/4d/tools/places/private/test_fixture.py
+@@ -0,0 +1,18 @@
++"""Build temporary upload fixtures from the Places bake test's authored geometry."""
++import sys
++import zipfile
++from pathlib import Path
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from test_cleanup_review_bake import make_fixture
++
++root = Path(sys.argv[1])
++make_fixture(root / "base.zip")
++with zipfile.ZipFile(root / "base.zip") as source:
++    members = {name: source.read(name) for name in source.namelist()}
++# Give the existing fragment reviewer a measured overhead surface.
++members["fixture.obj"] += b"o ceiling\ng ceiling\nusemtl floor\nv 0 0 3\nv 0 6 3\nv 6 6 3\nv 6 0 3\nf 25/1 26/2 27/3 28/4\n"
++for filename, missing in (("cedar.zip", None), ("incomplete.zip", "floor.jpg")):
++    with zipfile.ZipFile(root / filename, "w", zipfile.ZIP_DEFLATED) as bundle:
++        for name, data in members.items():
++            if name != missing:
++                bundle.writestr(name, data)
+diff --git a/chicago/4d/tools/places/private/test_import.mjs b/chicago/4d/tools/places/private/test_import.mjs
+new file mode 100644
+index 0000000000..e9d0a8ace1
+--- /dev/null
++++ b/chicago/4d/tools/places/private/test_import.mjs
+@@ -0,0 +1,178 @@
++/** Browser and private API integration, offline, with two test identities and real CPU conversion. */
++import assert from 'node:assert/strict';
++import { once } from 'node:events';
++import http from 'node:http';
++import { execFileSync, spawn } from 'node:child_process';
++import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
++import { tmpdir } from 'node:os';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++import { importService } from './server.mjs';
++import { writePlaces } from '../../write_places.mjs';
++import { checkMatterPak } from '../../../renderers/web/portal/places-preflight.js';
++
++const cwd = fileURLToPath(new URL('../../../', import.meta.url));
++const root = await mkdtemp(path.join(tmpdir(), 'places-import-test-'));
++const site = process.env.PLACES_PUBLISHED_SITE || path.join(root, 'public/4d');
++const headers = token => ({ Authorization: 'Bearer ' + token });
++const listen = async server => { server.listen(0, '127.0.0.1'); await once(server, 'listening'); return 'http://127.0.0.1:' + server.address().port; };
++let web, api, starter, browser;
++try {
++  if (!process.env.PLACES_PUBLISHED_SITE) {
++    await mkdir(site, { recursive: true });
++    await symlink(path.join(cwd, 'renderers/web'), path.join(site, 'walk'));
++    assert.deepEqual(writePlaces(site).sort(), ['aon-lobby','wine-store']);
++  }
++  const catalog = await readFile(path.join(site, 'places/index.html'));
++  const historicalSource = await readFile(path.join(site, 'walk/index.html'));
++  execFileSync('python3', ['-B', path.join(cwd, 'tools/places/private/test_fixture.py'), root]);
++  const archive = await readFile(path.join(root, 'cedar.zip'));
++  const invalid = await readFile(path.join(root, 'incomplete.zip'));
++  assert.equal((await checkMatterPak(new Blob([archive]))).textures, 5);
++  const mime = { '.js':'text/javascript', '.mjs':'text/javascript', '.html':'text/html', '.css':'text/css', '.webp':'image/webp', '.json':'application/json' };
++  web = http.createServer(async (req, res) => {
++    try {
++      let relative = new URL(req.url, 'http://local').pathname;
++      if (relative.endsWith('/')) relative += 'index.html';
++      const filename = path.join(path.dirname(site), relative);
++      const bytes = await readFile(filename);
++      res.writeHead(200, { 'content-type': mime[path.extname(filename)] || 'application/octet-stream' }); res.end(bytes);
++    } catch { res.writeHead(404); res.end(); }
++  });
++  const origin = await listen(web);
++  const storage = path.join(root, 'private');
++  const auth = async token => {
++    if (!['alice','bob','blocked'].includes(token)) throw Object.assign(new Error('Sign in.'), {status:401});
++    return { uid: token, cloud: true, open: true, admin: token === 'bob', blocked: token === 'blocked' };
++  };
++  const makeService = () => importService({ root: storage, origins: [origin], authenticate: auth });
++  api = await makeService();
++  const cpu = await listen(api);
++  // The gateway runs from exactly the directory deployed by stream/setup.sh.
++  const reserve = http.createServer(); const endpoint = await listen(reserve);
++  await new Promise(resolve => reserve.close(resolve));
++  starter = spawn(process.execPath, [path.join(cwd, 'tools/stream/starter/server.mjs')], {
++    env: { PATH: process.env.PATH, PORT: new URL(endpoint).port, ALLOWED_ORIGINS: origin, PLACES_CPU_ORIGIN: cpu }, stdio:'ignore',
++  });
++  const base = endpoint + '/places';
++  for (let attempt = 0; attempt < 100; attempt++) {
++    if (await fetch(endpoint + '/health').then(r => r.ok).catch(() => false)) break;
++    await new Promise(resolve => setTimeout(resolve, 50));
++  }
++  const submit = async (token, bytes) => {
++    const form = new FormData();
++    form.set('archive', new Blob([bytes]), 'cedar.zip'); form.set('title', 'Cedar room');
++    form.set('credit', 'Fixture authors'); form.set('license', 'Original synthetic test fixture');
++    return fetch(base, { method: 'POST', headers: headers(token), body: form });
++  };
++  assert.equal((await fetch(base)).status, 401);
++  assert.equal((await submit('blocked', archive)).status, 403);
++  assert.equal((await submit('alice', invalid)).status, 422);
++  assert.deepEqual((await (await fetch(base, {headers:headers('alice')})).json()).places, []);
++  let playwright;
++  try { playwright = await import('playwright'); }
++  catch (err) {
++    if (!process.env.PLAYWRIGHT_NODEJS_PATH) throw err;
++    playwright = await import(pathToFileURL(path.join(process.env.PLAYWRIGHT_NODEJS_PATH, 'index.mjs')));
++  }
++  browser = await playwright.chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined,
++    args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
++  const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
++  await page.route('**/places-import-config.js', route => route.fulfill({contentType:'text/javascript', body:'export const privateImportsEnabled=true;'}));
++  await page.route('**/sign-in-config.js', route => route.fulfill({contentType:'text/javascript',
++    body: 'export const SIGN_IN=' + JSON.stringify({streamStarter:endpoint, firebase:{projectId:'test'}})}));
++  await page.route('**/sign-in.js', route => route.fulfill({contentType:'text/javascript', body:
++    "export const gateMode=()=>'on'; export const recordSignedInVisitor=()=>{}; export const signedInUser=async()=>({account:{uid:'alice',email:'alice@example.test',idToken:async()=>'alice'}});"}));
++  await page.route('**/launch-access.js', route => route.fulfill({contentType:'text/javascript',body:
++    "export const myRights=async()=>({rights:['cloud'],cloudReady:true});"}));
++  page.on('pageerror', err => console.error('Launcher error:', err.message));
++  const posts = [];
++  page.on('request', req => { if (req.url() === base && req.method() === 'POST') posts.push(req); });
++  await page.goto(origin + '/4d/places/');
++  await page.waitForFunction(() => document.querySelector('#account-label').textContent.includes('alice'));
++  await page.getByRole('button', {name:'Import Model',exact:true}).click();
++  await page.locator('#places-import[open]').waitFor();
++  const pick = page.locator('#import-archive'), start = page.locator('#import-start');
++  await pick.setInputFiles({ name:'bad.zip', mimeType:'application/zip', buffer: Buffer.from('bad zip') });
++  await page.waitForFunction(() => /ZIP/.test(document.querySelector('#import-check').textContent));
++  assert(await start.isDisabled());
++  await pick.setInputFiles(path.join(root, 'incomplete.zip'));
++  await page.waitForFunction(() => document.querySelector('#import-check').textContent.includes('floor.jpg'));
++  assert(await start.isDisabled()); assert.equal(posts.length, 0);
++  await pick.setInputFiles(path.join(root, 'cedar.zip'));
++  await page.locator('#import-credit').fill('Fixture authors');
++  await page.locator('#import-license').fill('Original synthetic test fixture');
++  await page.waitForFunction(() => !document.querySelector('#import-start').disabled);
++  assert.equal(posts.length, 0);
++  await start.click();
++  await page.locator('#import-render canvas').waitFor({timeout:125000});
++  await page.locator('#import-fragment').selectOption({index:1});
++  await page.locator('#import-flag').check();
++  await page.locator('#import-angle').fill('120');
++  await page.locator('#import-save').click();
++  await page.waitForFunction(() => document.querySelector('#import-status').textContent.includes('Saved to your private library'));
++  if (process.env.PLACES_SCREENSHOT) await page.locator('#import-review').screenshot({path:process.env.PLACES_SCREENSHOT});
++  const list = async (token, url = base) => (await (await fetch(url, {headers:headers(token)})).json()).places;
++  const [saved] = await list('alice');
++  assert.equal(saved.state, 'saved'); assert.equal(saved.flags.length, 1);
++  assert.equal(saved.credit, 'Fixture authors'); assert.equal(saved.license, 'Original synthetic test fixture');
++  assert.equal(saved.inventory.triangles, 14); assert.equal(saved.inventory.textures, 5);
++  const model = await fetch(base + '/' + saved.id + '/model', {headers:headers('alice')});
++  assert.match(model.headers.get('cache-control'), /no-store/);
++  await writeFile(path.join(root,'received.glb'),Buffer.from(await model.arrayBuffer()));
++  execFileSync('python3',['-c', `import json,struct,zipfile,sys
++from pathlib import Path
++root=Path(sys.argv[1]); b=(root/'received.glb').read_bytes(); size=struct.unpack_from('<I',b,12)[0]; g=json.loads(b[20:20+size]); data=b[28+size:]
++images=set()
++for image in g['images']:
++ v=g['bufferViews'][image['bufferView']]; start=v.get('byteOffset',0); images.add(data[start:start+v['byteLength']])
++with zipfile.ZipFile(root/'cedar.zip') as z: assert images=={z.read(n) for n in z.namelist() if n.endswith('.jpg')}`, root]);
++  assert.deepEqual(await list('bob'), []);
++  for (const [method, suffix] of [['GET',''],['GET','/model'],['POST','/save'],['DELETE','']]) {
++    assert.equal((await fetch(base + '/' + saved.id + suffix, {method,headers:headers('bob')})).status, 404);
++  }
++  assert.equal((await fetch(base + '/' + saved.id + '/source.zip', {headers:headers('alice')})).status,404);
++  const duplicate = await submit('alice',archive); assert.equal((await duplicate.json()).id,saved.id);
++  assert.equal((await list('alice')).length,1);
++  await page.locator('#import-close').click();
++  await page.setViewportSize({ width: 390, height: 780 });
++  await page.goto(origin + '/places/'); await page.waitForFunction(() => document.querySelector('#account-label').textContent.includes('alice'));
++  await page.locator('#import-open').click();
++  await page.getByRole('button',{name:'cedar · saved'}).click();
++  await page.locator('#import-render canvas').waitFor();
++  await page.locator('#import-fragment').selectOption(saved.flags[0]);
++  assert(await page.locator('#import-flag').isChecked());
++  assert.deepEqual(await readFile(path.join(site,'places/index.html')),catalog);
++  assert.deepEqual(await readFile(path.join(site,'walk/index.html')),historicalSource);
++  assert.equal(await page.locator('[data-place-entry]').count(),2);
++  assert.equal(posts.length,1);
++  // Same input, independently admitted and converted for another owner, with its own review.
++  const second = await submit('bob', archive);
++  assert.equal(second.status, 202);
++  const secondId = (await second.json()).id;
++  assert.notEqual(secondId, saved.id);
++  const until = Date.now() + 125000;
++  let other;
++  do {
++    await new Promise(resolve => setTimeout(resolve, 300));
++    [other] = await list('bob');
++  } while (['scanning','converting'].includes(other.state) && Date.now() < until);
++  assert.equal(other.state, 'ready');
++  assert.equal(other.inventory.sha256, saved.inventory.sha256);
++  assert.deepEqual(other.flags, []);
++  assert.equal((await fetch(base + '/' + secondId + '/model', {headers:headers('alice')})).status, 404);
++  assert.equal((await fetch(base + '/' + secondId, {method:'DELETE',headers:headers('bob')})).status, 200);
++  if (process.env.PLACES_PUBLISHED_SITE) {
++    const historic = await page.request.get(origin + '/4d/1871/');
++    assert.equal(historic.status(), 200);
++    assert.doesNotMatch(await historic.text(), /id="import-open"/);
++  }
++  await new Promise(resolve => api.close(resolve));
++  api = await makeService(); const afterRestart = await listen(api);
++  assert.equal((await list('alice',afterRestart+'/places'))[0].id,saved.id);
++  assert.deepEqual(await list('bob',afterRestart+'/places'),[]);
++  console.log('Both Places doors passed. Invalid files sent zero POSTs. Real import: 14 triangles, five original textures, ' + saved.inventory.candidates.length
++    + ' fragment candidates, one persisted review flag. Independent second import, owner isolation, retry, restart, public catalog and historical source checks passed.');
++} finally {
++  await browser?.close(); starter?.kill(); api?.close(); web?.close(); await rm(root,{recursive:true,force:true});
++}
+diff --git a/chicago/4d/tools/places/private/worker.py b/chicago/4d/tools/places/private/worker.py
+new file mode 100644
+index 0000000000..d699be7b11
+--- /dev/null
++++ b/chicago/4d/tools/places/private/worker.py
+@@ -0,0 +1,42 @@
++"""Run a single checked import inside the CPU service's private scratch directory."""
++import json
++import os
++import resource
++import sys
++import tempfile
++from pathlib import Path
++
++# Children (including Blender) inherit the affinity, limits and empty credential environment.
++os.sched_setaffinity(0, sorted(os.sched_getaffinity(0))[:2])
++for kind, limit in ((resource.RLIMIT_CPU, 90), (resource.RLIMIT_AS, 4 << 30),
++                    (resource.RLIMIT_FSIZE, 64 << 20), (resource.RLIMIT_CORE, 0)):
++    resource.setrlimit(kind, (limit, limit))
++
++from PIL import Image
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from import_matterpak import digest_file, main as convert, unpack_mesh
++from scan_matterpak import scan_obj
++
++archive = Path("source.zip")
++with tempfile.TemporaryDirectory() as folder:
++    obj, textures = unpack_mesh(archive, Path(folder))
++    pixels = 0
++    for texture in textures:
++        with Image.open(texture) as picture:
++            pixels += picture.width * picture.height
++            if picture.format not in ("PNG", "JPEG") or pixels > 32_000_000:
++                sys.exit("Use JPEG or PNG textures totalling 32 megapixels or less.")
++            picture.load()
++    mesh = scan_obj(obj, fragments=True)
++fragments = mesh["fragmentReview"]["candidates"]
++if len(mesh["groups"]) + len(fragments) > 1024:
++    sys.exit("Choose a smaller scan with fewer capture chunks or fragments.")
++inventory = {"sha256": digest_file(archive), "triangles": mesh["triangles"],
++             "textures": len(textures), "groups": len(mesh["groups"]),
++             "candidates": [{k: item[k] for k in ("id", "bounds", "triangles")} for item in fragments]}
++Path("inventory.json").write_text(json.dumps(inventory, allow_nan=False))
++print("converting", flush=True)
++meta = json.loads(Path("metadata.json").read_text())
++sys.argv = ["import_matterpak", str(archive), "--slug", "private-place", "--title", meta["title"],
++            "--credit", meta["credit"], "--license", meta["license"], "--output", "package", "--skip-ktx2"]
++convert()
+diff --git a/chicago/4d/tools/stream/starter/places.mjs b/chicago/4d/tools/stream/starter/places.mjs
+new file mode 100644
+index 0000000000..363c3a274e
+--- /dev/null
++++ b/chicago/4d/tools/stream/starter/places.mjs
+@@ -0,0 +1,57 @@
++/** The starter fronts only the private Places API. The CPU service verifies the original
++ * Firebase bearer with this starter's lib.mjs. No worker, file path or destination is
++ * selected by the caller. No streaming machine or ledger is touched by these routes. */
++import { Readable } from 'node:stream';
++import { pipeline } from 'node:stream/promises';
++
++export function privatePlacesGateway({ address, origins }) {
++  let upstream;
++  if (address) {
++    upstream = new URL(address);
++    if (upstream.username || upstream.password || upstream.origin + '/' !== upstream.href
++        || !(upstream.protocol === 'https:' || (upstream.protocol === 'http:' && ['127.0.0.1','[::1]'].includes(upstream.hostname)))) {
++      throw new Error('Configure a fixed HTTPS CPU origin, or an HTTP loopback origin.');
++    }
++  }
++  return async (req, res, url) => {
++    if (url.pathname !== '/places' && !url.pathname.startsWith('/places/')) return false;
++    const origin = req.headers.origin;
++    const headers = { 'Cache-Control': 'private, no-store', Vary: 'Origin', 'X-Content-Type-Options': 'nosniff' };
++    function message(status, reason) {
++      res.writeHead(status, { ...headers, 'Content-Type': 'application/json' });
++      res.end(JSON.stringify({ message: reason })); return true;
++    }
++    if (origin) {
++      if (!origins.includes(origin)) return message(403, 'Unrecognized launcher origin.');
++      Object.assign(headers, { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
++        'Access-Control-Allow-Headers': 'Authorization, Content-Type' });
++    }
++    const collection = url.pathname === '/places';
++    const item = /^\/places\/[a-f0-9-]{36}(?:\/(model|save))?$/.exec(url.pathname);
++    if (url.search || (!collection && !item)) return message(404, 'Place unavailable.');
++    if (req.method === 'OPTIONS') { res.writeHead(204, headers); res.end(); return true; }
++    const allowed = collection ? ['GET','POST'] : item[1] === 'model' ? ['GET'] : item[1] === 'save' ? ['POST'] : ['GET','DELETE'];
++    if (!allowed.includes(req.method)) return message(405, 'Unsupported operation.');
++    if (!upstream) return message(503, 'The private CPU import service is not enabled.');
++    if (!/^Bearer \S+$/.test(req.headers.authorization || '')) return message(401, 'Sign in to use your private library.');
++    const controller = new AbortController();
++    const abort = () => controller.abort();
++    res.once('close', abort);
++    try {
++      const options = { method: req.method, redirect: 'error', signal: AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]),
++        headers: { Authorization: req.headers.authorization } };
++      if (req.method === 'POST') {
++        options.headers['Content-Type'] = req.headers['content-type'] || 'application/octet-stream';
++        options.body = req; options.duplex = 'half';
++      }
++      const reply = await fetch(new URL(url.pathname, upstream), options);
++      res.writeHead(reply.status, { ...headers, 'Content-Type': reply.ok && item?.[1] === 'model' ? 'model/gltf-binary' : 'application/json' });
++      if (reply.body) await pipeline(Readable.fromWeb(reply.body), res);
++      else res.end();
++    } catch {
++      if (!res.headersSent && !res.destroyed) message(503, 'The private CPU service is unavailable. Try again later.');
++      else if (!res.destroyed) res.destroy();
++    } finally { res.off('close', abort); }
++    return true;
++  };
++}
+diff --git a/chicago/4d/tools/stream/starter/server.mjs b/chicago/4d/tools/stream/starter/server.mjs
+index 9ef74ef1dc..25f216a944 100644
+--- a/chicago/4d/tools/stream/starter/server.mjs
++++ b/chicago/4d/tools/stream/starter/server.mjs
+@@ -29,6 +29,7 @@
+  * Every player call carries `Authorization: Bearer <Firebase ID token>`.
+  */
+ import http from 'node:http';
++import { privatePlacesGateway } from './places.mjs';
+ import { verifyIdToken, rightsOf, google, usage, sessionsReport, goneEnding, starterURL, sameToken, startMachine, gpusFrom, signInPass, siteFor, DEV_ORIGIN, playerLabel, emailId, monthKey, playHost, streamHost, staleRecords, reportLost, probe, probeRow, probeSummary, PROBE_DAYS, SPEND_CAP, HOUR_COST, YEARS, stageOf, townURL } from './lib.mjs';
+ import { adminRoutes, settingsReader, defaultsFrom, withCap, SETTINGS_PATH } from './admin.mjs';
+ import { amazon, startOnAws, cloudRunIdToken, AWS_REGION } from './aws.mjs';
+@@ -296,9 +297,11 @@ Object.assign(routes, adminRoutes({
+   saveSettings: (generation, data) => g.saveObject(BUCKET, SETTINGS_PATH, generation, data),
+ }));
+ 
++const privatePlaces = privatePlacesGateway({ address: env.PLACES_CPU_ORIGIN, origins: ORIGINS });
+ http.createServer(async (req, res) => {
+   const origin = req.headers.origin || '';
+   const url = new URL(req.url, 'http://x');
++  if (await privatePlaces(req, res, url)) return;
+   if (req.method === 'OPTIONS') return send(res, origin, 204, {});
+   const route = routes[`${req.method} ${url.pathname}`];
+   if (!route) return send(res, origin, 404, { ok: false, why: 'no such call' });
+diff --git a/chicago/4d/tools/test_places.mjs b/chicago/4d/tools/test_places.mjs
+index def118998a..d3ddd0d89c 100644
+--- a/chicago/4d/tools/test_places.mjs
++++ b/chicago/4d/tools/test_places.mjs
+@@ -5,6 +5,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
+ import os from 'node:os';
+ import path from 'node:path';
+ import { writePlaces } from './write_places.mjs';
++import { checkMatterPak } from '../renderers/web/portal/places-preflight.js';
+ import { placeRecord, walkGrid } from '../renderers/web/js/places.js';
+ import { furniturePlacements } from '../renderers/web/js/places-furniture-data.js';
+ import './test_places_cleanup_replay.mjs';
+@@ -128,6 +129,12 @@ for (const { label, hidden } of visibilityCases) {
+ 
+ const root = mkdtempSync(path.join(os.tmpdir(), 'chicago-places-'));
+ try {
++  execFileSync('python3', ['-B', 'tools/places/private/test_fixture.py', root]);
++  const upload = name => new Blob([readFileSync(path.join(root, name))]);
++  assert.deepEqual(await checkMatterPak(upload('cedar.zip')), {
++    mesh: 'fixture.obj', vertices: 28, triangles: 14, textures: 5,
++  });
++  await assert.rejects(checkMatterPak(upload('incomplete.zip')), /missing file.*floor.jpg/);
+   const site = path.join(root, '4d');
+   const dest = path.join(root, 'places');
+   const imports = path.join(root, 'imports');
+diff --git a/chicago/4d/tools/write_places.mjs b/chicago/4d/tools/write_places.mjs
+index 2568ff283f..d81acf2744 100644
+--- a/chicago/4d/tools/write_places.mjs
++++ b/chicago/4d/tools/write_places.mjs
+@@ -102,7 +102,11 @@ function catalogPage(source, base, items, links, preview) {
+     .replace(/(<p class="hero-lede" id="hero-lede">).*?<\/p>/, '$1Explore real rooms captured in 3D.</p>')
+     .replace(/<p class="hero-note">.*?<\/p>/, '')
+     .replace(/(<h2 id="years-title">).*?<\/h2>/, '$1Places to explore</h2>')
+-    .replace(/<span class="years-count"[^>]*>.*?<\/span>/, '')
++    .replace(/<span class="years-count"[^>]*>.*?<\/span>/, '<button type="button" class="tool" id="import-open">Import Model</button>')
++    .replace('</body>', read(path.join(renderer, 'portal/places-import.html')) + '</body>')
++    .replace('<script type="module"', '<script type="importmap">' + JSON.stringify({ imports: {
++      three: './walk/vendor/three-0.185.1/three.module.js', 'three/addons/': './walk/vendor/three-0.185.1/addons/',
++    } }) + '</script>\n<script type="module"')
+     .replace(/<div class="year-rail" id="year-rail"[^>]*>[\s\S]*?(?=    <!-- Early access)/,
+       '<div class="year-rail place-rail" id="year-rail">' + (cards.join('\n')
+         || '<p class="place-empty">No scans are available yet.</p>') + '</div>\n')
