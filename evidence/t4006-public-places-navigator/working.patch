@@ -5962,10 +5962,10 @@ index 0000000000..2124dd5ad2
 +print(f'Blender round-trip passed with {len(meshes)} meshes, {len(images)} embedded textures and {len(plan.get("placements", []))} verified placements.')
 diff --git a/chicago/4d/tools/places/test_views.mjs b/chicago/4d/tools/places/test_views.mjs
 new file mode 100644
-index 0000000000..bb0e15593d
+index 0000000000..a6ef521ff9
 --- /dev/null
 +++ b/chicago/4d/tools/places/test_views.mjs
-@@ -0,0 +1,356 @@
+@@ -0,0 +1,381 @@
 +import assert from 'node:assert/strict';
 +import { createServer } from 'node:http';
 +import { createReadStream } from 'node:fs';
@@ -6315,6 +6315,31 @@ index 0000000000..bb0e15593d
 +      await missing.scrollIntoViewIfNeeded();
 +      await page.waitForFunction(() => !Array.from(document.querySelectorAll('.place-gallery-item')).find(el => /stool/i.test(el.innerText))?.querySelector('img'));
 +      assert(missingThumb && await missing.getByRole('button',{name:/Add .*stool to room/i}).isVisible());
++      if (!phone) {
++        // Model an older saved arrangement whose furniture now obstructs the entry.
++        // Only this browser fixture's draft changes. Drive the actual restore and canvas.
++        await page.evaluate(() => {
++          const {record} = window.__chicago4d;
++          const key = Object.keys(localStorage).find(name => name.startsWith('chicago4d.place-draft.v1.'+record.slug+'.'));
++          const draft = JSON.parse(localStorage.getItem(key));
++          const chair = draft.placements[0];
++          chair.at = [record.spawn.local_e,record.spawn.local_n];
++          localStorage.setItem(key,JSON.stringify(draft));
++        });
++        await page.reload();
++        await signInAgain.click();
++        await enter.click({timeout:120000});
++        await page.keyboard.press('Escape');
++        await page.waitForFunction(() => !document.pointerLockElement);
++        await press(mode('Restored'));
++        await settle();
++        await panel.getByText('The entry is blocked.',{exact:true}).waitFor();
++        const exposed = {x:viewport.width-74,y:160};
++        assert.equal(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id,exposed),'view');
++        await page.mouse.click(exposed.x,exposed.y);
++        assert.equal(await page.evaluate(() => document.pointerLockElement),null);
++        assert.equal(await page.evaluate(() => document.body.hasAttribute('data-place-walking')),false);
++      }
 +      assert.deepEqual(errors,[]);
 +      console.log((phone?'phone':'desktop')+' '+title+' four modes, reversible cleanup, library thumbnail and saved arrangement passed');
 +      await page.close();
