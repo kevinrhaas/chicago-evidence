@@ -1260,7 +1260,7 @@ index 708fd238dd..e20c6f64c1 100644
  </body>
  </html>
 diff --git a/chicago/4d/tools/places/check_published_browser.mjs b/chicago/4d/tools/places/check_published_browser.mjs
-index 4544ef6a18..96a20d7e09 100644
+index 4544ef6a18..107be492c2 100644
 --- a/chicago/4d/tools/places/check_published_browser.mjs
 +++ b/chicago/4d/tools/places/check_published_browser.mjs
 @@ -636,7 +636,7 @@ try {
@@ -1272,7 +1272,32 @@ index 4544ef6a18..96a20d7e09 100644
        await page.getByRole('button', { name: 'Enter Wine Store' }).click({ timeout: 90000 });
        assert.equal(await page.evaluate(() => document.activeElement?.id), 'view');
        const snapshot = () => page.evaluate(() => ({ pose: window.__chicago4d.walker.enu, fov: window.__chicago4d.hud.settings.fov }));
-@@ -903,7 +903,8 @@ try {
+@@ -684,15 +684,21 @@ try {
+           await page.setViewportSize(viewport);
+           await page.locator('#year-badge').click();
+           await page.getByRole('tab', { name: 'Home', exact: true }).click();
+-          await page.waitForTimeout(400);
++          const navigator = page.locator('#navigator');
++          await navigator.evaluate(async (panel) => {
++            // Flush the open detent's styles before waiting for its width transition.
++            panel.getBoundingClientRect();
++            await Promise.all(panel.getAnimations().map(animation => animation.finished));
++          });
+           const layout = await page.evaluate(() => {
+             const width = (selector) => document.querySelector(selector)?.getBoundingClientRect().width;
+             return { innerWidth, compact: matchMedia('(min-width: 621px) and (max-width: 900px)').matches,
+               place: document.documentElement.dataset.places, navigator: width('#navigator'), body: width('#navigator .nav-body'),
+               rail: width('#navigator .nav-rail'), home: width('#nav-home'), choices: width('#nav-home .nav-choices'),
+-              detent: document.querySelector('#navigator').dataset.detent };
++              detent: document.querySelector('#navigator').dataset.detent,
++              widths: [...document.querySelectorAll('#nav-home .nav-choice')].map(item => item.getBoundingClientRect().width) };
+           });
+-          const widths = await page.locator('#nav-home .nav-choice').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().width));
++          const { widths } = layout;
+           assert.equal(widths.length, 2);
+           assert.ok(layout.home >= 300 && widths.every((width) => width >= 145),
+             `${viewport.width}px Home actions stay readable: ${widths.join(', ')} ${JSON.stringify(layout)}`);
+@@ -903,7 +909,8 @@ try {
        assert.deepEqual(errors, []);
        console.log('Published Aon Lobby browser passed (' + name + ')');
      } catch (error) {
@@ -1871,10 +1896,10 @@ index 0000000000..fc19e29f10
 +}
 diff --git a/chicago/4d/tools/places/private/test_visits.mjs b/chicago/4d/tools/places/private/test_visits.mjs
 new file mode 100644
-index 0000000000..a91013532a
+index 0000000000..d295800077
 --- /dev/null
 +++ b/chicago/4d/tools/places/private/test_visits.mjs
-@@ -0,0 +1,135 @@
+@@ -0,0 +1,140 @@
 +// Exercise the published public Place, its real sign-in gate and the staff console.
 +// Only Firebase Auth's provider SDK is substituted. All Firestore requests go to loopback.
 +import assert from 'node:assert/strict';
@@ -1986,16 +2011,21 @@ index 0000000000..a91013532a
 +  const surface = consolePage.getByLabel('Visitor surface'), site = consolePage.getByRole('group', {name:'Which site the numbers are for'});
 +  const entries = consolePage.locator('section.card').filter({has:consolePage.getByRole('heading',{name:'Entries',exact:true})});
 +  async function download(format) {
-+    const got = consolePage.waitForEvent('download');
-+    await entries.getByRole('button',{name:format}).click(); return readFile(await (await got).path(),'utf8');
++    const button = entries.getByRole('button', {name:format, exact:true});
++    await button.click({trial:true});
++    const [file] = await Promise.all([consolePage.waitForEvent('download'), button.click()]);
++    return readFile(await file.path(), 'utf8');
 +  }
 +  for (const [env,label] of [['dev','Dev'],['live','Prod'],['both','All']]) {
 +    await site.getByRole('button',{name:label,exact:true}).click();
 +    for (const kind of ['years','places','all']) {
 +      await surface.selectOption(kind);
 +      const expected = rows.filter(row => (env==='both' || row.site===env) && (kind==='all' || row.surface===kind));
-+      const json = JSON.parse(await download('JSON')).filter(ours);
-+      assert.deepEqual(json.map(row=>row.id).sort(), expected.map(row=>row.id).sort());
++      const count = entries.locator('.count').filter({hasText:/^\d+ rows?$/});
++      await count.waitFor();
++      const exported = JSON.parse(await download('JSON'));
++      assert.equal(await count.innerText(), exported.length + (exported.length === 1 ? ' row' : ' rows'));
++      assert.deepEqual(exported.filter(ours).map(row=>row.id).sort(), expected.map(row=>row.id).sort());
 +      const csv = (await download('CSV')).split('\n').filter(line => line.includes('newplace')||line.includes('returnplace'));
 +      assert.equal(csv.length, expected.length);
 +    }
