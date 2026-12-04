@@ -1,9 +1,0 @@
-# T-3930: complete Native run before the feature commit
-
-All sixteen original Native partitions passed under Node 22.23.5, with CHECK_JOBS=4 and C4D_GATE_REQUIRE_READERS=1. Each original tools/check.sh --part k/16 command exited zero; the slowest part took519seconds. The declared gate has1497steps; repeated per-part prerequisites are not extra unique checks. Full transcripts, timings and actual process results are retained here.
-
-The tested staged tree89971beef897e0d6c61bf9ea66e61333ba293702 matched before the feature commit. Source commit16873f57f0cc54dd15b42871e6f50689d71d29a4 is pushed on steward/t3930-natural-shrubs in kevinrhaas/chicago. The final model SHA256 is616b555cc3e5aae40595ba13e9b7d87735641dac06b217ed79ea11ef673422a8. Native part13 includes the dated tree/variant, clipped branch attachment, leaf-mask, tier, Cunningham summer/winter and fire/reset regressions. The earlier default-Node24 attempt is not used for this result; it remains in checkpoint-node22-halfway/setup-history-node24-incomplete.
-
-This completes Native for the feature commit, not the release. A normal Dev sync against4c029016b49944f62574554bb443092bd7e405a2 is now in progress, including regenerated reports. Original full preflight on that combined source, published desktop/mobile smoke, configured movement/upload/CI and the Dev merge remain pending. The work must stay drafted until those checks pass. No production action is authorized.
-
-The completed48-frame actual Cunningham review, four contact grids and observations remain in ../review-complete at evidence commit98031bbd4dea4d9aa795c0d524b32da4e65cb881. Earlier candidate/baseline source and the Clark public-domain source image remain in ../checkpoint-candidate at7a0d7c99014639183ef50cf079dd49c95626cf78. Current scratch handoff is included for recovery; its process/session details describe the time of this checkpoint.
