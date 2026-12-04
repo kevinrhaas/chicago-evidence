@@ -84,7 +84,7 @@ index 43c5d3f386..f0108dc179 100644
  
  The Wine Store pilot imports one MatterPak into an editable Blender scene, a GLB with all 62 source color maps intact, two walkthrough tiers and a walkable floor grid. The Places launcher and viewer share Chicago 4D accounts, settings, Navigator and controls. The owner approved public sharing of this sample on 2 December 2026. The published package carries both web tiers, the source record, the floor grid, and a launcher photo. See [Places and MatterPak imports](PLACES.md).
 diff --git a/chicago/4d/docs/STUDENT-DATA.md b/chicago/4d/docs/STUDENT-DATA.md
-index b576b236dd..f0096c776a 100644
+index b576b236dd..33abd8b2fa 100644
 --- a/chicago/4d/docs/STUDENT-DATA.md
 +++ b/chicago/4d/docs/STUDENT-DATA.md
 @@ -25,7 +25,7 @@ the rules in `docs/SIGN-IN.md` decide who reads it.
@@ -104,6 +104,15 @@ index b576b236dd..f0096c776a 100644
  | `previewlist/<email>` | The Mac and PC preview waitlist (T-3956): the address and name of a player who asked for the preview, which one (Mac, PC or both), the kind of computer they asked from (operating system and browser), which site, when | The owner lets people in to download the preview | That person, the owner and admins |
  | `builds/<id>` | A published preview build (T-3956): platform, version, the source commit, the file's name in the private bucket, size, checksum, whether it is signed, notes, when; no person's data | What people with the preview can download | People with the preview, the owner and staff |
  | `downloads/<id>` | One download link handed out (T-3956): the address and account id of the person, which build, when | Downloads per build in the console; a link expires after an hour | The owner and staff; deleted with that person's data |
+@@ -79,6 +80,8 @@ marks the Firestore row it sent from (`mail`, `mailNote`, `mailAt`), and adds no
+ 
+ Launch access (T-3797, `js/launch-rights.js`) is the owner's own record, made by him in the
+ launch page's Admin sheet before or after the person signs in; nothing in it comes from playing.
++A hosted Places importer would also store a private CPU-side library keyed by UID. It holds the model and textures, title, source credit and license, source checksum, scan inventory, review flags, job status and request, preview and save times. The owner removes a model through My imports. The worker clears the raw archive after conversion and on restart. Firebase erasure alone cannot clear that store. Before a hosted trial, provide account erasure for the private service, including when access has been revoked.
++
+ Delete my saved data removes the person's own rights and waitlist rows (their cloud play goes
+ with them), and the owner removes any on request. Letting someone in from the waitlist removes
+ their waitlist row.
 diff --git a/chicago/4d/firebase/functions/control-plan.js b/chicago/4d/firebase/functions/control-plan.js
 index ad7d59b2ac..e77bcfafe3 100644
 --- a/chicago/4d/firebase/functions/control-plan.js
@@ -420,14 +429,26 @@ index 0000000000..f89e52f0f2
 +  return { surface: 'unknown', destination: '' };
 +}
 diff --git a/chicago/4d/renderers/web/js/visitor-store.js b/chicago/4d/renderers/web/js/visitor-store.js
-index bca86c04ba..c32374e528 100644
+index bca86c04ba..8ab95cdc7c 100644
 --- a/chicago/4d/renderers/web/js/visitor-store.js
 +++ b/chicago/4d/renderers/web/js/visitor-store.js
-@@ -1,3 +1,4 @@
+@@ -1,13 +1,14 @@
 +import { PUBLIC_PLACES } from './visit-destination.js';
  /**
   * T-3576: the visitor list, written and read over Firestore's REST API.
   *
+  * Two collections, both in the project's default database:
+  *   visitors/<uid>  one document per person: email, name, how they signed in, first and
+  *                   last time seen, sites visited, years entered and an entry count.
+- *   visits/<id>     one document per year entered: who, which year, when, which device.
++ *   visits/<id>     one document per public year or Place entered, with its destination, time and device.
+  *
+  * Every call carries the signed-in visitor's Firebase ID token, and the security rules in
+- * docs/SIGN-IN.md let a visitor write only their own rows and let only the owner read.
++ * docs/SIGN-IN.md allow self writes, self reads and authorized console reads.
+  * REST rather than the Firestore SDK because the SDK is about a megabyte.
+  */
+ 
 @@ -47,10 +48,14 @@ function commit(projectId, idToken, writes, fetchFn) {
  }
  
@@ -439,8 +460,9 @@ index bca86c04ba..c32374e528 100644
 +  return /^\/4d\/dev(?:\/|$)/.test(pathname) ? 'dev' : 'live';
 +}
  
- /** A launch-page arrival updates the visitor profile. Only a year entry adds an entry row. */
+-/** A launch-page arrival updates the visitor profile. Only a year entry adds an entry row. */
 -export function entryWrites({ projectId, uid, email, name, method, year = '', device, visitId, site = siteOf() }) {
++/** Signing in updates the profile. Entering a year or a public Place also writes a visit. */
 +export function entryWrites({ projectId, uid, email, name, method, year = '', place = '', device, visitId, site = siteOf() }) {
    const visitor = docName(projectId, `visitors/${uid}`);
    const fields = { email: str(email), name: str(name), method: str(method), lastDevice: str(device) };
@@ -472,6 +494,31 @@ index bca86c04ba..c32374e528 100644
        },
        updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
        currentDocument: { exists: false },
+@@ -88,7 +96,7 @@ export function entryWrites({ projectId, uid, email, name, method, year = '', de
+   };
+ }
+ 
+-/** Record one signed-in arrival. For a year, the profile and its entry are committed together. */
++/** Record a signed-in arrival and commit any public destination entry with its profile. */
+ export async function recordEntry({ projectId, idToken, fetchFn = fetch, ...entry }) {
+   try {
+     const writes = entryWrites({ projectId, visitId: autoId(), ...entry });
+@@ -142,13 +150,13 @@ async function runQuery(projectId, idToken, structuredQuery, fetchFn = fetch) {
+   }));
+ }
+ 
+-/** Everyone who has come in, most recent first. Owner only (the rules say so). */
++/** List visitor profiles, most recent first, for authorized console staff. */
+ export async function listVisitors({ projectId, idToken, fetchFn = fetch }) {
+   const rows = await runQuery(projectId, idToken, { from: [{ collectionId: 'visitors' }] }, fetchFn);
+   return rows.sort((a, b) => String(b.lastSeen || b.firstSeen || '').localeCompare(String(a.lastSeen || a.firstSeen || '')));
+ }
+ 
+-/** Every year entered since a date, most recent first. Owner only. */
++/** List public destination entries since a date, most recent first, for authorized console staff. */
+ export async function listVisits({ projectId, idToken, since, fetchFn = fetch }) {
+   return runQuery(projectId, idToken, {
+     from: [{ collectionId: 'visits' }],
 diff --git a/chicago/4d/renderers/web/js/visitors.js b/chicago/4d/renderers/web/js/visitors.js
 index 0cfdc1f64c..1a1fdaf56d 100644
 --- a/chicago/4d/renderers/web/js/visitors.js
@@ -1172,7 +1219,7 @@ index 0000000000..51660b6bc9
 +  } };
 +}
 diff --git a/chicago/4d/renderers/web/privacy.html b/chicago/4d/renderers/web/privacy.html
-index 708fd238dd..40b183e452 100644
+index 708fd238dd..e20c6f64c1 100644
 --- a/chicago/4d/renderers/web/privacy.html
 +++ b/chicago/4d/renderers/web/privacy.html
 @@ -47,7 +47,7 @@
@@ -1189,10 +1236,29 @@ index 708fd238dd..40b183e452 100644
        <li><span data-collection="teaching">A request to teach</span>, if you ask to make classes: your address and name, the school you named, your note, and when. It is removed when you are approved, turned down, or take it back.</li>
        <li><span data-collection="waitlist">The cloud play waitlist</span>, if you join it: your address and name, the year you had chosen, what the system check said about your computer, and when.</li>
 +      <li><span data-collection="placesImportWaitlist">The Places import waitlist</span> holds your verified email and the time you asked.</li>
-+      <li><span data-collection="placesImportAccess">Your Places import approval</span> holds your email and approval time. Your private library is visible to your account.</li>
++      <li><span data-collection="placesImportAccess">Your Places import approval</span> holds your email and approval time. Only an approved account can open its private import library when the service is available.</li>
        <li><span data-collection="previewlist">The Mac and PC preview waitlist</span>, if you ask for the preview: your address and name, which preview (Mac, PC or both), the kind of computer you asked from, and when. Once you have the preview, each download you start is noted with your address, which build and when.</li>
      </ul>
    </section>
+@@ -68,7 +70,8 @@
+ 
+   <section>
+     <h2>Delete it</h2>
+-    <p>In the town, open <b>Settings</b>, then <b>About</b>, and press <b>Delete my saved data</b>. Everything listed above is deleted at once and you are signed out. Signing in again starts a new record.</p>
++    <p>In the town, open <b>Settings</b>, then <b>About</b>, and press <b>Delete my saved data</b>. This removes your account records from the app’s Firebase database and signs you out. Signing in again starts a new record.</p>
++    <p>If you have imported a model, remove it in <b>Places › My imports</b> before deleting your account records. A saved model, its source credit, permission and review flags stay in private service storage until removal. Raw ZIP files are cleared after conversion. You can use the contact page if you have lost access.</p>
+     <p class="dim">The sign-in itself (your email with Google Firebase's sign-in service) is removed on request: use the <a href="/contact/">contact page</a>.</p>
+   </section>
+ 
+@@ -77,7 +80,7 @@
+     <p>Before a class uses the features that save student work, its school gets our student data agreement. Teachers can ask for it on the <a href="/contact/">contact page</a>.</p>
+   </section>
+ 
+-  <p class="dim">Updated 2 December 2026.</p>
++  <p class="dim">Updated 4 December 2026.</p>
+ </main>
+ </body>
+ </html>
 diff --git a/chicago/4d/tools/places/check_published_browser.mjs b/chicago/4d/tools/places/check_published_browser.mjs
 index 4544ef6a18..96a20d7e09 100644
 --- a/chicago/4d/tools/places/check_published_browser.mjs
