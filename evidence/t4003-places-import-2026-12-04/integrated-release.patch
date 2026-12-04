@@ -134,10 +134,10 @@ index 0dab965a3c..b254f31214 100644
    const reports = bugs ? bugs.filter((b) => thisWeek(b.at)) : null;
    const kinds = { bug: 0, crash: 0, context: 0, error: 0 };
 diff --git a/chicago/4d/renderers/web/css/places.css b/chicago/4d/renderers/web/css/places.css
-index 2b202b0884..58ad4a00b2 100644
+index 2b202b0884..2113402959 100644
 --- a/chicago/4d/renderers/web/css/places.css
 +++ b/chicago/4d/renderers/web/css/places.css
-@@ -194,3 +194,15 @@ body:has(> #place-cleanup-replay[open]) :is(#hud, #navigator, #tour, #nav-hint)
+@@ -194,3 +194,23 @@ body:has(> #place-cleanup-replay[open]) :is(#hud, #navigator, #tour, #nav-hint)
  #place-exit::backdrop { background: color-mix(in srgb, var(--page, #05070d) 62%, transparent); backdrop-filter: blur(3px); }
  [data-places="viewer"] #gate[data-signin="open"] #gate-sub { display: none; }
  [data-places="viewer"] #gate-btn:not(:disabled) { display: inline-flex; align-items: center; justify-content: center; }
@@ -153,6 +153,14 @@ index 2b202b0884..58ad4a00b2 100644
 +#import-render canvas { display: block; width: 100%; height: auto; }
 +#import-library > div { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin: .4rem 0; }
 +.place-import-body label:has(input[type=checkbox]) { display: flex; align-items: center; gap: .5rem; }
++
++[data-places="catalog"] .years-head { flex-wrap: wrap; }
++[data-places="catalog"] .years-head h2 { flex: 1; }
++#import-invitation { flex-basis: 100%; }
++#import-invitation:empty { display: none; }
++@media (max-width: 620px) {
++  [data-places="catalog"] .topbar { flex-wrap: wrap; gap: 8px; }
++}
 diff --git a/chicago/4d/renderers/web/js/console-archive.js b/chicago/4d/renderers/web/js/console-archive.js
 index f3ccf21de7..5a7ebbaf60 100644
 --- a/chicago/4d/renderers/web/js/console-archive.js
@@ -528,7 +536,7 @@ index eb08295502..2bcf7ff025 100644
      cloudLine.textContent = last.cloudReady ? '> OPEN · players with cloud play can start a machine'
        : '> WAITING · on Google\'s graphics capacity and the cloud starter; the button says "opening soon"';
 diff --git a/chicago/4d/renderers/web/portal/launch.js b/chicago/4d/renderers/web/portal/launch.js
-index 7b84966f6b..770136f564 100644
+index 7b84966f6b..d935504e63 100644
 --- a/chicago/4d/renderers/web/portal/launch.js
 +++ b/chicago/4d/renderers/web/portal/launch.js
 @@ -568,6 +568,36 @@ async function loadAccess() {
@@ -573,7 +581,7 @@ index 7b84966f6b..770136f564 100644
  async function afterSignIn(account) {
    const arrived = account?.uid && state.account?.uid !== account.uid;
 +  if (state.account && account?.uid !== state.account.uid) {
-+    importPanel?.reset();
++    importPanel?.dispose(); importPanel = null;
 +    $('#admin-body').replaceChildren();
 +    if ($('#admin').open) $('#admin').close();
 +  }
@@ -604,7 +612,7 @@ index 7b84966f6b..770136f564 100644
      note.hidden = false;
      return;
    }
-+  importPanel?.reset();
++  importPanel?.dispose(); importPanel = null;
 +  $('#admin-body').replaceChildren();
    state.account = null; state.rights = []; state.cloud = { offered: false, ready: false }; state.waiting = false; state.preview = { waiting: false, latest: null }; paintCloud(); paintPreview();
 +  void refreshInvitation();
@@ -677,21 +685,21 @@ index 0000000000..9e20b6d6bb
 +</template>
 diff --git a/chicago/4d/renderers/web/portal/places-import.js b/chicago/4d/renderers/web/portal/places-import.js
 new file mode 100644
-index 0000000000..77c2f3dfda
+index 0000000000..b06fe7e9e9
 --- /dev/null
 +++ b/chicago/4d/renderers/web/portal/places-import.js
-@@ -0,0 +1,163 @@
+@@ -0,0 +1,168 @@
 +import { privateImportsEnabled } from './places-import-config.js';
 +
 +export function mountImport(readSession) {
 +  const template = document.getElementById('private-import-template');
-+  template.after(template.content.cloneNode(true));
++  const dialog = template.content.firstElementChild.cloneNode(true);
++  template.after(dialog);
 +  const session = () => {
 +    const { account, endpoint } = readSession();
 +    return { account, endpoint: privateImportsEnabled ? endpoint : '' };
 +  };
-+  const el = name => document.getElementById('import-' + name);
-+  const dialog = document.getElementById('places-import');
++  const el = name => dialog.querySelector('#import-' + name);
 +  let checker;
 +  let generation = 0, selection = 0, check, preview, item, flags, timer, pending = false;
 +  const text = (id, message) => { el(id).textContent = message; };
@@ -842,7 +850,12 @@ index 0000000000..77c2f3dfda
 +    else if (!account) text('access', 'Sign in with your approved Places import account to prepare a preview.');
 +    else void action(library);
 +  }
-+  return { open() { dialog.showModal(); refresh(); }, refresh, reset };
++  function dispose() {
++    window.removeEventListener('pagehide', reset);
++    dialog.removeEventListener('close', reset);
++    reset(); dialog.remove();
++  }
++  return { open() { dialog.showModal(); refresh(); }, refresh, dispose };
 +}
 diff --git a/chicago/4d/renderers/web/portal/places-invitations.js b/chicago/4d/renderers/web/portal/places-invitations.js
 new file mode 100644
@@ -1457,10 +1470,10 @@ index 0000000000..b36877817f
 +                bundle.writestr(name, data)
 diff --git a/chicago/4d/tools/places/private/test_import.mjs b/chicago/4d/tools/places/private/test_import.mjs
 new file mode 100644
-index 0000000000..15c78b3f64
+index 0000000000..3407091835
 --- /dev/null
 +++ b/chicago/4d/tools/places/private/test_import.mjs
-@@ -0,0 +1,249 @@
+@@ -0,0 +1,254 @@
 +/** Browser and private API integration, offline, with two test identities and real CPU conversion. */
 +import assert from 'node:assert/strict';
 +import { once } from 'node:events';
@@ -1586,7 +1599,7 @@ index 0000000000..15c78b3f64
 +    body: 'export const SIGN_IN=' + JSON.stringify({streamStarter:endpoint, firebase:{projectId}})}));
 +  await context.route('**/sign-in.js', route => route.fulfill({contentType:'text/javascript', body:
 +    'const accounts=' + JSON.stringify(identities) + `; const account = () => {
-+      const user=accounts[sessionStorage.fixtureUid]; return user && {...user, method:'google', idToken:async()=>user.token}; };
++      const user=accounts[sessionStorage.fixtureUid]; return user && {...user, method:'google', idToken:async()=>user.token, signOut:async()=>{delete sessionStorage.fixtureUid}}; };
 +      export const gateMode=()=>'on'; export const recordSignedInVisitor=()=>{};
 +      export const signedInUser=async()=>({account:account()});
 +      export const signInGate=async()=>{sessionStorage.fixtureUid='alice';return {account:account()}};`}));
@@ -1680,6 +1693,11 @@ index 0000000000..15c78b3f64
 +  assert.deepEqual(await readFile(path.join(site,'walk/index.html')),historicalSource);
 +  assert.equal(await page.locator('[data-place-entry]').count(),2);
 +  assert.equal(posts.length,1);
++  await page.locator('#import-close').click();
++  await page.locator('#account-open').click();
++  await page.locator('#account-sign-out').click();
++  await page.getByRole('button', {name:'Join the import waitlist'}).waitFor();
++  assert.equal(await page.locator('input[type=file], #import-render').count(), 0, 'sign-out removes the private controls and preview');
 +  // Same input, independently admitted and converted for another owner, with its own review.
 +  const second = await submit('bob', archive);
 +  assert.equal(second.status, 202);
@@ -2030,6 +2048,38 @@ index 161cc8f32c..22db6e05e5 100644
  // ---- the page and its frame --------------------------------------------------------------
  {
    const html = fs.readFileSync(path.join(WEB, 'visitors.html'), 'utf8');
+diff --git a/chicago/4d/tools/test_launch_page.mjs b/chicago/4d/tools/test_launch_page.mjs
+index 70b0343c51..d1dd8a65dd 100644
+--- a/chicago/4d/tools/test_launch_page.mjs
++++ b/chicago/4d/tools/test_launch_page.mjs
+@@ -360,9 +360,13 @@ if (process.argv.includes('--browser')) {
+     }
+     // A player with cloud play (sign-in and rights stood in for): every year offers Play from the cloud.
+     const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+-    await ctx.route('**/walk/js/sign-in.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const gateMode = () => 'on'; export const methodOf = () => 'google';
+-      export async function signedInUser() { return { user: { uid: 't', email: 'player@example.com', displayName: 'Test player', isAnonymous: false, providerData: [], getIdToken: async () => 'x' }, auth: {}, authMod: { signOut: async () => {} } }; }
+-      export async function signInGate() { return {}; }` }));
++    const signedInFixture = `export const gateMode = () => 'on';
++      export const recordSignedInVisitor = async () => true;
++      export async function signedInUser() {
++        return { account: { uid: 't', email: 'player@example.com', name: 'Test player', method: 'google', idToken: async () => 'x' } };
++      }
++      export async function signInGate() { return {}; }`;
++    await ctx.route('**/walk/js/sign-in.js', r => r.fulfill({ contentType: 'text/javascript', body: signedInFixture }));
+     await ctx.route('**/walk/portal/launch-access.js', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export async function myRights() { return { rights: ["cloud"], waiting: false, cloudReady: true }; }' }));
+     const page = await ctx.newPage();
+     const errors = [];
+@@ -403,9 +407,7 @@ if (process.argv.includes('--browser')) {
+       if (!shots && label !== 'desktop-strong') continue;
+       const c = await browser.newContext({ viewport, isMobile: phone, hasTouch: phone, serviceWorkers: 'block', deviceScaleFactor: shots && !phone ? 2 : undefined });
+       await c.addInitScript((l) => { try { localStorage.setItem('chicago.lang', l); } catch { /* */ } }, lang);
+-      await c.route('**/walk/js/sign-in.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const gateMode = () => 'on'; export const methodOf = () => 'google';
+-        export async function signedInUser() { return { user: { uid: 't', email: 'player@example.com', displayName: 'Test player', isAnonymous: false, providerData: [], getIdToken: async () => 'x' }, auth: {}, authMod: { signOut: async () => {} } }; }
+-        export async function signInGate() { return {}; }` }));
++      await c.route('**/walk/js/sign-in.js', r => r.fulfill({ contentType: 'text/javascript', body: signedInFixture }));
+       await c.route('**/walk/portal/launch-access.js', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export async function myRights() { return { rights: ["cloud"], waiting: false, cloudReady: true }; }' }));
+       if (strongPc) await c.route('**/walk/js/device-profile.js', (r) => r.fulfill({ contentType: 'text/javascript', body: STRONG_PROFILE }));
+       const p = await c.newPage();
 diff --git a/chicago/4d/tools/test_places.mjs b/chicago/4d/tools/test_places.mjs
 index def118998a..d3ddd0d89c 100644
 --- a/chicago/4d/tools/test_places.mjs
