@@ -1896,10 +1896,10 @@ index 0000000000..fc19e29f10
 +}
 diff --git a/chicago/4d/tools/places/private/test_visits.mjs b/chicago/4d/tools/places/private/test_visits.mjs
 new file mode 100644
-index 0000000000..d295800077
+index 0000000000..76e6415b00
 --- /dev/null
 +++ b/chicago/4d/tools/places/private/test_visits.mjs
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,142 @@
 +// Exercise the published public Place, its real sign-in gate and the staff console.
 +// Only Firebase Auth's provider SDK is substituted. All Firestore requests go to loopback.
 +import assert from 'node:assert/strict';
@@ -1909,6 +1909,7 @@ index 0000000000..d295800077
 +import { chromium } from 'playwright';
 +import { fixtureAccount, fixtureToken, emailOf, fetchFn, emulator, projectId } from './fixture_accounts.mjs';
 +import { listVisits, listVisitors } from '../../../renderers/web/js/visitor-store.js';
++import { toCsv } from '../../../renderers/web/js/visitors.js';
 +import { firestoreClient, grant } from '../../../renderers/web/js/launch-rights.js';
 +
 +const root = fileURLToPath(new URL('../../../../../', import.meta.url));
@@ -2026,8 +2027,9 @@ index 0000000000..d295800077
 +      const exported = JSON.parse(await download('JSON'));
 +      assert.equal(await count.innerText(), exported.length + (exported.length === 1 ? ' row' : ' rows'));
 +      assert.deepEqual(exported.filter(ours).map(row=>row.id).sort(), expected.map(row=>row.id).sort());
-+      const csv = (await download('CSV')).split('\n').filter(line => line.includes('newplace')||line.includes('returnplace'));
-+      assert.equal(csv.length, expected.length);
++      const csv = await download('CSV');
++      const columns = ['uid', 'email', 'method', 'surface', 'destination', 'year', 'device', 'site', 'at'];
++      assert.equal(csv, toCsv(exported, columns), 'CSV and JSON export the same scoped entries and destination fields');
 +    }
 +  }
 +  await site.getByRole('button',{name:'Dev'}).click(); await surface.selectOption('places');
