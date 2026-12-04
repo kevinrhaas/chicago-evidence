@@ -1,13 +1,13 @@
 diff --git a/chicago/4d/changelog.d/T-4003.json b/chicago/4d/changelog.d/T-4003.json
 new file mode 100644
-index 0000000000..736c46c00f
+index 0000000000..8f1ac7da9b
 --- /dev/null
 +++ b/chicago/4d/changelog.d/T-4003.json
 @@ -0,0 +1,5 @@
 +{
 +  "title": "Join the Places import waitlist",
 +  "kind": "feature",
-+  "items": ["Request private MatterPak import access from Places. Your request stays under your signed-in account.", "Approved accounts can check a textured ZIP, review its scan and save it privately when the CPU service is available."]
++  "items": ["Join the Places import waitlist. Once invited and the service is available, you can check a textured MatterPak and save a private preview.", "The Visitors console lets staff filter entries by environment and by 4D Years or Places."]
 +}
 diff --git a/chicago/4d/docs/ROADMAP.md b/chicago/4d/docs/ROADMAP.md
 index aa750585d2..440954ad19 100644
@@ -1309,7 +1309,7 @@ index 4544ef6a18..107be492c2 100644
        await ctx.close();
 diff --git a/chicago/4d/tools/places/private/README.md b/chicago/4d/tools/places/private/README.md
 new file mode 100644
-index 0000000000..1c44c8503e
+index 0000000000..d76de7bd8f
 --- /dev/null
 +++ b/chicago/4d/tools/places/private/README.md
 @@ -0,0 +1,21 @@
@@ -1323,13 +1323,13 @@ index 0000000000..1c44c8503e
 +
 +### Isolated dev rehearsal
 +
-+After the local site build, set `FIRESTORE_EMULATOR_JAR` to a locally installed Firestore emulator JAR and run `bash tools/places/private/check_dev.sh`. It starts a fresh `demo-test` database on loopback, loads the candidate rules with a fixture owner, runs the launcher, CPU and Visitors checks, then removes the temporary database. Auth provider responses are fixtures. This path requires no cloud credentials or email service.
++After the local site build, set `FIRESTORE_EMULATOR_JAR` to a locally installed Firestore emulator JAR and run `bash tools/places/private/check_dev.sh`. It starts a fresh `demo-test` database on loopback, loads the candidate rules with a fixture owner, runs the launcher, CPU and Visitors checks, then removes the temporary database. Auth provider responses and signing certificates are local fixtures. The CPU service checks the fixture signatures, issuer and audience using its regular Firebase verifier. This path requires no cloud credentials or email service.
 +
 +The hosted dev and production launchers currently share Firebase project `chicago-61643`. The rules workflow publishes changes to `docs/SIGN-IN.md` when they reach dev. A hosted dev-only trial needs an isolated rules target and a reviewed deployment path that leaves the shared rules release untouched. Any chosen target must preserve the existing UID mapping, return the two environments to the same authorized Visitors view, and keep each import library private. The local rehearsal can be repeated while that rollout is pending.
 +
 +## CPU service
 +
-+The local entry point is `tools/places/private/start.sh`. Set `PLACES_PRIVATE_ROOT` to an absolute, mode-0700 directory on a private persistent volume, `PLACES_ORIGINS` to the exact allowed launcher origins and optionally `PORT` (default 3034). The script holds an exclusive lock and the API listens on loopback. The converter inherits two CPU cores, a 90-second process CPU limit, four GiB of virtual memory and a 64 MiB file limit. The service terminates the worker process group after two minutes. One upload or conversion runs at a time. The private SQLite store holds at most eight imports per account and 32 overall. Request time, first model fetch, last save and any failure stage stay in the private database. Shared visitor analytics receive only catalogued public destinations. Removal is available in My imports. Unsaved previews expire after one day and are swept on access.
++The local entry point is `tools/places/private/start.sh`. Set `PLACES_FIREBASE_PROJECT` to the isolated development project ID. The service rejects a missing or shared production project before opening its library. It uses this ID for both token verification and invitation checks. Set `PLACES_PRIVATE_ROOT` to an absolute, mode-0700 directory on a private persistent volume, `PLACES_ORIGINS` to the exact allowed launcher origins and optionally `PORT` (default 3034). The script holds an exclusive lock and the API listens on loopback. The converter inherits two CPU cores, a 90-second process CPU limit, four GiB of virtual memory and a 64 MiB file limit. The service terminates the worker process group after two minutes. One upload or conversion runs at a time. The private SQLite store holds at most eight imports per account and 32 overall. Request time, first model fetch, last save and any failure stage stay in the private database. Shared visitor analytics receive only catalogued public destinations. Removal is available in My imports. Unsaved previews expire after one day and are swept on access.
 +
 +An accepted archive has one OBJ, its material libraries and diffuse JPEG/PNG textures. This first version accepts up to 16 MiB compressed, 32 MiB expanded, 32 megapixels of referenced textures and 250,000 triangles. Stored metadata includes the SHA-256 of the exact input, credit and license or private-use permission as supplied. Preview and saved place use the GLB with original texture bytes. Available review actions rotate and cut away the view, highlight a fragment and save cleanup flags. Source chunks and fragment candidates require human review. Saving flags leaves model geometry intact. Scratch inputs are removed after conversion or on restart.
 +
@@ -1406,10 +1406,10 @@ index 0000000000..cbbefce46b
 +export const fixtureAccount = uid => ({ uid, email: emailOf(uid), method: 'google', idToken: async () => fixtureToken(uid) });
 diff --git a/chicago/4d/tools/places/private/server.mjs b/chicago/4d/tools/places/private/server.mjs
 new file mode 100644
-index 0000000000..8747d2742d
+index 0000000000..d5a64fc938
 --- /dev/null
 +++ b/chicago/4d/tools/places/private/server.mjs
-@@ -0,0 +1,186 @@
+@@ -0,0 +1,187 @@
 +/** Single-host CPU service. Run with a private persistent directory and Node 22.13+ on Linux. */
 +import http from 'node:http';
 +import { createHash, randomUUID } from 'node:crypto';
@@ -1424,12 +1424,10 @@ index 0000000000..8747d2742d
 +const worker = fileURLToPath(new URL('worker.py', import.meta.url));
 +const day = 86400000;
 +const failure = (status, message) => Object.assign(new Error(message), { status });
-+async function player(token) {
++async function player(token, projectId, fetchFn) {
 +  let claims;
-+  try { claims = await verifyIdToken(token); } catch { throw failure(401, 'Sign in again to open your library.'); }
-+  return importRights(claims, token);
-+}
-+export async function importRights(claims, token, { projectId = FIREBASE_PROJECT, fetchFn = fetch } = {}) {
++  try { claims = await verifyIdToken(token, { projectId, fetchFn }); }
++  catch { throw failure(401, 'Sign in again to open your library.'); }
 +  const email = emailId(claims.email);
 +  const base = 'https://firestore.googleapis.com/v1/projects/' + projectId + '/databases/(default)/documents/';
 +  const read = collection => fetchFn(base + collection + '/' + encodeURIComponent(email), {
@@ -1455,7 +1453,10 @@ index 0000000000..8747d2742d
 +  }
 +  return Object.fromEntries(['title','credit','license'].map(k => [k, value[k].trim()]));
 +}
-+export async function importService({ root, origins, authenticate = player, python = 'python3' }) {
++export async function importService({ root, origins, projectId, fetchFn = fetch, python = 'python3' }) {
++  if (!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(projectId || '') || projectId === FIREBASE_PROJECT) {
++    throw new Error('Set PLACES_FIREBASE_PROJECT to an isolated development Firebase project.');
++  }
 +  execFileSync(python, ['-B', worker, '--check'], { timeout: 10000, stdio: 'pipe' });
 +  await mkdir(root, { recursive: true, mode: 0o700 });
 +  if ((await stat(root)).mode & 0o077) throw new Error('Private storage must have mode 0700.');
@@ -1520,7 +1521,7 @@ index 0000000000..8747d2742d
 +      if (req.method === 'OPTIONS') return send(204, {});
 +      const token = /^Bearer (\S+)$/.exec(req.headers.authorization || '')?.[1];
 +      if (!token) throw failure(401, 'Sign in to use your private library.');
-+      const account = await authenticate(token);
++      const account = await player(token, projectId, fetchFn);
 +      if (!account.uid || account.blocked || !account.placesImport) throw failure(403, 'This account needs a Places import invitation.');
 +      const owner = account.uid, url = new URL(req.url, 'http://localhost');
 +      if (url.pathname === '/places/ready' && req.method === 'GET') return send(200, { ready: true });
@@ -1593,18 +1594,19 @@ index 0000000000..8747d2742d
 +if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 +  const root = process.env.PLACES_PRIVATE_ROOT;
 +  if (!root || !path.isAbsolute(root)) throw new Error('Set an absolute PLACES_PRIVATE_ROOT on private persistent storage.');
-+  const service = await importService({ root, origins: (process.env.PLACES_ORIGINS || '').split(',').filter(Boolean) });
++  const service = await importService({ root, projectId: process.env.PLACES_FIREBASE_PROJECT, origins: (process.env.PLACES_ORIGINS || '').split(',').filter(Boolean) });
 +  service.listen(Number(process.env.PORT || 3034), '127.0.0.1');
 +}
 diff --git a/chicago/4d/tools/places/private/start.sh b/chicago/4d/tools/places/private/start.sh
 new file mode 100755
-index 0000000000..665c269fd9
+index 0000000000..97628d7c90
 --- /dev/null
 +++ b/chicago/4d/tools/places/private/start.sh
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,7 @@
 +#!/bin/sh
 +set -eu
 +: "${PLACES_PRIVATE_ROOT:?Set a private persistent directory outside the published site}"
++: "${PLACES_FIREBASE_PROJECT:?Set the isolated development Firebase project ID}"
 +umask 077
 +mkdir -p "$PLACES_PRIVATE_ROOT"
 +exec flock -n -F "$PLACES_PRIVATE_ROOT" node "$(dirname "$0")/server.mjs"
@@ -1634,12 +1636,13 @@ index 0000000000..b36877817f
 +                bundle.writestr(name, data)
 diff --git a/chicago/4d/tools/places/private/test_import.mjs b/chicago/4d/tools/places/private/test_import.mjs
 new file mode 100644
-index 0000000000..fc19e29f10
+index 0000000000..ce69f94226
 --- /dev/null
 +++ b/chicago/4d/tools/places/private/test_import.mjs
-@@ -0,0 +1,256 @@
+@@ -0,0 +1,276 @@
 +/** Browser and private API integration, offline, with two test identities and real CPU conversion. */
 +import assert from 'node:assert/strict';
++import { generateKeyPairSync, sign } from 'node:crypto';
 +import { once } from 'node:events';
 +import { DatabaseSync } from 'node:sqlite';
 +import http from 'node:http';
@@ -1648,7 +1651,7 @@ index 0000000000..fc19e29f10
 +import { tmpdir } from 'node:os';
 +import path from 'node:path';
 +import { fileURLToPath, pathToFileURL } from 'node:url';
-+import { importService, importRights } from './server.mjs';
++import { importService } from './server.mjs';
 +import { writePlaces } from '../../write_places.mjs';
 +import { checkMatterPak } from '../../../renderers/web/portal/places-preflight.js';
 +
@@ -1659,7 +1662,16 @@ index 0000000000..fc19e29f10
 +const cwd = fileURLToPath(new URL('../../../', import.meta.url));
 +const root = await mkdtemp(path.join(tmpdir(), 'places-import-test-'));
 +const site = process.env.PLACES_PUBLISHED_SITE || path.join(root, 'public/4d');
-+const headers = uid => ({ Authorization: 'Bearer ' + fixtureToken(uid) });
++const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
++const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
++function signedToken(uid, audience = projectId) {
++  const payload = JSON.parse(Buffer.from(fixtureToken(uid).split('.')[1], 'base64url'));
++  payload.aud = audience;
++  payload.iss = 'https://securetoken.google.com/' + audience;
++  const claims = encode({ alg: 'RS256', kid: 'fixture' }) + '.' + encode(payload);
++  return claims + '.' + sign('RSA-SHA256', Buffer.from(claims), privateKey).toString('base64url');
++}
++const headers = uid => ({ Authorization: 'Bearer ' + signedToken(uid) });
 +const listen = async server => { server.listen(0, '127.0.0.1'); await once(server, 'listening'); return 'http://127.0.0.1:' + server.address().port; };
 +let web, api, starter, browser;
 +try {
@@ -1703,17 +1715,27 @@ index 0000000000..fc19e29f10
 +  }
 +  for (const uid of ['cloud', 'preview']) assert((await grant({ projectId, account: fixtureAccount('admin'), fetchFn, email: emailOf(uid), rights: [uid] })).ok);
 +  assert((await adminDb.commit([blockWrite(adminDb.root, { email: emailOf('blocked'), by: emailOf('admin'), reason: 'Fixture restriction' })])).ok);
-+  const auth = async token => {
-+    const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url'));
-+    const allowed = ['alice', 'bob', 'blocked', 'cloud', 'preview', 'admin'];
-+    if (!allowed.includes(claims.sub) || claims.email !== emailOf(claims.sub)) throw Object.assign(new Error('Fixture sign-in required.'), {status:401});
-+    return importRights(claims, token, { projectId, fetchFn });
++  let rightsReads = 0;
++  const privateFetch = (url, init) => {
++    if (new URL(url).hostname === 'www.googleapis.com') {
++      return Response.json({ fixture: publicKey.export({ type: 'spki', format: 'pem' }) });
++    }
++    assert.equal(new URL(url).origin, 'https://firestore.googleapis.com');
++    assert(new URL(url).pathname.startsWith('/v1/projects/' + projectId + '/'));
++    rightsReads++;
++    return fetchFn(url, init);
 +  };
-+  const makeService = () => importService({ root: storage, origins: [origin], authenticate: auth });
++  const makeService = () => importService({ root: storage, origins: [origin], projectId, fetchFn: privateFetch });
++  for (const invalidProject of [undefined, 'chicago-61643', '../another-project']) {
++    await assert.rejects(importService({ root: storage, origins: [origin], projectId: invalidProject }), /isolated development/);
++  }
 +  api = await makeService();
 +  let uploadRequests = 0;
 +  api.prependListener('request', req => { if (req.method === 'POST' && req.url === '/places') uploadRequests++; });
 +  const cpu = await listen(api);
++  const mismatch = await fetch(cpu + '/places/ready', { headers: { Authorization: 'Bearer ' + signedToken('bob', 'another-fixture') } });
++  assert.equal(mismatch.status, 401);
++  assert.equal(rightsReads, 0, 'wrong-project tokens never reach a rights database');
 +  // The gateway runs from exactly the directory deployed by stream/setup.sh.
 +  const reserve = http.createServer(); const endpoint = await listen(reserve);
 +  await new Promise(resolve => reserve.close(resolve));
@@ -1753,7 +1775,7 @@ index 0000000000..fc19e29f10
 +  const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
 +  const page = await context.newPage();
 +  let enabled = false;
-+  const identities = Object.fromEntries(['alice', 'admin'].map(uid => [uid, { uid, email: emailOf(uid), token: fixtureToken(uid) }]));
++  const identities = Object.fromEntries(['alice', 'admin'].map(uid => [uid, { uid, email: emailOf(uid), token: signedToken(uid) }]));
 +  await context.route('https://firestore.googleapis.com/**', async route => {
 +    const response = await route.fetch({ url: route.request().url().replace('https://firestore.googleapis.com', emulator) });
 +    await route.fulfill({ response });
