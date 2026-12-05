@@ -1,6 +1,6 @@
 # T-4012 private scan geometry
 
-The [official T-4012 claim](https://github.com/kevinrhaas/chicago-tickets/commit/5db8769f444cbec87d0ab5377458181113873771) covers this follow-up. Its local branch is `steward/t4012-private-geometry-review`, based on the private import and Visitors candidate `46a71cc9345d46dde665cf037048b5a9f7947660`. The [staged application and test patch](working-d1d1aa3d772a.patch) has SHA-256 `d1d1aa3d772a33e329537e902ff0f088a58703f7d1d31bd1a5e733240d8ec9d3`.
+The [official T-4012 claim](https://github.com/kevinrhaas/chicago-tickets/commit/5db8769f444cbec87d0ab5377458181113873771) covers this follow-up. Its local branch is `steward/t4012-private-geometry-review`, based on the private import and Visitors candidate `46a71cc9345d46dde665cf037048b5a9f7947660`. The [staged application and test patch](working-93508a698609.patch) has SHA-256 `93508a6986091933871db949b6ded4e147815096293a6d74d2e0b454b79f2963`.
 
 ## Private workflow
 
