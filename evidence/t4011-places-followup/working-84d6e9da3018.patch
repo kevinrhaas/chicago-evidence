@@ -1,0 +1,477 @@
+diff --git a/chicago/4d/changelog.d/T-4011.json b/chicago/4d/changelog.d/T-4011.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3a57bee1c17b81c68595b2559176099969ffff5d
+--- /dev/null
++++ b/chicago/4d/changelog.d/T-4011.json
+@@ -0,0 +1 @@
++{"title": "Set a comfortable indoor walking pace", "kind": "feature", "items": ["Places starts at 1.2 m/s. Adjust Walk speed in Move or reset it to the indoor default."]}
+diff --git a/chicago/4d/docs/ROADMAP.md b/chicago/4d/docs/ROADMAP.md
+index 7b0106c5091275c6e692bf786ccd13666246fced..a7931087d93376d7f8af04366a8521eba128c3c8 100644
+--- a/chicago/4d/docs/ROADMAP.md
++++ b/chicago/4d/docs/ROADMAP.md
+@@ -7127,3 +7127,8 @@ published desktop/mobile validation are recorded on the PR and T-3961 before the
+ 
+ Restore the south flank and wing’s masonry bands at the existing floor levels and check them against the solved street photograph. The remaining photo-match work is to grade the south side yard and seat the pickets on that grade.
+ 
++
++
++## T-4011 — Indoor walking pace
++
++Verify the Places-only Walk speed control across room entry, analog movement and the desktop and touch Navigator. Track release in T-4011.
+diff --git a/chicago/4d/docs/STATUS.md b/chicago/4d/docs/STATUS.md
+index f0bd1d8a013dd16edc5f3c266f402d54f75ac6a3..f7d143e5e45fed6c8ed4f1cb74176d0e4891cb37 100644
+--- a/chicago/4d/docs/STATUS.md
++++ b/chicago/4d/docs/STATUS.md
+@@ -28683,3 +28683,6 @@ See [the validation notes](RESEARCH/T-3961-rooftop-flags.md).
+ 
+ The 2021 Prairie render now shows low and middle masonry bands on the south flank and wing and the upper band wrapping the angled corner. The side yard and pickets still stand about half a metre too high in the photo comparison. The refreshed 2017 Prairie comparison still matches.
+ 
++## T-4011 — Indoor walking pace
++
++Both public Places start on foot at 1.2 m/s. Move shows the indoor speed and a reset. The local preference follows the visitor between rooms.
+diff --git a/chicago/4d/renderers/web/js/hud.js b/chicago/4d/renderers/web/js/hud.js
+index db46033087af1e10bbc5ea854b0076fdce5ca9a9..18b5faa662bde0ee2c79468c6693862d829a7dc5 100644
+--- a/chicago/4d/renderers/web/js/hud.js
++++ b/chicago/4d/renderers/web/js/hud.js
+@@ -15,7 +15,7 @@ import { isTyping } from './controls/pointerlock.js';
+ import { formatDistance, formatHeight, formatSpeed, formatStature, normalUnitSystem } from './units.js';
+ import { createGoTo } from './goto.js';
+ import { PACES } from './travel.js';
+-import { migratePaceDefaults, PACE_DEFAULTS_VERSION } from './travel-settings.js';
++import { migratePaceDefaults, PACE_DEFAULTS_VERSION, PLACES_WALK, paceSpeed } from './travel-settings.js';
+ import { GROUND_MODES, groundPace as groundOf, nextPace, moveView, travelModeFor, arriveOf } from './move-modes.js';
+ import { jauntsFollowFrom } from './getting-there.js';
+ import { versionBadge } from './structure-versions.js';
+@@ -829,14 +829,21 @@ export function createHud({
+     horse: svg('<path d="M6.5 19.5v-8a5.5 5.5 0 0 1 11 0v8"/><path d="M4.5 19.5h4M15.5 19.5h4"/>'
+       + '<path d="M8.5 9h.01M15.5 9h.01M7 13h.01M17 13h.01M7 16.5h.01M17 16.5h.01"/>'),
+   };
+-  const groundPace = () => PACE_CYCLE.includes(settings.pace) ? settings.pace : groundOf();
++  let indoorMode = 'walk';
++  const speedKey = 'chicago4d.places.walk-speed.v1';
++  const savedSpeed = indoor ? readStored(speedKey, '') : '';
++  let indoorSpeed = savedSpeed.trim() && Number.isFinite(Number(savedSpeed))
++    ? paceSpeed(PLACES_WALK, { placesWalkSpeed: Number(savedSpeed) }) : PLACES_WALK.defaultSpeed;
++  const groundPace = () => indoor ? indoorMode : (PACE_CYCLE.includes(settings.pace) ? settings.pace : groundOf());
+   const paceAfter = (pace) => indoor ? PACE_CYCLE[(PACE_CYCLE.indexOf(pace) + 1) % PACE_CYCLE.length] : nextPace(pace);
+   const moveSlider = $('s-speed');
+   const moveReadout = $('v-speed');
+   const moveLabel = $('move-speed-label');
+   const moveField = $('move-speed-field');
++  const resetWalk = $('place-speed-reset');
+   function paintMove() {
+-    const view = moveView({ ...settings, pace: groundPace() }, { flying });
++    const view = moveView({ ...settings, placesWalkSpeed: indoorSpeed, pace: groundPace() },
++      { flying, walk: indoor ? PLACES_WALK : PACES.walk });
+     const { pace, mode, slider } = view;
+     if (paceLabel) paceLabel.textContent = PACES[pace]?.label ?? pace;
+     if (btnPace) {
+@@ -852,15 +859,21 @@ export function createHud({
+     // The one slider: the picked mode's range, value and named speed. Fly has no
+     // slider — its speed grows with height — so the field is hidden and the note
+     // says so.
++    const indoorWalk = indoor && mode === 'walk';
++    if (resetWalk) resetWalk.hidden = !indoorWalk;
+     if (moveField) moveField.hidden = !slider.shown;
+     if (moveSlider) {
++      moveSlider.step = indoorWalk ? '0.1' : '0.01';
+       moveSlider.min = String(slider.min);
+       moveSlider.max = String(slider.max);
+       moveSlider.value = String(slider.value);
+       moveSlider.setAttribute('aria-label', slider.label);
+     }
+     if (moveLabel) moveLabel.textContent = slider.label;
+-    if (moveReadout) moveReadout.textContent = slider.readout;
++    const speedText = indoorWalk ? slider.value.toFixed(1) + ' m/s' : slider.readout;
++    if (moveReadout) moveReadout.textContent = speedText;
++    if (moveSlider && indoorWalk) moveSlider.setAttribute('aria-valuetext', speedText);
++    else moveSlider?.removeAttribute('aria-valuetext');
+     const note = $('travel-note');
+     if (note) note.textContent = view.note;
+     doc.querySelectorAll('#s-arrive .seg-btn').forEach((b) => {
+@@ -879,8 +892,11 @@ export function createHud({
+   }
+   function setPace(pace, { announce = true } = {}) {
+     if (!PACE_CYCLE.includes(pace)) return settings.pace;
+-    settings.pace = pace;
+-    store(SET_KEY, JSON.stringify(settings));
++    if (indoor) indoorMode = pace;
++    else {
++      settings.pace = pace;
++      store(SET_KEY, JSON.stringify(settings));
++    }
+     // Ride there rides at the mode you move at, so it follows a new one.
+     if (!indoor && arriveOf(settings.travelMode) === 'ride' && settings.travelMode !== pace) setTravelMode(pace);
+     paintMove();
+@@ -893,7 +909,7 @@ export function createHud({
+     if (mode === 'fly' && !indoor) { if (!flying) setFly(true); return 'fly'; }
+     if (!PACE_CYCLE.includes(mode)) return flying ? 'fly' : groundPace();
+     if (flying) setFly(false, { announce: false });
+-    if (settings.pace !== mode) setPace(mode); else paintMove();
++    if (groundPace() !== mode) setPace(mode); else paintMove();
+     return mode;
+   }
+   // A Ride there stored before Run and the one picker (a ride by horse while the
+@@ -922,11 +938,21 @@ export function createHud({
+     });
+   }
+   moveSlider?.addEventListener('input', () => {
+-    const key = PACES[groundPace()].settingKey;
+-    settings[key] = Number(moveSlider.value);
+-    if (moveReadout) moveReadout.textContent = moveView({ ...settings, pace: groundPace() }, { flying }).slider.readout;
+-    onSetting?.(key, settings[key]);
+-    store(SET_KEY, JSON.stringify(settings));
++    if (indoor && groundPace() === 'walk') {
++      indoorSpeed = Number(moveSlider.value);
++      store(speedKey, String(indoorSpeed));
++      onSetting?.(PLACES_WALK.settingKey, indoorSpeed);
++    } else {
++      const key = PACES[groundPace()].settingKey;
++      settings[key] = Number(moveSlider.value);
++      onSetting?.(key, settings[key]);
++      store(SET_KEY, JSON.stringify(settings));
++    }
++    paintMove();
++  });
++  resetWalk?.addEventListener('click', () => {
++    moveSlider.value = String(PLACES_WALK.defaultSpeed);
++    moveSlider.dispatchEvent(new Event('input', { bubbles: true }));
+   });
+   wireToggle('s-head-bob', 'headBob');
+   wireToggle('s-snap-turn', 'snapTurn');
+@@ -1036,6 +1062,7 @@ export function createHud({
+     /** The owner, 2026-11-15: whether the adults-only jaunts are listed (Move › Adults-only jaunts). */
+     get gettingThere() { return { travelMode: settings.travelMode, pace: groundPace(), follow: settings.jauntsFollowChoice === true }; },
+     /** Move's mode: 'fly' while flying, else the ground pace (T-2651). */
++    get indoorWalkSpeed() { return indoorSpeed; },
+     get moveMode() { return flying ? 'fly' : groundPace(); },
+     showControlHelp,
+     dismissControlHelp,
+diff --git a/chicago/4d/renderers/web/js/move-modes.js b/chicago/4d/renderers/web/js/move-modes.js
+index c742a54d25bb8f7fa0d6d478fa721875c1c7a031..cf077f8e03dd400bcfa0211ca9c4fbf38c20f6e1 100644
+--- a/chicago/4d/renderers/web/js/move-modes.js
++++ b/chicago/4d/renderers/web/js/move-modes.js
+@@ -10,6 +10,7 @@
+  * Pure, so a test reads it without a page; js/hud.js paints what it returns.
+  */
+ import { PACES, gaitName } from './travel.js';
++import { paceSpeed } from './travel-settings.js';
+ import { formatSpeed } from './units.js';
+ 
+ /** The ground modes, in the picker's order and the pace chip's cycle. */
+@@ -43,11 +44,11 @@ export const speedWords = (pace, v, units) => `${gaitName(groundPace(pace), v)}
+  * Everything the Move section shows, from the settings and whether you are flying:
+  * `{ mode, pace, slider: { shown, key, min, max, value, label, readout }, note, arrive }`.
+  */
+-export function moveView(settings = {}, { flying = false } = {}) {
++export function moveView(settings = {}, { flying = false, walk = PACES.walk } = {}) {
+   const pace = groundPace(settings.pace);
+   const mode = flying ? 'fly' : pace;
+-  const p = PACES[pace];
+-  const value = speedOf(pace, settings);
++  const p = pace === 'walk' ? walk : PACES[pace];
++  const value = paceSpeed(p, settings);
+   const cap = formatSpeed(p.maxSpeed, settings.units);
+   const note = mode === 'fly'
+     ? 'The higher you are, the faster you go.'
+diff --git a/chicago/4d/renderers/web/js/places-viewer.js b/chicago/4d/renderers/web/js/places-viewer.js
+index 9c2ea75a63c6385b5938f8c01d1ceeeb817c20ac..80dd54bdea130f8084c18b7aa66e9f027d435aef 100644
+--- a/chicago/4d/renderers/web/js/places-viewer.js
++++ b/chicago/4d/renderers/web/js/places-viewer.js
+@@ -1,3 +1,4 @@
++import { PLACES_WALK } from './travel-settings.js';
+ /** Walk a scanned interior through the shared Chicago 4D account, HUD and input shell. */
+ import * as THREE from 'three';
+ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+@@ -272,9 +273,10 @@ async function boot() {
+     camera.updateProjectionMatrix();
+   };
+ 
+-  const applyPace = () => {
+-    const pace = PACES[hud.moveMode];
+-    WALK.speed = paceSpeed(pace, hud.settings);
++  const applyPace = (immersive = xrMode?.presenting) => {
++    const indoorWalk = hud.moveMode === 'walk' && !immersive;
++    const pace = indoorWalk ? PLACES_WALK : PACES[hud.moveMode];
++    WALK.speed = indoorWalk ? hud.indoorWalkSpeed : paceSpeed(pace, hud.settings);
+     WALK.sprintSpeed = Math.min(WALK.speed * (pace.sprintFactor ?? 1), pace.maxSpeed);
+     WALK.eyeHeight = Number(hud.settings.eyeHeight) || 1.68;
+     walker.resettle();
+@@ -287,7 +289,7 @@ async function boot() {
+     if (key === 'compass') navigation.setCompassVisible(value);
+     if (key === 'overviewMap') navigation.setMapVisible(value);
+     if (key === 'units') navigation.setUnits(value);
+-    if (key === 'speed' || key === 'runSpeed' || key === 'pace' || key === 'eyeHeight') applyPace();
++    if (key === 'placesWalkSpeed' || key === 'speed' || key === 'runSpeed' || key === 'pace' || key === 'eyeHeight') applyPace();
+     if (key === 'detail' || key === 'graphicsAuto') hud.say('Texture detail applies the next time you open this place.');
+   };
+   const hud = createHud({
+@@ -324,7 +326,7 @@ async function boot() {
+ 
+   hud.omitTabs(['evidence', 'people', 'businesses']);
+   const help = { ...guideApp, load: () => sectionScreen('guide') };
+-  const apps = [{ id: 'home', label: 'Home', code: 'HOME', order: 0, panel: 'nav-home' }, moveApp, help, settingsApp];
++  const apps = [{ id: 'home', label: 'Home', code: 'HOME', order: 0, panel: 'nav-home' }, { ...moveApp, inRail: true }, help, settingsApp];
+   navigatorUi = createNavigator({
+     root: $('navigator'), scene, pose, where, move: () => ({ pace: hud.moveMode }),
+     units: () => hud.settings.units, keysActive: () => started, escFree: () => !panelOpen(),
+@@ -422,6 +424,7 @@ async function boot() {
+         THREE, renderer, walker, intent, backends, fallback: normalControls,
+         setFly: () => {}, scale: vrScale({ headset, search: location.search }),
+         onChange: (on) => {
++          applyPace(on);
+           time = performance.now();
+           vrKey.setAttribute('aria-pressed', String(on));
+           vrKey.setAttribute('aria-label', on ? 'Exit VR' : 'Enter VR');
+diff --git a/chicago/4d/renderers/web/js/travel-settings.js b/chicago/4d/renderers/web/js/travel-settings.js
+index 40cf0bbccf277ab53c066220b9a3266a4ff2e3eb..d86dec89689d7f785ec808f4b2ecf58cef81a08c 100644
+--- a/chicago/4d/renderers/web/js/travel-settings.js
++++ b/chicago/4d/renderers/web/js/travel-settings.js
+@@ -72,6 +72,12 @@ export function migratePaceDefaults(saved) {
+   return s;
+ }
+ 
++// Shared by the Places Move control and ground walker. Historical and immersive
++// movement continue to use PACES.walk and its existing preference.
++export const PLACES_WALK = Object.freeze({
++  ...PACES.walk, settingKey: 'placesWalkSpeed', defaultSpeed: 1.2, minSpeed: 0.4, maxSpeed: 3,
++});
++
+ /** The slider value for a pace: the stored setting, clamped to the pace's range. */
+ export function paceSpeed(pace, settings = {}) {
+   const p = typeof pace === 'string' ? PACES[pace] : pace;
+diff --git a/chicago/4d/tools/places/test_views.mjs b/chicago/4d/tools/places/test_views.mjs
+index a6ef521ff91c1ac7eefd2bbb948ca479853bd8f1..632852caf40717cec41942ccbccf63f765ca4d36 100644
+--- a/chicago/4d/tools/places/test_views.mjs
++++ b/chicago/4d/tools/places/test_views.mjs
+@@ -1,4 +1,5 @@
+ import assert from 'node:assert/strict';
++import { checkWalkSpeed } from './test_walk_speed.mjs';
+ import { createServer } from 'node:http';
+ import { createReadStream } from 'node:fs';
+ import { stat, mkdir, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+@@ -109,6 +110,8 @@ try {
+         const pad = { index: 0, id: 'Navigator fixture controller', mapping: 'standard', connected: true,
+           axes: [0,0,0,0], buttons: Array.from({length:17}, () => ({pressed:false,value:0})) };
+         Object.defineProperty(navigator, 'getGamepads', {value: () => [pad]});
++        window.movePlacesPad = forward => { pad.axes[1] = -forward; };
++        window.pressPlacesPad = (i,pressed) => { pad.buttons[i]={pressed,value:Number(pressed)}; };
+         window.setNavigatorPadA = pressed => { pad.buttons[0] = {pressed,value:Number(pressed)}; };
+       });
+     }
+@@ -129,13 +132,14 @@ try {
+       const panel = page.locator('#nav-app-place-cleanup');
+       const mode = name => rail.getByRole('button',{name,exact:true});
+       await mode('Scanned').waitFor();
+-      await observeFrame(page);
+       assert.equal(await mode('Scanned').getAttribute('aria-pressed'),'true');
+       if (!phone) {
+         await page.keyboard.press('Escape');
+         await page.waitForFunction(() => !document.pointerLockElement);
+       }
+       const press = async locator => phone ? locator.tap() : locator.click();
++      await checkWalkSpeed(page,phone,slug);
++      await observeFrame(page);
+       await press(mode('Scanned'));
+       await panel.locator('[data-source-credit]').waitFor();
+       assert.match(await panel.locator('[data-source-credit]').innerText(), /Matterport/i);
+diff --git a/chicago/4d/tools/places/test_walk_speed.mjs b/chicago/4d/tools/places/test_walk_speed.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b8f62928a869775ac50ef59d97232090c2b22cc
+--- /dev/null
++++ b/chicago/4d/tools/places/test_walk_speed.mjs
+@@ -0,0 +1,181 @@
++import assert from 'node:assert/strict';
++
++/** Exercise the existing Navigator Move control on both public rooms in one browser profile. */
++export async function checkWalkSpeed(page, phone, slug) {
++  const tap = (el) => (phone ? el.tap() : el.click());
++  if (phone)
++    await page
++      .getByRole('navigation', { name: 'Place views' })
++      .getByRole('button', { name: 'Scanned', exact: true })
++      .tap();
++  const move = page.getByRole('tab', { name: 'Move', exact: true });
++  if (phone) await move.tap();
++  else {
++    await move.focus();
++    await page.keyboard.press('Enter');
++  }
++  const slider = page.getByRole('slider', { name: 'Walk speed', exact: true });
++  await slider.waitFor();
++  const reset = page.getByRole('button', { name: 'Reset Walk speed to 1.2 m/s' });
++  const first = slug === 'wine-store';
++  assert.equal(await slider.inputValue(), first ? '1.2' : '2.9');
++  const measure = () =>
++    page.evaluate(() => {
++      const { walker, terrain, record } = window.__chicago4d;
++      const { east, north, cell, columns, rows } = record.walk;
++      const saved = { ...walker.enu, yaw_deg: walker.bearingDeg };
++      // Sample identical half-second intervals on measured clear floor, away from obstacles.
++      for (let r = 1; r < rows - 1; r++)
++        for (let c = 1; c < columns - 1; c++) {
++          const e = east + (c + 0.5) * cell,
++            n = north + (r + 0.5) * cell;
++          if (![0, 0.3, 0.6, 0.9, 1.2, 1.5].every((d) => Number.isFinite(terrain.walkHeight(e, n + d))))
++            continue;
++          const runs = [];
++          for (const forward of [1, 0.5]) {
++            walker.teleport({ local_e: e, local_n: n, yaw_deg: 0 });
++            const a = walker.enu;
++            const input = {
++              forward,
++              strafe: 0,
++              sprint: false,
++              yawDelta: 0,
++              pitchDelta: 0,
++              flying: false,
++              clearLook() {},
++            };
++            for (let frame = 0; frame < 30; frame++) walker.update(1 / 60, input);
++            const b = walker.enu;
++            runs.push(Math.hypot(b.e - a.e, b.n - a.n));
++          }
++          if (
++            Math.abs(runs[0] - window.__chicago4d.hud.indoorWalkSpeed * 0.5) < 0.002 &&
++            Math.abs(runs[1] - runs[0] * 0.5) < 0.002
++          ) {
++            window.placesClearStart = { local_e: e, local_n: n, yaw_deg: 0 };
++            walker.teleport({ local_e: saved.e, local_n: saved.n, yaw_deg: saved.yaw_deg });
++            return runs;
++          }
++        }
++      throw Error('A clear measured route was not found.');
++    });
++  if (first) {
++    const actual = await measure();
++    assert.ok(Math.abs(actual[0] - 0.6) < 0.002);
++    console.log('Default 0.5 s walk, full and half input:', actual);
++    if (phone) {
++      const b = await slider.boundingBox();
++      await page.touchscreen.tap(b.x + b.width - 2, b.y + b.height / 2);
++    } else {
++      await slider.focus();
++      await page.keyboard.press('End');
++    }
++    assert.equal(await slider.inputValue(), '3');
++    await slider.focus();
++    if (!phone) {
++      await page.evaluate(() => window.pressPlacesPad(14, true));
++      await page.waitForTimeout(95);
++      await page.evaluate(() => window.pressPlacesPad(14, false));
++    } else await page.keyboard.press('ArrowLeft');
++    await page.waitForFunction(() => document.querySelector('#s-speed').value === '2.9');
++    const alternate = await measure();
++    assert.ok(Math.abs(alternate[0] - 1.45) < 0.002);
++    console.log('Alternate 0.5 s walk, full and half input:', alternate);
++  } else {
++    await tap(reset);
++    assert.equal(await slider.inputValue(), '1.2');
++    assert.equal(await slider.getAttribute('aria-valuetext'), '1.2 m/s');
++  }
++  assert.equal(await page.evaluate(() => !!document.pointerLockElement), false);
++  if (first) await liveTravel(page, phone);
++  console.log(
++    slug,
++    phone ? 'touch-emulated' : 'desktop',
++    'Move setting, persistence and input exclusion passed',
++  );
++}
++
++// Observe the normal animation loop while real input drives it. A software renderer
++// can cap each simulation step, so integrate those actual deltas instead of wall time.
++async function liveTravel(page, phone) {
++  const close = page.locator('#nav-close');
++  if (phone) {
++    const start = await page.evaluate(() => window.placesClearStart);
++    await page.reload();
++    await page.getByRole('button', { name: 'Continue with Google' }).click();
++    await page.getByRole('button', { name: 'Enter Wine Store' }).click({ timeout: 120000 });
++    await page.evaluate((pose) => {
++      window.placesClearStart = pose;
++    }, start);
++    assert.equal(await page.evaluate(() => window.__chicago4d.hud.indoorWalkSpeed), 2.9);
++  } else await close.click();
++  const point = await page.evaluate(() => {
++    for (let y = 120; y < innerHeight * 0.7; y += 35)
++      for (let x = 40; x < innerWidth * 0.48; x += 20) {
++        if (document.elementFromPoint(x, y)?.id === 'view') return { x, y };
++      }
++    return null;
++  });
++  assert.ok(point);
++  if (!phone) {
++    await page.mouse.click(point.x, point.y);
++    await page.waitForFunction(() => document.pointerLockElement?.id === 'view');
++  }
++  const cdp = phone ? await page.context().newCDPSession(page) : null;
++  try {
++    for (const source of phone ? ['touch'] : ['keyboard', 'gamepad']) {
++      await page.evaluate(() => {
++        const walker = window.__chicago4d.walker;
++        walker.teleport(window.placesClearStart);
++        const original = walker.update.bind(walker);
++        const trial = (window.liveWalkTrial = { frames: 0, elapsed: 0, weightedTime: 0, travel: 0 });
++        walker.update = (dt, intent) => {
++          const before = walker.enu;
++          original(dt, intent);
++          const strength = Math.hypot(intent.forward, intent.strafe);
++          if (strength <= 0 || trial.frames >= 6) return;
++          const after = walker.enu;
++          trial.frames++;
++          trial.elapsed += dt;
++          trial.weightedTime += strength * dt;
++          trial.travel += Math.hypot(after.e - before.e, after.n - before.n);
++          if (trial.frames === 6) walker.update = original;
++        };
++      });
++      if (source === 'keyboard') await page.keyboard.down('w');
++      if (source === 'gamepad') await page.evaluate(() => window.movePlacesPad(0.55));
++      if (source === 'touch') {
++        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
++        await cdp.send('Input.dispatchTouchEvent', {
++          type: 'touchMove',
++          touchPoints: [{ x: point.x, y: point.y - 30 }],
++        });
++      }
++      try {
++        await page.waitForFunction(() => window.liveWalkTrial.frames === 6, null, { timeout: 12500 });
++      } finally {
++        if (source === 'keyboard') await page.keyboard.up('w');
++        if (source === 'gamepad') await page.evaluate(() => window.movePlacesPad(0));
++        if (source === 'touch')
++          await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
++      }
++      const t = await page.evaluate(() => window.liveWalkTrial);
++      assert.ok(Math.abs(t.travel - 2.9 * t.weightedTime) < 0.01, source + ': ' + JSON.stringify(t));
++      if (source === 'gamepad')
++        assert.ok(t.weightedTime / t.elapsed < 0.8 && t.weightedTime / t.elapsed > 0.25);
++      console.log(
++        source,
++        'walked',
++        t.travel.toFixed(3),
++        'm in',
++        t.elapsed.toFixed(3),
++        's at input',
++        (t.weightedTime / t.elapsed).toFixed(2),
++      );
++    }
++  } finally {
++    await cdp?.detach();
++    if (!phone) await page.keyboard.press('Escape');
++    await page.evaluate(() => window.__chicago4d.walker.teleport(window.__chicago4d.record.spawn));
++  }
++}
+diff --git a/chicago/4d/tools/write_places.mjs b/chicago/4d/tools/write_places.mjs
+index f7203445e488b121c14de925b6e2d7fa28ba3655..21ac54ca6487ada37aa4c299548fb27f204abc4c 100644
+--- a/chicago/4d/tools/write_places.mjs
++++ b/chicago/4d/tools/write_places.mjs
+@@ -52,6 +52,8 @@ function placePage(walk, record, walkBase, files, back, { modelBase, reviewBase,
+     .replace(/(<div class="nav-choices"[^>]*>)[\s\S]*?<\/div>/, '$1'
+       + '<button class="nav-choice" type="button" id="place-reset"><strong>Return to entry</strong></button>'
+       + '<a class="nav-choice" id="place-all" href="' + back + '"><strong>All places</strong></a></div>')
++    .replace(/(<label class="field" id="move-speed-field">[\s\S]*?<\/label>)/, '$1'
++      + '<button type="button" class="set-action" id="place-speed-reset">Reset Walk speed to 1.2 m/s</button>')
+     .replace('</body>', `<dialog id="place-exit" class="recall-card" aria-labelledby="place-exit-title" aria-describedby="place-exit-body">
+       <h2 class="recall-title" id="place-exit-title">Leave this place?</h2>
+       <p class="recall-body" id="place-exit-body"></p>
