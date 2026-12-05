@@ -1,0 +1,7 @@
+# Private Places and Visitors on merged Navigator dev
+
+The [preserved integration patch](navigator-compatible-private.md) applied to the released [Navigator](https://github.com/kevinrhaas/chicago/pull/2687) at `5dfbebe2af684d6a2b5b4de756c6691dc6a064c1`. Git recorded the combined tree as `329f01a8df9ee988adbc98b74eee4862882ea033`. The underlying [private draft PR](https://github.com/kevinrhaas/chicago/pull/2691) was pinned to `46a71cc9345d46dde665cf037048b5a9f7947660` for its separate project gates.
+
+On the isolated local route, desktop and emulated phone each opened both published Places, rejected incomplete inputs before any POST, imported a textured fixture through the actual CPU worker and saved a private library entry. Each import produced 14 triangles, five original textures, four fragment candidates and one persisted review flag. A second import in another owner's account, direct authorization, retry, restart and public catalog/history regressions passed. The source Aon attachment was unavailable.
+
+The Firestore emulator passed 64 launch-rights checks. New and returning fixture accounts opened the Wine Store, double clicks were deduplicated, and the historical year preserved shared identity. Nine independent environment and surface combinations, scoped detail, CSV/JSON and role checks passed. All identity and visit writes took place in an emulator. Shared Firebase rollout remains held for verified dev-only isolation.
