@@ -1,0 +1,7 @@
+# T-4011 published dev preview rehearsal
+
+The repository’s content publisher produced the mirror for feature head `c79d7185c527e4f53416a9f8896c22f4e3bb97b4`. Its dev preview assembler stamped the full SHA and nested both public Places doors under `/4d/dev/places/`. Tests entered Wine Store and Aon Lobby through that launcher on windowed desktop Chromium with an Xvfb display and on 390 × 780 emulated touch.
+
+The half-second full-input and half-input distances were 0.600 m and 0.300 m at the default 1.2 m/s. At 2.9 m/s they were 1.450 m and 0.725 m. Both rooms preserved the setting across entry and reload, and reset returned the control to 1.2 m/s. The ordinary input loop saw keyboard, synthetic analog controller, and emulated touch movement. Both desktop rooms recaptured pointer lock after Escape and excluded picking and dragging a chair. Both viewports passed the edited GLB export and independent Blender check in both rooms.
+
+One initial desktop run timed out after a synthetic 95 ms D-pad press. The unmodified exact-head test passed on repeat. A separate headed test held each button until the browser actually polled it, then released it. All twelve presses across both rooms changed the slider by exactly one step without locking the pointer. One Aon Lobby press took 230 ms to be observed. These controller and phone checks used emulation. Hosted deployment and the final preflight and PR gates are tracked separately.
