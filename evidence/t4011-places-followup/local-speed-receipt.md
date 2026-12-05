@@ -1,0 +1,5 @@
+# T-4011 Places Walk speed
+
+The [official claim](https://github.com/kevinrhaas/chicago-tickets/commit/decf7b8156dff80187e730e54ef1898e5f5bb619) and the [recoverable patch](working-2df74697ee72.patch) identify the separate follow-up on top of T-4006 at `0d5772e9320878c51eb8743e4754a068ebfd6338`. The indoor default is 1.2 m/s. The Places Navigator's Move slider spans 0.4–3.0 m/s in 0.1 m/s steps, with a reset. Its local storage key is specific to Places.
+
+At 1.2 m/s a half-second timed test travelled 0.600 m at full input and 0.300 m at half input. At 2.9 m/s it travelled 1.450 m and 0.725 m. The local desktop test drove the real room with a W key and observed 0.870 m over 0.300 simulation seconds. The standard Gamepad API fixture at 0.45 effective input travelled 0.393 m over 0.300 seconds. An emulated touch joystick at 0.52 effective input travelled 0.404 m over 0.267 seconds after reloading the Wine Store at 2.9 m/s. The Aon Lobby read the Wine Store preference and reset to 1.2 m/s. These are browser-emulated touch and controller results. Release checks remain independent of the private import release.
