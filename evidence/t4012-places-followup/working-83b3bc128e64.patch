@@ -1,0 +1,1431 @@
+diff --git a/chicago/4d/changelog.d/T-4012.json b/chicago/4d/changelog.d/T-4012.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8cd2085d6ded11325150875bb34d687734ca3c74
+--- /dev/null
++++ b/chicago/4d/changelog.d/T-4012.json
+@@ -0,0 +1,7 @@
++{
++  "title": "Review detached surfaces in private Places",
++  "kind": "feature",
++  "items": [
++    "In the local private importer, select and name detached surfaces, approve corrections and preview a textured shell and restored pieces."
++  ]
++}
+diff --git a/chicago/4d/docs/ROADMAP.md b/chicago/4d/docs/ROADMAP.md
+index 440954ad195b1ae8cca050bc2b9a5147b5c06d8e..25665f7c14c5ca9e00383a685a0458242820c913 100644
+--- a/chicago/4d/docs/ROADMAP.md
++++ b/chicago/4d/docs/ROADMAP.md
+@@ -7123,3 +7123,5 @@ published desktop/mobile validation are recorded on the PR and T-3961 before the
+ 
+ Restore the south flank and wing’s masonry bands at the existing floor levels and check them against the solved street photograph. The remaining photo-match work is to grade the south side yard and seat the pickets on that grade.
+ 
++
++T-4012 tracks the local owner-scoped CPU geometry review and textured derivatives on the private import branch. Hosted rollout depends on dev isolation.
+diff --git a/chicago/4d/docs/STATUS.md b/chicago/4d/docs/STATUS.md
+index f0108dc17953c5fe7492e2012964a0fae8f9c8e9..eac800338eedca7131aef13321a626ebc78521b5 100644
+--- a/chicago/4d/docs/STATUS.md
++++ b/chicago/4d/docs/STATUS.md
+@@ -28669,3 +28669,5 @@ See [the validation notes](RESEARCH/T-3961-rooftop-flags.md).
+ 
+ The 2021 Prairie render now shows low and middle masonry bands on the south flank and wing and the upper band wrapping the angled corner. The side yard and pickets still stand about half a metre too high in the photo comparison. The refreshed 2017 Prairie comparison still matches.
+ 
++
++T-4012 tracks the local owner-scoped CPU geometry review and textured derivatives on the private import branch. Hosted rollout depends on dev isolation.
+diff --git a/chicago/4d/renderers/web/css/places.css b/chicago/4d/renderers/web/css/places.css
+index 21134029591c4658530834b940748fd5254b7fd9..7aa993e0e519091602b1753c2af47d2707bcaee2 100644
+--- a/chicago/4d/renderers/web/css/places.css
++++ b/chicago/4d/renderers/web/css/places.css
+@@ -202,7 +202,7 @@ body:has(> #place-cleanup-replay[open]) :is(#hud, #navigator, #tour, #nav-hint)
+ .place-import-body button, #import-open { cursor: pointer; padding: .5rem .8rem; }
+ .place-import-body button:disabled { cursor: default; opacity: .55; }
+ .place-import-body p { overflow-wrap: anywhere; }
+-#import-review[hidden] { display: none; }
++#import-review[hidden], #import-geometry [hidden] { display: none; }
+ #import-render canvas { display: block; width: 100%; height: auto; }
+ #import-library > div { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin: .4rem 0; }
+ .place-import-body label:has(input[type=checkbox]) { display: flex; align-items: center; gap: .5rem; }
+diff --git a/chicago/4d/renderers/web/portal/places-geometry.js b/chicago/4d/renderers/web/portal/places-geometry.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..00a57b2bb12a28f76a8605b3da3393fcc9ca309f
+--- /dev/null
++++ b/chicago/4d/renderers/web/portal/places-geometry.js
+@@ -0,0 +1,213 @@
++/** Owner-scoped corrections of source triangles; only Apply creates derived geometry. */
++export function geometryEditor({ root, request, model, show, valid, onSaved }) {
++  const el = (k) => root.querySelector('[data-geo="' + k + '"]');
++  let current,
++    objects = [],
++    selected = new Set(),
++    allowed = new Set(),
++    timeout,
++    closed = false,
++    working = false;
++  let painted,
++    sequence = 0;
++  const live = () => !closed && valid();
++  const message = (s) => {
++    if (live()) el('status').textContent = s;
++  };
++  function controls() {
++    const chosen = objects.find((x) => x.id === el('piece').value);
++    el('count').textContent = selected.size + ' selected faces · ' + objects.length + ' named pieces';
++    el('hide').disabled = !chosen;
++    el('hide').checked = !!chosen?.hideInTidied;
++    el('apply').disabled = working || !objects.length || !el('approved').checked;
++    el('combine').disabled = !chosen || !selected.size;
++    el('rename').disabled = !chosen;
++    el('new').disabled = !selected.size;
++    el('shell').disabled = !selected.size;
++    if (current?.proposal && el('view').value === 'Scanned')
++      model()?.highlight(current.proposal.primitives, selected);
++  }
++  function changed() {
++    el('approved').checked = false;
++    const id = el('piece').value;
++    el('piece').replaceChildren(
++      ...objects.map((o) => new Option(o.label + ' · ' + o.faces.length + ' faces', o.id)),
++    );
++    if (objects.some((o) => o.id === id)) el('piece').value = id;
++    controls();
++  }
++  function candidate() {
++    return current?.proposal?.candidates.find((c) => c.id === el('candidate').value);
++  }
++  function choose() {
++    const faces = candidate()?.faces ?? [];
++    el('face').replaceChildren(...faces.map((i) => new Option(String(i), String(i))));
++    selected = new Set(faces);
++    controls();
++  }
++  function toggle(i) {
++    if (!allowed.has(i)) {
++      message('This surface is protected or outside the detached proposals.');
++      return;
++    }
++    if (selected.has(i)) selected.delete(i);
++    else selected.add(i);
++    controls();
++  }
++  async function view() {
++    const mode = el('view').value,
++      turn = ++sequence;
++    const keep = () => live() && turn === sequence;
++    const source = mode === 'Scanned';
++    const pieces = (current?.plan?.objects ?? []).filter(
++      (o) => mode === 'Restored' || (mode === 'Tidied' && !o.hideInTidied),
++    );
++    const paths = source ? ['/model'] : ['/geometry/shell', ...pieces.map((p) => '/geometry/' + p.id)];
++    const buffers = [];
++    for (const path of paths) {
++      buffers.push(await request(path, {}, true));
++      if (!keep()) return;
++    }
++    await show(buffers, keep);
++    if (!keep()) return;
++    if (source && current?.proposal) model().highlight(current.proposal.primitives, selected);
++  }
++  async function refresh() {
++    const previous = current?.revision;
++    const data = await request('/geometry');
++    if (!live()) return;
++    current = data;
++    working = ['proposing', 'applying'].includes(data.stage);
++    el('cancel').hidden = !working;
++    el('propose').disabled = working;
++    if (working) {
++      message(
++        data.stage === 'proposing' ? 'Finding detached surfaces…' : 'Building private textured pieces…',
++      );
++      timeout = setTimeout(() => act(refresh), 350);
++      return;
++    }
++    el('editor').hidden = !data.proposal;
++    el('views').hidden = !data.receipt;
++    if (data.proposal) {
++      if (painted !== data.revision) {
++        objects = structuredClone(data.plan?.objects ?? []);
++        allowed = new Set(data.proposal.candidates.flatMap((c) => c.faces));
++        el('candidate').replaceChildren(
++          ...data.proposal.candidates.map(
++            (c, i) => new Option('Candidate ' + (i + 1) + ' · ' + c.faces.length + ' faces', c.id),
++          ),
++        );
++        painted = data.revision;
++        changed();
++        choose();
++      }
++      message(
++        data.stage === 'failed' || data.stage === 'interrupted' || data.stage === 'cancelled'
++          ? 'Geometry job ' +
++              data.stage +
++              (data.receipt
++                ? '. Your last approved result is available.'
++                : '. Your original scan is available.')
++          : data.proposal.candidates.length +
++              ' detached candidates · ' +
++              data.proposal.protectedFaces +
++              ' protected faces.' +
++              (data.receipt
++                ? ' Approved revision ' + data.revision + ' is saved.'
++                : ' No geometry has been removed.'),
++      );
++    } else message(data.stage === 'idle' ? '' : 'Geometry job ' + data.stage + '. You can try again.');
++    controls();
++    if (previous !== undefined && data.revision > previous) await onSaved();
++  }
++  async function act(fn) {
++    try {
++      await fn();
++    } catch (e) {
++      if (live()) {
++        working = false;
++        controls();
++        message(e.message);
++      }
++    }
++  }
++  const wire = (k, event, fn) => {
++    el(k)['on' + event] = () => act(fn);
++  };
++  wire('propose', 'click', async () => {
++    await request('/geometry/propose', json({ revision: current?.revision ?? 0 }));
++    await refresh();
++  });
++  const json = (data) => ({
++    method: 'POST',
++    headers: { 'Content-Type': 'application/json' },
++    body: JSON.stringify(data),
++  });
++  wire('cancel', 'click', async () => {
++    await request('/geometry/job', { method: 'DELETE' });
++    message('Cancelling geometry job…');
++  });
++  wire('candidate', 'change', choose);
++  wire('select', 'click', choose);
++  wire('toggle', 'click', () => toggle(Number(el('face').value)));
++  wire('piece', 'change', () => {
++    const piece = objects.find((o) => o.id === el('piece').value);
++    if (piece) {
++      selected = new Set(piece.faces);
++      el('name').value = piece.label;
++    }
++    controls();
++  });
++  function assign(dest) {
++    for (const o of objects) o.faces = o.faces.filter((i) => !selected.has(i));
++    if (dest) dest.faces.push(...selected);
++    objects = objects.filter((o) => o.faces.length);
++    changed();
++    if (dest) el('piece').value = dest.id;
++    controls();
++  }
++  wire('new', 'click', () => {
++    const label = el('name').value.trim();
++    if (!label) throw Error('Enter a name for the new piece.');
++    const obj = { id: 'piece-' + crypto.randomUUID(), label, faces: [], hideInTidied: false };
++    objects.push(obj);
++    assign(obj);
++  });
++  wire('combine', 'click', () => assign(objects.find((o) => o.id === el('piece').value)));
++  wire('shell', 'click', () => assign(null));
++  wire('rename', 'click', () => {
++    const label = el('name').value.trim();
++    if (!label) throw Error('Enter a name.');
++    objects.find((o) => o.id === el('piece').value).label = label;
++    changed();
++  });
++  wire('hide', 'change', () => {
++    objects.find((o) => o.id === el('piece').value).hideInTidied = el('hide').checked;
++    changed();
++  });
++  wire('approved', 'change', controls);
++  wire('apply', 'click', async () => {
++    if (!el('approved').checked) return;
++    const plan = { schema: 1, source: current.proposal.source, approved: true, objects };
++    await request('/geometry/apply', json({ revision: current.revision, plan }));
++    await refresh();
++  });
++  wire('view', 'change', view);
++  const click = (e) => {
++    if (!current?.proposal || el('view').value !== 'Scanned' || e.target !== model()?.canvas) return;
++    const i = model().pick(e, current.proposal.primitives);
++    if (i !== null) toggle(i);
++  };
++  root.closest('section#import-review').addEventListener('click', click);
++  el('view').value = 'Scanned';
++  el('approved').checked = false;
++  el('editor').hidden = true;
++  el('views').hidden = true;
++  void act(refresh);
++  return () => {
++    closed = true;
++    clearTimeout(timeout);
++    root.closest('section#import-review').removeEventListener('click', click);
++  };
++}
+diff --git a/chicago/4d/renderers/web/portal/places-import.html b/chicago/4d/renderers/web/portal/places-import.html
+index 9e20b6d6bb8a0d646fae1d602f8ba1a390b0338f..efe081479d78aadbdeb1681e061b443c89ec1d8a 100644
+--- a/chicago/4d/renderers/web/portal/places-import.html
++++ b/chicago/4d/renderers/web/portal/places-import.html
+@@ -19,6 +19,33 @@
+       <label>Review a fragment <select id="import-fragment"></select></label>
+       <label><input type="checkbox" id="import-flag"> Flag for cleanup</label>
+       <button type="button" id="import-save">Save to my library</button>
++      <section id="import-geometry" aria-label="Private geometry review">
++        <h3>Separate scan geometry</h3>
++        <p>Review detached surfaces. Attached, fused and structural geometry stays in the shell. Hidden and occluded surfaces cannot be reconstructed from this scan.</p>
++        <button type="button" data-geo="propose">Find geometry to review</button>
++        <button type="button" data-geo="cancel" hidden>Cancel geometry job</button>
++        <p data-geo="status" role="status"></p>
++        <div data-geo="editor" hidden>
++          <label>Candidate <select data-geo="candidate"></select></label>
++          <button type="button" data-geo="select">Select candidate faces</button>
++          <label>Source face <select data-geo="face"></select></label>
++          <button type="button" data-geo="toggle">Toggle selected face</button>
++          <p>Click a triangle in the scanned view to adjust the highlighted selection.</p>
++          <label>Piece name <input data-geo="name" maxlength="80"></label>
++          <button type="button" data-geo="new">Split selection into a named piece</button>
++          <label>Piece <select data-geo="piece"></select></label>
++          <button type="button" data-geo="combine">Combine selection with piece</button>
++          <button type="button" data-geo="rename">Rename piece</button>
++          <button type="button" data-geo="shell">Keep selected faces in the shell</button>
++          <label><input type="checkbox" data-geo="hide"> Hide this piece in Tidied</label>
++          <p data-geo="count"></p>
++          <label><input type="checkbox" data-geo="approved"> I approve these named pieces and shell changes</label>
++          <button type="button" data-geo="apply">Apply approved separation</button>
++        </div>
++        <label data-geo="views" hidden>Private view <select data-geo="view">
++          <option>Scanned</option><option>Tidied</option><option>Emptied</option><option>Restored</option>
++        </select></label>
++      </section>
+     </section>
+     <section><h3>My imports</h3><p id="import-access"></p><div id="import-library"></div></section>
+   </div>
+diff --git a/chicago/4d/renderers/web/portal/places-import.js b/chicago/4d/renderers/web/portal/places-import.js
+index b06fe7e9e99b7d6b6c1c82aeac8d64b22f7f9b62..1412578e253deeabfc09cb932838bba887b9970b 100644
+--- a/chicago/4d/renderers/web/portal/places-import.js
++++ b/chicago/4d/renderers/web/portal/places-import.js
+@@ -1,3 +1,4 @@
++import { geometryEditor } from './places-geometry.js';
+ import { privateImportsEnabled } from './places-import-config.js';
+ 
+ export function mountImport(readSession) {
+@@ -12,7 +13,9 @@ export function mountImport(readSession) {
+   let checker;
+   let generation = 0, selection = 0, check, preview, item, flags, timer, pending = false;
+   const text = (id, message) => { el(id).textContent = message; };
++  let closeGeometry;
+   function clearReview() {
++    closeGeometry?.(); closeGeometry=null;
+     clearTimeout(timer);
+     preview?.dispose(); preview = null; item = null;
+     el('render').replaceChildren(); el('review').hidden = true;
+@@ -106,6 +109,18 @@ export function mountImport(readSession) {
+       text('summary', triangles + ' triangles · ' + textures + ' original textures · ' + groups + ' capture chunks · ' + candidates.length
+         + ' unconfirmed fragments. Flag a fragment for later cleanup. Source: ' + entry.credit + '. Permission: ' + entry.license);
+       el('fragment').replaceChildren(new Option('Whole scan', ''), ...candidates.map(c => new Option(c.id + ' · ' + c.triangles + ' triangles', c.id)));
++      closeGeometry=geometryEditor({root:el('geometry'),valid:()=>turn===generation,
++        request:(suffix,init,binary)=>call('/'+id+suffix,init,binary),model:()=>preview,
++        async onSaved() {
++          item.state='saved';
++          text('status','Saved to your private library.');
++          await library(turn);
++        },
++        async show(buffers,keep) {
++          const next=await renderPreview(buffers);
++          if(!keep()){next.dispose();return;}
++          preview.dispose();preview=next;el('render').replaceChildren(preview.canvas);draw();
++        }});
+       draw(); text('status', item.state === 'saved' ? 'Saved to your private library.' : 'Ready for review. Unsaved previews expire after 24 hours.');
+     }
+     await action(poll);
+diff --git a/chicago/4d/renderers/web/portal/places-preview.js b/chicago/4d/renderers/web/portal/places-preview.js
+index 51660b6bc968a5f76ce2cdb587f504b6696d648a..1be58246b7f73eb51411641a004b64acba90d4ba 100644
+--- a/chicago/4d/renderers/web/portal/places-preview.js
++++ b/chicago/4d/renderers/web/portal/places-preview.js
+@@ -2,7 +2,20 @@ import * as THREE from 'three';
+ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+ 
+ export async function renderPreview(bytes) {
+-  const { scene: model } = await new GLTFLoader().parseAsync(bytes, '');
++  const model = new THREE.Group();
++  const meshes = new Map();
++  for (const buffer of Array.isArray(bytes) ? bytes : [bytes]) {
++    const gltf = await new GLTFLoader().parseAsync(buffer, '');
++    model.add(gltf.scene);
++    gltf.scene.traverse(object => {
++      if (!object.isMesh) return;
++      let parent = object;
++      while (parent && gltf.parser.associations.get(parent)?.nodes === undefined) parent = parent.parent;
++      const node = gltf.parser.associations.get(parent)?.nodes;
++      const primitive = gltf.parser.associations.get(object)?.primitives ?? 0;
++      if (node !== undefined) meshes.set(node + '/' + primitive, object);
++    });
++  }
+   const renderer = new THREE.WebGLRenderer({ antialias: true });
+   renderer.setSize(640, 400, false);
+   renderer.setClearColor(0x263038);
+@@ -33,7 +46,45 @@ export async function renderPreview(bytes) {
+     }
+     renderer.render(scene, camera);
+   }
+-  return { canvas: renderer.domElement, draw, dispose() {
++  let wire;
++  function highlight(spans, ids) {
++    if (wire) { scene.remove(wire); wire.geometry.dispose(); wire.material.dispose(); wire=null; }
++    const vertices=[];
++    for (const [node,primitive,lo,hi] of spans) {
++      const mesh=meshes.get(node+'/'+primitive);
++      if (!mesh) continue;
++      const geometry=mesh.geometry;
++      for (const id of ids) {
++        if (id<lo || id>=hi) continue;
++        const points=[0,1,2].map(corner=>{
++          const index=(id-lo)*3+corner;
++          const v=new THREE.Vector3().fromBufferAttribute(geometry.attributes.position,
++            geometry.index ? geometry.index.getX(index) : index);
++          return mesh.localToWorld(v).toArray();
++        });
++        vertices.push(...points[0],...points[1],...points[1],...points[2],...points[2],...points[0]);
++      }
++    }
++    if(vertices.length) {
++      const geo=new THREE.BufferGeometry();
++      geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
++      wire=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xffbd39,depthTest:false}));
++      wire.renderOrder=12;scene.add(wire);
++    }
++    renderer.render(scene,camera);
++  }
++  function pick(event,spans) {
++    const rect=renderer.domElement.getBoundingClientRect();
++    const ray=new THREE.Raycaster();
++    ray.setFromCamera(new THREE.Vector2(2*(event.clientX-rect.left)/rect.width-1,
++      1-2*(event.clientY-rect.top)/rect.height),camera);
++    const hit=ray.intersectObject(model,true).find(h=>h.point.y<=cut.constant);
++    if(!hit) return null;
++    for(const [node,primitive,lo,hi] of spans)
++      if(meshes.get(node+'/'+primitive)===hit.object && lo+hit.faceIndex<hi) return lo+hit.faceIndex;
++    return null;
++  }
++  return { canvas: renderer.domElement, draw, highlight, pick, dispose() {
+     scene.traverse(obj => {
+       obj.geometry?.dispose();
+       for (const mat of [].concat(obj.material || [])) {
+diff --git a/chicago/4d/tools/places/private/README.md b/chicago/4d/tools/places/private/README.md
+index d76de7bd8f2585a85ffeb2c86ebfe6b16c2440b1..822ddb8d4586e362714903a155aa851d75e24789 100644
+--- a/chicago/4d/tools/places/private/README.md
++++ b/chicago/4d/tools/places/private/README.md
+@@ -19,3 +19,9 @@ The local entry point is `tools/places/private/start.sh`. Set `PLACES_FIREBASE_P
+ An accepted archive has one OBJ, its material libraries and diffuse JPEG/PNG textures. This first version accepts up to 16 MiB compressed, 32 MiB expanded, 32 megapixels of referenced textures and 250,000 triangles. Stored metadata includes the SHA-256 of the exact input, credit and license or private-use permission as supplied. Preview and saved place use the GLB with original texture bytes. Available review actions rotate and cut away the view, highlight a fragment and save cleanup flags. Source chunks and fragment candidates require human review. Saving flags leaves model geometry intact. Scratch inputs are removed after conversion or on restart.
+ 
+ The checked-in launcher Places configuration leaves private imports disabled. The launcher accepts waitlist requests in that configuration. File selection opens only after the approved account receives a positive service readiness response. A hosted trial requires an approved CPU host with private durable storage, a restricted worker identity and network isolation, a private route from the starter to the CPU service, and a dev-only switch of `privateImportsEnabled` in `renderers/web/portal/places-import-config.js`. The launcher uses its existing `streamStarter` address. Set `PLACES_CPU_ORIGIN` on the starter to the fixed private HTTPS origin (or loopback for a co-located service). Only the starter needs to be browser-accessible. Test with real Firebase accounts before enabling access. The existing starter deployment packages only its Node streaming service and creates GPU machines for play sessions. The gateway forwards the bearer token only to that configured origin. The companion shares the starter’s authorization code and has no machine allocation, budget mutation or public catalog route. The synthetic verification does not establish capacity for full-size field scans. Applying reviewed geometry edits and exporting cleaned models are subsequent work.
++
++## Geometry review in the local service
++
++Open an owned preview and request detached candidates. The worker measures connectivity in world coordinates. It protects floor- or ceiling-connected surfaces, large sheets and uncertain fused geometry. A reviewer can highlight, split, combine and name selected source faces. Only an explicitly approved revision creates a shell and individually textured pieces. Scanned opens the original. Emptied opens the shell. Tidied adds back the pieces the reviewer chose to keep visible. Restored includes every approved piece in its captured position. Missing or occluded surfaces stay missing.
++
++The source ZIP is retained privately for new imports. Existing library rows may have only the original GLB. Each revision binds its selections to that GLB’s digest and stable source triangle indices. SQLite commits the derived set together after an ownership and entitlement recheck. Cancellation or failure preserves the prior approved set. The initial worker accepts static, uncompressed triangles with embedded textures, up to 200,000 faces. A proposal exposes up to 12,000 faces for review. A revision can contain up to 24 pieces. The local test uses a synthetic textured room, protected wall, floor and fused face and independent Blender readback.
+diff --git a/chicago/4d/tools/places/private/check_geometry_blender.py b/chicago/4d/tools/places/private/check_geometry_blender.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d39fc9ca551faa8142050c8e5dc3e1a885501e4
+--- /dev/null
++++ b/chicago/4d/tools/places/private/check_geometry_blender.py
+@@ -0,0 +1,67 @@
++"""Independently reopen original, shell and pieces. Compare world-space textured corners."""
++
++import collections
++import hashlib
++import sys
++from pathlib import Path
++import bpy
++
++root = Path(sys.argv[sys.argv.index("--") + 1])
++
++
++def read(file):
++    bpy.ops.wm.read_factory_settings(use_empty=True)
++    assert "FINISHED" in bpy.ops.import_scene.gltf(filepath=str(file))
++    triangles = collections.Counter()
++    for obj in bpy.context.scene.objects:
++        if obj.type != "MESH":
++            continue
++        mesh = obj.data
++        mesh.calc_loop_triangles()
++        uvs = mesh.uv_layers.active
++        assert uvs
++        for tri in mesh.loop_triangles:
++            mat = mesh.materials[tri.material_index]
++            photos = tuple(
++                sorted(
++                    hashlib.sha256(n.image.packed_file.data).hexdigest()
++                    for n in mat.node_tree.nodes
++                    if n.type == "TEX_IMAGE" and n.image
++                )
++            )
++            assert photos
++            corners = []
++            for loop in tri.loops:
++                vertex = mesh.vertices[mesh.loops[loop].vertex_index]
++                xyz = obj.matrix_world @ vertex.co
++                corners.append(tuple(round(float(x), 5) for x in (*xyz, *uvs.data[loop].uv)))
++            triangles[(tuple(sorted(corners)), photos)] += 1
++    return triangles
++
++
++def structural_faces(file):
++    bpy.ops.wm.read_factory_settings(use_empty=True)
++    bpy.ops.import_scene.gltf(filepath=str(file))
++    return {
++        obj.name: len(obj.data.polygons)
++        for obj in bpy.context.scene.objects
++        if obj.type == "MESH"
++        and obj.name in {"fixed-wall", "fused-shelf", "floor-west", "floor-east", "ceiling"}
++    }
++
++
++protected = structural_faces(root / "source.glb")
++if "--fixture" in sys.argv:
++    assert protected == structural_faces(root / "shell.glb")
++    assert {"fixed-wall", "fused-shelf", "floor-west", "floor-east", "ceiling"} <= protected.keys()
++original = read(root / "source.glb")
++shell = read(root / "shell.glb")
++result = shell.copy()
++for piece in root.glob("piece-*.glb"):
++    result.update(read(piece))
++assert result == original and 0 < sum(shell.values()) < sum(original.values())
++print(
++    "Blender independently matched",
++    sum(original.values()),
++    "source triangles with model-space transforms, per-corner UVs and embedded texture hashes.",
++)
+diff --git a/chicago/4d/tools/places/private/check_geometry_transforms.py b/chicago/4d/tools/places/private/check_geometry_transforms.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..5936aef4e4cae1cea9c97ae17c889e298f9299f6
+--- /dev/null
++++ b/chicago/4d/tools/places/private/check_geometry_transforms.py
+@@ -0,0 +1,78 @@
++"""Verify a reviewed mesh hierarchy with a nonidentity parent in an independent loader."""
++
++import hashlib
++import json
++import math
++import os
++from pathlib import Path
++import subprocess
++import sys
++
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE.parent))
++from import_matterpak import read_glb, write_glb
++
++
++def verify(directory):
++    target = directory / "transformed"
++    target.mkdir()
++    source, binary = read_glb(directory / "source.glb")
++    scene = source["scenes"][source.get("scene", 0)]
++    parent = {
++        "name": "Fixture capture transform",
++        "translation": [2.5, 0.75, -1.25],
++        "rotation": [0, math.sin(0.3), 0, math.cos(0.3)],
++        "scale": [0.9, 0.9, 0.9],
++        "children": scene["nodes"],
++    }
++    scene["nodes"] = [len(source["nodes"])]
++    source["nodes"].append(parent)
++    write_glb(target / "source.glb", source, binary)
++    plan = json.loads((directory / "approved.json").read_text())
++    plan["source"] = hashlib.sha256((target / "source.glb").read_bytes()).hexdigest()
++    (target / "plan.json").write_text(json.dumps(plan))
++    metadata = {
++        "credit": "Fixture authors",
++        "license": "Original synthetic test fixture",
++        "archiveSha256": (directory / "archive.sha256").read_text(),
++    }
++    (target / "metadata.json").write_text(json.dumps(metadata))
++    env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
++    subprocess.run(
++        [sys.executable, "-B", HERE / "worker.py", "--separate"],
++        cwd=target,
++        env=env,
++        check=True,
++        timeout=120,
++    )
++    for name in ["shell", *(obj["id"] for obj in plan["objects"])]:
++        model, _ = read_glb(target / (name + ".glb"))
++        assert model["nodes"][-1] == parent
++        assert model["materials"] == source["materials"]
++        assert all(model["asset"]["extras"][k] == v for k, v in metadata.items())
++    subprocess.run(
++        [
++            "blender",
++            "-b",
++            "-t",
++            "2",
++            "--disable-autoexec",
++            "--python-exit-code",
++            "1",
++            "-P",
++            HERE / "check_geometry_blender.py",
++            "--",
++            target,
++            "--fixture",
++        ],
++        check=True,
++        timeout=120,
++    )
++    print(
++        "Rotation, scale, translation, source attribution and original materials survived separation.",
++        flush=True,
++    )
++
++
++if __name__ == "__main__":
++    verify(Path(sys.argv[1]))
+diff --git a/chicago/4d/tools/places/private/geometry-service.mjs b/chicago/4d/tools/places/private/geometry-service.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7eb60fd1c78d363563ae0273c63263078c00fd14
+--- /dev/null
++++ b/chicago/4d/tools/places/private/geometry-service.mjs
+@@ -0,0 +1,205 @@
++import { randomUUID } from 'node:crypto';
++import { spawn } from 'node:child_process';
++import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
++import path from 'node:path';
++
++export function geometryService({ db, root, python, worker, reserve, release, body, failure }) {
++  db.exec(`PRAGMA foreign_keys=ON;
++    CREATE TABLE IF NOT EXISTS geometry_reviews(
++      place TEXT PRIMARY KEY REFERENCES places(id) ON DELETE CASCADE,
++      revision INTEGER NOT NULL DEFAULT 0, stage TEXT NOT NULL DEFAULT 'idle', attempt TEXT,
++      proposal TEXT, plan TEXT, receipt TEXT);
++    CREATE TABLE IF NOT EXISTS geometry_models(
++      place TEXT REFERENCES places(id) ON DELETE CASCADE, name TEXT, glb BLOB NOT NULL, PRIMARY KEY(place,name));
++    UPDATE geometry_reviews SET stage='interrupted' WHERE stage IN ('proposing','applying');`);
++  let active;
++  const one = (sql, ...params) => db.prepare(sql).get(...params);
++  const change = (sql, ...params) => db.prepare(sql).run(...params);
++  function status(id) {
++    const r = one('SELECT * FROM geometry_reviews WHERE place=?', id);
++    return {
++      revision: r?.revision ?? 0,
++      stage: r?.stage ?? 'idle',
++      proposal: JSON.parse(r?.proposal ?? null),
++      plan: JSON.parse(r?.plan ?? null),
++      receipt: JSON.parse(r?.receipt ?? null),
++    };
++  }
++  function validate(plan, current) {
++    if (
++      !current.proposal ||
++      plan?.source !== current.proposal.source ||
++      plan.schema !== 1 ||
++      plan.approved !== true
++    )
++      throw failure(409, 'Review and approve the current scan before applying.');
++    if (!Array.isArray(plan.objects) || !plan.objects.length || plan.objects.length > 24)
++      throw failure(400, 'Choose between one and 24 pieces.');
++    const available = new Set(current.proposal.candidates.flatMap((c) => c.faces));
++    const names = new Set();
++    for (const obj of plan.objects) {
++      if (
++        !obj ||
++        typeof obj.id !== 'string' ||
++        !/^piece-[a-z0-9-]{1,56}$/.test(obj.id) ||
++        names.has(obj.id) ||
++        typeof obj.label !== 'string' ||
++        !obj.label.trim() ||
++        obj.label.length > 80 ||
++        typeof obj.hideInTidied !== 'boolean' ||
++        !Array.isArray(obj.faces) ||
++        !obj.faces.length ||
++        obj.faces.length > 12000 ||
++        !obj.faces.every((i) => Number.isInteger(i) && available.delete(i))
++      )
++        throw failure(400, 'Name every piece and choose distinct, unprotected source faces.');
++      names.add(obj.id);
++    }
++  }
++  async function run(task, plan, grant) {
++    const { id, attempt } = task;
++    let dir, timer;
++    try {
++      dir = await mkdtemp(path.join(root, 'job-'));
++      const src = one('SELECT model,meta,digest FROM places WHERE id=?', id);
++      const { credit, license } = JSON.parse(src.meta);
++      await writeFile(path.join(dir, 'source.glb'), src.model);
++      await writeFile(
++        path.join(dir, 'metadata.json'),
++        JSON.stringify({ credit, license, archiveSha256: src.digest }),
++      );
++      if (plan) await writeFile(path.join(dir, 'plan.json'), JSON.stringify(plan));
++      if (task.cancelled) throw Error();
++      const child = spawn(python, ['-B', worker, '--separate'], {
++        cwd: dir,
++        detached: true,
++        stdio: 'ignore',
++        env: {
++          PATH: process.env.PATH,
++          HOME: dir,
++          TMPDIR: dir,
++          LANG: 'C.UTF-8',
++          OMP_NUM_THREADS: '1',
++          OPENBLAS_NUM_THREADS: '1',
++        },
++      });
++      task.stop = () => {
++        try {
++          process.kill(-child.pid, 'SIGKILL');
++        } catch {}
++      };
++      timer = setTimeout(task.stop, 120000);
++      const code = await new Promise((resolve, reject) => {
++        child.once('error', reject);
++        child.once('close', resolve);
++      });
++      if (code !== 0 || task.cancelled) throw Error();
++      const text = (name) => readFile(path.join(dir, name), 'utf8');
++      const receipt = plan ? await text('receipt.json') : null;
++      const proposal = plan ? null : await text('proposal.json');
++      const assets = [];
++      if (plan)
++        for (const name of ['shell', ...plan.objects.map((p) => p.id)])
++          assets.push([name, await readFile(path.join(dir, name + '.glb'))]);
++      if (!(await grant()) || task.cancelled) throw Error();
++      db.exec('BEGIN IMMEDIATE');
++      try {
++        if (plan) {
++          change('DELETE FROM geometry_models WHERE place=?', id);
++          for (const [name, bytes] of assets)
++            change('INSERT INTO geometry_models VALUES(?,?,?)', id, name, bytes);
++          change(
++            "UPDATE geometry_reviews SET revision=revision+1,stage='ready',plan=?,receipt=? WHERE place=? AND attempt=?",
++            JSON.stringify(plan),
++            receipt,
++            id,
++            attempt,
++          );
++          change("UPDATE places SET state='saved',saved_at=? WHERE id=?", Date.now(), id);
++        } else
++          change(
++            "UPDATE geometry_reviews SET stage='ready',proposal=? WHERE place=? AND attempt=?",
++            proposal,
++            id,
++            attempt,
++          );
++        db.exec('COMMIT');
++      } catch (error) {
++        db.exec('ROLLBACK');
++        throw error;
++      }
++    } catch {
++      change(
++        'UPDATE geometry_reviews SET stage=? WHERE place=? AND attempt=?',
++        task.cancelled ? 'cancelled' : 'failed',
++        id,
++        attempt,
++      );
++    } finally {
++      clearTimeout(timer);
++      try {
++        if (dir) await rm(dir, { recursive: true, force: true });
++      } finally {
++        active = null;
++        release();
++      }
++    }
++  }
++  return {
++    activeFor: (id) => active?.id === id,
++    async handle(req, send, owner, id, action, grant) {
++      const p = one(
++        'SELECT state,source_archive IS NOT NULL AS retained FROM places WHERE owner=? AND id=?',
++        owner,
++        id,
++      );
++      if (!p) throw failure(404, 'Place unavailable.');
++      if (!['ready', 'saved'].includes(p.state)) throw failure(409, 'The original preview is not ready.');
++      if (req.method === 'GET' && !action)
++        return send(200, { ...status(id), originalArchiveRetained: !!p.retained });
++      if (req.method === 'GET' && /^(shell|piece-[a-z0-9-]{1,56})$/.test(action)) {
++        const asset = one('SELECT glb FROM geometry_models WHERE place=? AND name=?', id, action);
++        if (!asset) throw failure(404, 'Approved model unavailable.');
++        return send(200, Buffer.from(asset.glb));
++      }
++      if (req.method === 'DELETE' && action === 'job') {
++        if (active?.id !== id) throw failure(409, 'There is no active geometry job.');
++        active.cancelled = true;
++        active.stop?.();
++        return send(202, { stage: 'cancelling' });
++      }
++      if (req.method !== 'POST' || !['propose', 'apply'].includes(action))
++        throw failure(404, 'Unknown review action.');
++      let request;
++      try {
++        request = JSON.parse(await body(req, 180000));
++      } catch {
++        throw failure(400, 'Send a bounded JSON review plan.');
++      }
++      const current = status(id);
++      if (request?.revision !== current.revision)
++        throw failure(409, 'The review changed. Reload it before applying.');
++      if (action === 'propose' && current.proposal) return send(200, current);
++      const plan = action === 'apply' ? request.plan : null;
++      if (action === 'apply') validate(plan, current);
++      if (!reserve()) throw failure(429, 'The private CPU worker is busy.');
++      const task = { id, attempt: randomUUID(), cancelled: false };
++      try {
++        const stage = plan ? 'applying' : 'proposing';
++        change(
++          'INSERT INTO geometry_reviews(place,attempt,stage) VALUES(?,?,?) ON CONFLICT(place) DO UPDATE SET attempt=excluded.attempt,stage=excluded.stage',
++          id,
++          task.attempt,
++          stage,
++        );
++        active = task;
++        void run(task, plan, grant).catch(() => console.error('Private geometry cleanup failed.'));
++        return send(202, { stage, revision: current.revision });
++      } catch (error) {
++        active = null;
++        release();
++        throw error;
++      }
++    },
++  };
++}
+diff --git a/chicago/4d/tools/places/private/separation.py b/chicago/4d/tools/places/private/separation.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..f7f16dade59e42c5145a2c4e5452e0abfb3937dc
+--- /dev/null
++++ b/chicago/4d/tools/places/private/separation.py
+@@ -0,0 +1,286 @@
++"""CPU review of the original GLB. The stable face order is node, primitive, triangle."""
++
++from pathlib import Path
++import copy
++import hashlib
++import json
++import re
++import sys
++import numpy as np
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from import_matterpak import read_glb, write_glb
++
++TYPES = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
++WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
++MAX_FACES = 200000
++MAX_REVIEW = 12000
++
++
++def array(model, raw, i):
++    a = model["accessors"][i]
++    v = model["bufferViews"][a["bufferView"]]
++    if v["buffer"] or "sparse" in a:
++        raise ValueError("Unsupported external or sparse data")
++    t, w = np.dtype(TYPES[a["componentType"]]), WIDTH[a["type"]]
++    return np.ndarray(
++        (a["count"], w),
++        t,
++        raw,
++        offset=v.get("byteOffset", 0) + a.get("byteOffset", 0),
++        strides=(v.get("byteStride", w * t.itemsize), t.itemsize),
++    )
++
++
++def matrices(model):
++    worlds = {}
++
++    def visit(i, parent):
++        if i in worlds:
++            raise ValueError("Ambiguous node hierarchy")
++        n = model["nodes"][i]
++        if "matrix" in n:
++            m = np.array(n["matrix"]).reshape(4, 4).T
++        else:
++            x, y, z, w = n.get("rotation", [0, 0, 0, 1])
++            m = np.eye(4)
++            m[:3, :3] = np.array(
++                [
++                    [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
++                    [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
++                    [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
++                ]
++            ) @ np.diag(n.get("scale", [1, 1, 1]))
++            m[:3, 3] = n.get("translation", [0, 0, 0])
++        worlds[i] = parent @ m
++        for child in n.get("children", []):
++            visit(child, worlds[i])
++
++    for i in model["scenes"][model.get("scene", 0)]["nodes"]:
++        visit(i, np.eye(4))
++    return worlds
++
++
++def inspect(model, raw, sha):
++    unsupported = {"EXT_meshopt_compression", "KHR_draco_mesh_compression", "KHR_mesh_quantization"}
++    if unsupported.intersection(model.get("extensionsUsed", [])):
++        raise ValueError("Review requires the uncompressed textured import")
++    if model.get("skins") or model.get("animations"):
++        raise ValueError("Animated reviews are unsupported")
++    verts, parents, faces, roots, spans = {}, [], [], [], []
++
++    def find(i):
++        while parents[i] != i:
++            parents[i] = parents[parents[i]]
++            i = parents[i]
++        return i
++
++    for ni, world in sorted(matrices(model).items()):
++        node = model["nodes"][ni]
++        if "mesh" not in node:
++            continue
++        for pi, p in enumerate(model["meshes"][node["mesh"]]["primitives"]):
++            if p.get("mode", 4) != 4 or "extensions" in p or "targets" in p or "skin" in node:
++                raise ValueError("Unsupported compressed, animated or non-triangle topology")
++            pos = array(model, raw, p["attributes"]["POSITION"])
++            indices = array(model, raw, p["indices"]).ravel() if "indices" in p else np.arange(len(pos))
++            if len(indices) % 3 or len(faces) + len(indices) // 3 > MAX_FACES:
++                raise ValueError("Review triangle limit")
++            points = pos @ world[:3, :3].T + world[:3, 3]
++            if not np.isfinite(points).all():
++                raise ValueError("Nonfinite position")
++            start = len(faces)
++            for tri in indices.reshape(-1, 3):
++                corners = []
++                for point in points[tri]:
++                    key = tuple(point.round(6))
++                    if key not in verts:
++                        verts[key] = len(parents)
++                        parents.append(len(parents))
++                    corners.append(verts[key])
++                root = find(corners[0])
++                for i in corners[1:]:
++                    parents[find(i)] = root
++                roots.append(root)
++                faces.append(points[tri])
++            spans.append([ni, pi, start, len(faces)])
++    if not faces:
++        raise ValueError("Empty scan")
++    coords = np.array(faces)
++    floor, ceiling = coords[:, :, 1].min(), coords[:, :, 1].max()
++    groups = {}
++    for i, root in enumerate(roots):
++        groups.setdefault(find(root), []).append(i)
++    candidates = []
++    count = 0
++    for ids in groups.values():
++        pts = coords[ids].reshape(-1, 3)
++        low, high = pts.min(axis=0), pts.max(axis=0)
++        size = high - low
++        if (
++            low[1] <= floor + 0.025
++            or high[1] >= ceiling - 0.025
++            or max(size) > 2.1
++            or (max(size) > 0.75 and min(size) < 0.035)
++        ):
++            continue
++        if len(ids) > 1500 or count + len(ids) > MAX_REVIEW or len(candidates) >= 128:
++            continue
++        candidates.append(
++            {"id": "component-" + str(ids[0]), "faces": ids, "bounds": [low.tolist(), high.tolist()]}
++        )
++        count += len(ids)
++    return {
++        "schema": 1,
++        "source": sha,
++        "triangles": len(faces),
++        "components": len(groups),
++        "candidates": candidates,
++        "protectedFaces": len(faces) - count,
++        "primitives": spans,
++    }
++
++
++def validate(plan, proposal):
++    if (
++        plan.get("schema") != 1
++        or plan.get("source") != proposal["source"]
++        or plan.get("approved") is not True
++    ):
++        raise ValueError("Approve the current source and plan")
++    allowed = {i for c in proposal["candidates"] for i in c["faces"]}
++    objects = plan.get("objects")
++    if not isinstance(objects, list) or not 1 <= len(objects) <= 24:
++        raise ValueError("Choose one to 24 pieces")
++    parts, seen = {}, set()
++    for obj in objects:
++        key, label, ids = obj["id"], obj["label"], obj["faces"]
++        if not isinstance(key, str) or not re.fullmatch(r"piece-[a-z0-9-]{1,56}", key) or key in parts:
++            raise ValueError("Invalid piece identifier")
++        if not isinstance(label, str) or not 1 <= len(label.strip()) <= 80:
++            raise ValueError("Name each piece")
++        if not isinstance(ids, list) or not 1 <= len(ids) <= MAX_REVIEW or any(type(i) != int for i in ids):
++            raise ValueError("Select source faces")
++        sel = set(ids)
++        if len(sel) != len(ids) or not sel <= allowed or seen & sel:
++            raise ValueError("Protected, unknown or overlapping faces")
++        parts[key] = sel
++        seen.update(sel)
++    return parts, seen
++
++
++def derivative(model, raw, spans, include, path, attribution):
++    result = {
++        k: copy.deepcopy(model[k])
++        for k in (
++            "asset",
++            "scene",
++            "scenes",
++            "nodes",
++            "materials",
++            "textures",
++            "samplers",
++            "images",
++            "extensionsUsed",
++            "extensionsRequired",
++        )
++        if k in model
++    }
++    result.update(accessors=[], bufferViews=[], meshes=[])
++    result["asset"].setdefault("extras", {}).update(attribution)
++    output = bytearray()
++
++    def view(data):
++        output.extend(b"\x00" * (-len(output) % 4))
++        offset = len(output)
++        output.extend(data)
++        result["bufferViews"].append({"buffer": 0, "byteOffset": offset, "byteLength": len(data)})
++        return len(result["bufferViews"]) - 1
++
++    def acc(data, source):
++        new = {k: source[k] for k in ("componentType", "type", "normalized") if k in source}
++        values = np.ascontiguousarray(data, dtype=TYPES[new["componentType"]])
++        new.update(
++            bufferView=view(values.tobytes()),
++            count=len(values),
++            min=values.min(axis=0).reshape(-1).tolist(),
++            max=values.max(axis=0).reshape(-1).tolist(),
++        )
++        result["accessors"].append(new)
++        return len(result["accessors"]) - 1
++
++    for image in result.get("images", []):
++        if "bufferView" not in image:
++            raise ValueError("Only embedded source textures are supported")
++        v = model["bufferViews"][image["bufferView"]]
++        start = v.get("byteOffset", 0)
++        image["bufferView"] = view(raw[start : start + v["byteLength"]])
++    for node in result["nodes"]:
++        node.pop("mesh", None)
++    for ni, pi, first, stop in spans:
++        keep = [i - first for i in range(first, stop) if include(i)]
++        if not keep:
++            continue
++        mesh = model["meshes"][model["nodes"][ni]["mesh"]]
++        p = mesh["primitives"][pi]
++        pos = array(model, raw, p["attributes"]["POSITION"])
++        ix = array(model, raw, p["indices"]).ravel() if "indices" in p else np.arange(len(pos))
++        selected = ix.reshape(-1, 3)[keep].ravel()
++        wanted, remap = np.unique(selected, return_inverse=True)
++        new = {
++            "attributes": {},
++            "indices": acc(remap.reshape(-1, 1), {"componentType": 5125, "type": "SCALAR"}),
++        }
++        if "material" in p:
++            new["material"] = p["material"]
++        for semantic, i in p["attributes"].items():
++            new["attributes"][semantic] = acc(array(model, raw, i)[wanted], model["accessors"][i])
++        node = result["nodes"][ni]
++        if "mesh" not in node:
++            node["mesh"] = len(result["meshes"])
++            result["meshes"].append({"name": mesh.get("name", "Scan"), "primitives": []})
++        result["meshes"][node["mesh"]]["primitives"].append(new)
++    if not result["meshes"]:
++        raise ValueError("A derivative would be empty")
++    result["buffers"] = [{"byteLength": len(output)}]
++    write_glb(path, result, output)
++
++
++def run():
++    source = Path("source.glb")
++    model, raw = read_glb(source)
++    sha = hashlib.sha256(source.read_bytes()).hexdigest()
++    proposal = inspect(model, raw, sha)
++    if not Path("plan.json").exists():
++        Path("proposal.json").write_text(json.dumps(proposal, separators=(",", ":")))
++        return
++    plan = json.loads(Path("plan.json").read_text())
++    meta = json.loads(Path("metadata.json").read_text())
++    parts, assigned = validate(plan, proposal)
++    meta = {k: meta[k] for k in ("archiveSha256", "credit", "license")} | {"sourceSha256": sha}
++    spans = proposal["primitives"]
++    derivative(model, raw, spans, lambda i: i not in assigned, Path("shell.glb"), meta | {"role": "shell"})
++    total = Path("shell.glb").stat().st_size
++    for obj in plan["objects"]:
++        key = obj["id"]
++        file = Path(key + ".glb")
++        derivative(
++            model,
++            raw,
++            spans,
++            parts[key].__contains__,
++            file,
++            meta | {"role": "piece", "id": key, "label": obj["label"]},
++        )
++        total += file.stat().st_size
++        if total > 64 << 20:
++            raise ValueError("Private derivative byte budget exceeded")
++    receipt = {
++        "schema": 1,
++        "source": sha,
++        "shellFaces": proposal["triangles"] - len(assigned),
++        "objects": [
++            {"id": o["id"], "label": o["label"], "faces": len(o["faces"])} for o in plan["objects"]
++        ],
++    }
++    Path("receipt.json").write_text(json.dumps(receipt))
+diff --git a/chicago/4d/tools/places/private/server.mjs b/chicago/4d/tools/places/private/server.mjs
+index d5a64fc93876075ce8d0ee70b3c3a5a4b95e4dfb..60498e29f149ccd034321c0fe2bab1b87eac2799 100644
+--- a/chicago/4d/tools/places/private/server.mjs
++++ b/chicago/4d/tools/places/private/server.mjs
+@@ -1,5 +1,6 @@
+ /** Single-host CPU service. Run with a private persistent directory and Node 22.13+ on Linux. */
+ import http from 'node:http';
++import { geometryService } from './geometry-service.mjs';
+ import { createHash, randomUUID } from 'node:crypto';
+ import { execFileSync, spawn } from 'node:child_process';
+ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile, stat, readdir } from 'node:fs/promises';
+@@ -60,7 +61,7 @@ export async function importService({ root, origins, projectId, fetchFn = fetch,
+     state TEXT NOT NULL, created INTEGER NOT NULL, inventory TEXT, model BLOB, flags TEXT DEFAULT '[]',
+     UNIQUE(owner,digest))`);
+   const columns = new Set(db.prepare('PRAGMA table_info(places)').all().map(column => column.name));
+-  for (const [name, type] of [['failed_stage', 'TEXT'], ['previewed_at', 'INTEGER'], ['saved_at', 'INTEGER']]) {
++  for (const [name, type] of [['failed_stage', 'TEXT'], ['previewed_at', 'INTEGER'], ['saved_at', 'INTEGER'], ['source_archive','BLOB']]) {
+     if (!columns.has(name)) db.exec('ALTER TABLE places ADD COLUMN ' + name + ' ' + type);
+   }
+   const one = (sql, ...args) => db.prepare(sql).get(...args);
+@@ -69,6 +70,8 @@ export async function importService({ root, origins, projectId, fetchFn = fetch,
+   change("UPDATE places SET failed_stage=state, state='interrupted' WHERE state IN ('scanning','converting')");
+   for (const name of await readdir(root)) if (/^job-[A-Za-z0-9]+$/.test(name)) await rm(path.join(root, name), { recursive: true, force: true });
+   let busy = false;
++  const geometry = geometryService({ db,root,python,worker,body,failure,
++    reserve() { if(busy) return false; busy=true; return true; }, release() { busy=false; } });
+   const fields = 'id,meta,state,inventory,flags,failed_stage';
+   function record(row) {
+     return { id: row.id, ...JSON.parse(row.meta), state: row.state, failedStage: row.failed_stage, inventory: JSON.parse(row.inventory), flags: JSON.parse(row.flags) };
+@@ -113,7 +116,7 @@ export async function importService({ root, origins, projectId, fetchFn = fetch,
+       if (!account.uid || account.blocked || !account.placesImport) throw failure(403, 'This account needs a Places import invitation.');
+       const owner = account.uid, url = new URL(req.url, 'http://localhost');
+       if (url.pathname === '/places/ready' && req.method === 'GET') return send(200, { ready: true });
+-      change("DELETE FROM places WHERE state NOT IN ('saved','scanning','converting') AND created < ?", Date.now() - day);
++      change("DELETE FROM places WHERE state NOT IN ('saved','scanning','converting') AND created < ? AND id NOT IN (SELECT place FROM geometry_reviews WHERE stage IN ('proposing','applying'))", Date.now() - day);
+       if (url.pathname === '/places' && req.method === 'GET') {
+         return send(200, { places: db.prepare(`SELECT ${fields} FROM places WHERE owner=? ORDER BY created DESC`).all(owner).map(record) });
+       }
+@@ -140,8 +143,8 @@ export async function importService({ root, origins, projectId, fetchFn = fetch,
+           dir = await mkdtemp(path.join(root, 'job-'));
+           await writeFile(path.join(dir, 'source.zip'), bytes);
+           await writeFile(path.join(dir, 'metadata.json'), JSON.stringify(meta));
+-          change(`INSERT INTO places(id,owner,digest,meta,state,created) VALUES(?,?,?,?,'scanning',?)
+-            ON CONFLICT(id) DO UPDATE SET state='scanning',failed_stage=NULL,meta=excluded.meta,created=excluded.created`, id, owner, digest, JSON.stringify(meta), Date.now());
++          change(`INSERT INTO places(id,owner,digest,meta,state,created,source_archive) VALUES(?,?,?,?,'scanning',?,?)
++            ON CONFLICT(id) DO UPDATE SET state='scanning',failed_stage=NULL,meta=excluded.meta,created=excluded.created,source_archive=excluded.source_archive`, id, owner, digest, JSON.stringify(meta), Date.now(), bytes);
+           launched = true;
+           void convert(id, dir).catch(() => console.error('Private scratch cleanup failed. Restart the service to retry.'));
+           return send(202, { id, state: 'scanning' });
+@@ -149,12 +152,18 @@ export async function importService({ root, origins, projectId, fetchFn = fetch,
+           if (!launched) { if (dir) await rm(dir, { recursive: true, force: true }); busy = false; }
+         }
+       }
++      const review=/^\/places\/([a-f0-9-]{36})\/geometry(?:\/([a-z0-9-]+))?$/.exec(url.pathname);
++      if(review) return await geometry.handle(req,send,owner,review[1],review[2],async () => {
++        const authorized=await player(token,projectId,fetchFn);
++        return authorized.uid===owner && authorized.placesImport && !authorized.blocked;
++      });
+       const match = /^\/places\/([a-f0-9-]{36})(?:\/(model|save))?$/.exec(url.pathname);
+       const row = match && one(`SELECT ${fields} FROM places WHERE id=? AND owner=?`, match[1], owner);
+       if (!row) throw failure(404, 'Place unavailable.');
+       const item = record(row);
+       if (!match[2] && req.method === 'GET') return send(200, item);
+       if (!match[2] && req.method === 'DELETE' && !['scanning','converting'].includes(item.state)) {
++        if(geometry.activeFor(item.id)) throw failure(409,'Cancel the geometry job before removing this place.');
+         change('DELETE FROM places WHERE owner=? AND id=?', owner, item.id);
+         return send(200, { removed: true });
+       }
+diff --git a/chicago/4d/tools/places/private/test_fixture.py b/chicago/4d/tools/places/private/test_fixture.py
+index b36877817fb467f952c2dd72073b337de69aa76f..430831d9fe2836b139383f0c37e97fa4bf06c381 100644
+--- a/chicago/4d/tools/places/private/test_fixture.py
++++ b/chicago/4d/tools/places/private/test_fixture.py
+@@ -11,6 +11,8 @@ with zipfile.ZipFile(root / "base.zip") as source:
+     members = {name: source.read(name) for name in source.namelist()}
+ # Give the existing fragment reviewer a measured overhead surface.
+ members["fixture.obj"] += b"o ceiling\ng ceiling\nusemtl floor\nv 0 0 3\nv 0 6 3\nv 6 6 3\nv 6 0 3\nf 25/1 26/2 27/3 28/4\n"
++# A wall shares floor vertices. This small protruding face is fused to that wall.
++members["fixture.obj"] += b"o fixed-wall\nusemtl floor\nv 0 0 2.8\nv 0 6 2.8\nf 1/1 4/2 30/3 29/4\no fused-shelf\nv .3 .2 2.55\nv .3 .6 2.55\nf 29/1 31/2 32/3\n"
+ for filename, missing in (("cedar.zip", None), ("incomplete.zip", "floor.jpg")):
+     with zipfile.ZipFile(root / filename, "w", zipfile.ZIP_DEFLATED) as bundle:
+         for name, data in members.items():
+diff --git a/chicago/4d/tools/places/private/test_geometry.mjs b/chicago/4d/tools/places/private/test_geometry.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c1935fb992a6cb17d69ae8b314fab3e0fc769059
+--- /dev/null
++++ b/chicago/4d/tools/places/private/test_geometry.mjs
+@@ -0,0 +1,160 @@
++import assert from 'node:assert/strict';
++import { createHash } from 'node:crypto';
++import { writeFile, mkdir } from 'node:fs/promises';
++import { execFileSync } from 'node:child_process';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { DatabaseSync } from 'node:sqlite';
++const sha = (b) => createHash('sha256').update(b).digest('hex');
++export async function testGeometry({ page, base, headers, id, root, storage, archive }) {
++  const url = base + '/' + id + '/geometry';
++  const api = (name = '', method = 'GET', data, user = 'alice') =>
++    fetch(url + name, {
++      method,
++      headers: { ...headers(user), 'Content-Type': 'application/json' },
++      body: data ? JSON.stringify(data) : undefined,
++    });
++  const ui = page.locator('#import-geometry');
++  const ctl = (k) => ui.locator('[data-geo="' + k + '"]');
++  const state = async () => (await api()).json();
++  const end = async () => {
++    for (let i = 0; i < 250; i++) {
++      const s = await state();
++      if (!['applying', 'proposing'].includes(s.stage)) return s;
++      await new Promise((r) => setTimeout(r, 120));
++    }
++    throw Error('Geometry job timed out');
++  };
++  assert.equal((await fetch(url)).status, 401);
++  assert.equal((await api('', 'GET', undefined, 'bob')).status, 404);
++  for (const uid of ['blocked', 'cloud', 'preview', 'admin']) {
++    assert.equal((await api('/propose', 'POST', { revision: 0 }, uid)).status, 403);
++    assert.equal((await api('/apply', 'POST', { revision: 0 }, uid)).status, 403);
++  }
++  assert.equal((await api('/propose', 'POST', { revision: 0 }, 'bob')).status, 404);
++  assert.equal((await api('/apply', 'POST', { revision: 0 })).status, 409);
++  assert.equal((await api('/shell')).status, 404);
++  const source = Buffer.from(
++    await (await fetch(base + '/' + id + '/model', { headers: headers('alice') })).arrayBuffer(),
++  );
++  await ctl('propose').click();
++  await ctl('select').waitFor();
++  const initial = await state(),
++    p = initial.proposal;
++  assert.equal(initial.originalArchiveRetained, true);
++  assert.equal(p.source, sha(source));
++  assert.ok(p.protectedFaces >= 9 && p.candidates.length >= 2);
++  assert.equal((await api('/propose', 'POST', { revision: 0 })).status, 200);
++  const candidates = p.candidates;
++  await ctl('candidate').selectOption(candidates[0].id);
++  await ctl('face').selectOption(String(candidates[0].faces[0]));
++  const canvas = page.locator('#import-render canvas');
++  const highlighted = await canvas.screenshot();
++  await ctl('toggle').click();
++  assert.notEqual(
++    sha(await canvas.screenshot()),
++    sha(highlighted),
++    'toggling an individual face changes the drawn overlay',
++  );
++  await ctl('name').fill('Reviewed half');
++  await ctl('new').click();
++  await ctl('candidate').selectOption(candidates[1].id);
++  await ctl('name').fill('Second piece');
++  await ctl('new').click();
++  await ctl('candidate').selectOption(candidates[0].id);
++  await ctl('face').selectOption(String(candidates[0].faces[1]));
++  await ctl('toggle').click();
++  await ctl('combine').click();
++  await ctl('name').fill('Combined reviewed faces');
++  await ctl('rename').click();
++  await ctl('hide').check();
++  assert(await ctl('apply').isDisabled());
++  await ctl('approved').check();
++  const submitted = page.waitForResponse(
++    (r) => r.url() === url + '/apply' && r.request().method() === 'POST',
++  );
++  await ctl('apply').click();
++  const response = await submitted;
++  assert.equal(response.status(), 202, await response.text());
++  const approved = await end();
++  assert.equal(approved.stage, 'ready', JSON.stringify(approved));
++  await ctl('view').waitFor({ timeout: 90000 });
++  assert.equal(approved.revision, 1);
++  assert.equal(approved.receipt.objects.length, 2);
++  const n = approved.plan.objects.reduce((a, o) => a + o.faces.length, 0);
++  assert.equal(approved.receipt.shellFaces + n, p.triangles);
++  for (const mode of ['Tidied', 'Emptied', 'Restored', 'Scanned']) {
++    const response = page.waitForResponse(
++      (r) => r.url().startsWith(base + '/' + id + '/') && r.status() === 200,
++    );
++    await ctl('view').selectOption(mode);
++    await response;
++    await page.waitForFunction(() => document.querySelector('#import-render canvas'));
++  }
++  const acquire = async (name) => Buffer.from(await (await api('/' + name)).arrayBuffer());
++  const names = ['shell', ...approved.plan.objects.map((o) => o.id)];
++  const before = new Map();
++  const output = path.join(root, 'roundtrip');
++  await mkdir(output);
++  for (const name of names) {
++    const b = await acquire(name);
++    before.set(name, sha(b));
++    await writeFile(path.join(output, name + '.glb'), b);
++    assert.equal((await api('/' + name, 'GET', undefined, 'bob')).status, 404);
++  }
++  await writeFile(path.join(output, 'source.glb'), source);
++  const report = execFileSync(
++    'blender',
++    [
++      '-b',
++      '-t',
++      '2',
++      '--disable-autoexec',
++      '--python-exit-code',
++      '1',
++      '-P',
++      fileURLToPath(new URL('check_geometry_blender.py', import.meta.url)),
++      '--',
++      output,
++      '--fixture',
++    ],
++    { encoding: 'utf8', timeout: 120000 },
++  );
++  console.log(report.split('\n').find((l) => l.startsWith('Blender independently')));
++  await writeFile(path.join(output, 'approved.json'), JSON.stringify(approved.plan));
++  await writeFile(path.join(output, 'archive.sha256'), sha(archive));
++  const transformed = execFileSync(
++    'python3',
++    ['-B', fileURLToPath(new URL('check_geometry_transforms.py', import.meta.url)), output],
++    { encoding: 'utf8', timeout: 180000 },
++  );
++  console.log(transformed.trim().split('\n').at(-1));
++  const post = (revision, plan = approved.plan) => api('/apply', 'POST', { revision, plan });
++  assert.equal((await post(0)).status, 409);
++  assert.equal((await post(1, { ...approved.plan, source: '0'.repeat(64) })).status, 409);
++  assert.equal((await post(1, { ...approved.plan, approved: false })).status, 409);
++  const invalid = structuredClone(approved.plan);
++  const allowed = new Set(candidates.flatMap((c) => c.faces));
++  invalid.objects[0].faces = [Array.from({ length: p.triangles }, (_, i) => i).find((i) => !allowed.has(i))];
++  assert.equal((await post(1, invalid)).status, 400);
++  assert.equal((await post(1)).status, 202);
++  assert.equal((await api('/job', 'DELETE')).status, 202);
++  assert.equal((await end()).stage, 'cancelled');
++  const db = new DatabaseSync(path.join(storage, 'library.sqlite'));
++  assert.equal(
++    sha(db.prepare('SELECT source_archive FROM places WHERE id=?').get(id).source_archive),
++    sha(archive),
++  );
++  db.prepare('UPDATE places SET model=? WHERE id=?').run(Buffer.from('invalid fixture'), id);
++  assert.equal((await post(1)).status, 202);
++  assert.equal((await end()).stage, 'failed');
++  db.prepare('UPDATE places SET model=? WHERE id=?').run(source, id);
++  db.close();
++  for (const name of names) assert.equal(sha(await acquire(name)), before.get(name));
++  assert.equal((await post(1)).status, 202);
++  assert.equal((await end()).revision, 2);
++  for (const name of names) assert.equal(sha(await acquire(name)), before.get(name));
++  console.log(
++    'Private geometry owner checks, review corrections, four views, protected faces, cancellation, atomic failure and identical rerun passed.',
++  );
++}
+diff --git a/chicago/4d/tools/places/private/test_import.mjs b/chicago/4d/tools/places/private/test_import.mjs
+index 49e121767b20130ddc7814eee4c81225d940544d..f31e5e4dd0dd501578d163bf3cb10bd7a9899bdc 100644
+--- a/chicago/4d/tools/places/private/test_import.mjs
++++ b/chicago/4d/tools/places/private/test_import.mjs
+@@ -1,5 +1,6 @@
+ /** Browser and private API integration, offline, with two test identities and real CPU conversion. */
+ import assert from 'node:assert/strict';
++import { testGeometry } from './test_geometry.mjs';
+ import { generateKeyPairSync, sign } from 'node:crypto';
+ import { once } from 'node:events';
+ import { DatabaseSync } from 'node:sqlite';
+@@ -214,7 +215,7 @@ try {
+   auditDb.close();
+   assert.equal(saved.state, 'saved'); assert.equal(saved.flags.length, 1);
+   assert.equal(saved.credit, 'Fixture authors'); assert.equal(saved.license, 'Original synthetic test fixture');
+-  assert.equal(saved.inventory.triangles, 14); assert.equal(saved.inventory.textures, 5);
++  assert.equal(saved.inventory.triangles, 17); assert.equal(saved.inventory.textures, 5);
+   const model = await fetch(base + '/' + saved.id + '/model', {headers:headers('alice')});
+   assert.match(model.headers.get('cache-control'), /no-store/);
+   await writeFile(path.join(root,'received.glb'),Buffer.from(await model.arrayBuffer()));
+@@ -230,6 +231,7 @@ with zipfile.ZipFile(root/'cedar.zip') as z: assert images=={z.read(n) for n in
+     assert.equal((await fetch(base + '/' + saved.id + suffix, {method,headers:headers('bob')})).status, 404);
+   }
+   assert.equal((await fetch(base + '/' + saved.id + '/source.zip', {headers:headers('alice')})).status,404);
++  await testGeometry({page,base,headers,id:saved.id,root,storage,archive});
+   const duplicate = await submit('alice',archive); assert.equal((await duplicate.json()).id,saved.id);
+   assert.equal((await list('alice')).length,1);
+   await page.locator('#import-close').click();
+@@ -275,7 +277,7 @@ with zipfile.ZipFile(root/'cedar.zip') as z: assert images=={z.read(n) for n in
+   assert.equal((await list('alice',afterRestart+'/places'))[0].id,saved.id);
+   assert.deepEqual(await list('bob',afterRestart+'/places'),[]);
+   assert.deepEqual(pageErrors, []);
+-  console.log((phone ? 'Phone' : 'Desktop') + ': both Places doors passed. Invalid files sent zero POSTs. Real import: 14 triangles, five original textures, ' + saved.inventory.candidates.length
++  console.log((phone ? 'Phone' : 'Desktop') + ': both Places doors passed. Invalid files sent zero POSTs. Real import: 17 triangles, five original textures, ' + saved.inventory.candidates.length
+     + ' fragment candidates, one persisted review flag. Independent second import, owner isolation, retry, restart, public catalog and historical source checks passed.');
+ } finally {
+   await browser?.close(); starter?.kill(); api?.close(); web?.close(); await rm(root,{recursive:true,force:true});
+diff --git a/chicago/4d/tools/places/private/worker.py b/chicago/4d/tools/places/private/worker.py
+index 84e2f80025282a579887d04261ac2a6340f31139..307e4d2b67efd62344b9897bf7f225f05212f0de 100644
+--- a/chicago/4d/tools/places/private/worker.py
++++ b/chicago/4d/tools/places/private/worker.py
+@@ -21,6 +21,11 @@ from scan_matterpak import scan_obj
+ if sys.argv[1:] == ["--check"]:
+     sys.exit(0 if shutil.which("blender") else "Blender is required.")
+ 
++if sys.argv[1:] == ["--separate"]:
++    from separation import run
++    run()
++    sys.exit(0)
++
+ archive = Path("source.zip")
+ with tempfile.TemporaryDirectory() as folder:
+     obj, textures = unpack_mesh(archive, Path(folder))
+diff --git a/chicago/4d/tools/stream/starter/places.mjs b/chicago/4d/tools/stream/starter/places.mjs
+index 0d6d9ba3a29fe7771dcee7ab7b0f178f5a1d7ec5..400acfb70dbd2dfc04e383d335062d4b47316b98 100644
+--- a/chicago/4d/tools/stream/starter/places.mjs
++++ b/chicago/4d/tools/stream/starter/places.mjs
+@@ -29,9 +29,14 @@ export function privatePlacesGateway({ address, origins }) {
+     const ready = url.pathname === '/places/ready';
+     const collection = url.pathname === '/places';
+     const item = /^\/places\/[a-f0-9-]{36}(?:\/(model|save))?$/.exec(url.pathname);
+-    if (url.search || (!ready && !collection && !item)) return message(404, 'Place unavailable.');
++    const review = /^\/places\/[a-f0-9-]{36}\/geometry(?:\/(propose|apply|job|shell|piece-[a-z0-9-]{1,56}))?$/.exec(url.pathname);
++    if (url.search || (!ready && !collection && !item && !review)) return message(404, 'Place unavailable.');
+     if (req.method === 'OPTIONS') { res.writeHead(204, headers); res.end(); return true; }
+-    const allowed = ready ? ['GET'] : collection ? ['GET','POST'] : item[1] === 'model' ? ['GET'] : item[1] === 'save' ? ['POST'] : ['GET','DELETE'];
++    let allowed = ['GET'];
++    if (collection) allowed = ['GET', 'POST'];
++    if (item && !item[1]) allowed = ['GET', 'DELETE'];
++    if (item?.[1] === 'save' || ['propose', 'apply'].includes(review?.[1])) allowed = ['POST'];
++    if (review?.[1] === 'job') allowed = ['DELETE'];
+     if (!allowed.includes(req.method)) return message(405, 'Unsupported operation.');
+     if (!upstream) return message(503, 'The private CPU import service is not enabled.');
+     if (!/^Bearer \S+$/.test(req.headers.authorization || '')) return message(401, 'Sign in to use your private library.');
+@@ -50,7 +55,7 @@ export function privatePlacesGateway({ address, origins }) {
+         options.body = req; options.duplex = 'half';
+       }
+       const reply = await fetch(new URL(url.pathname, upstream), options);
+-      res.writeHead(reply.status, { ...headers, 'Content-Type': reply.ok && item?.[1] === 'model' ? 'model/gltf-binary' : 'application/json' });
++      res.writeHead(reply.status, { ...headers, 'Content-Type': reply.ok && (item?.[1] === 'model' || review?.[1] === 'shell' || review?.[1]?.startsWith('piece-')) ? 'model/gltf-binary' : 'application/json' });
+       if (reply.body) await pipeline(Readable.fromWeb(reply.body), res);
+       else res.end();
+     } catch {
+diff --git a/chicago/4d/tools/test_places.mjs b/chicago/4d/tools/test_places.mjs
+index d3ddd0d89c3a745866341eab62b6f0ec2ef23d07..5e76daa24e78debb6b648a8d5e8bf5a70ed71c8f 100644
+--- a/chicago/4d/tools/test_places.mjs
++++ b/chicago/4d/tools/test_places.mjs
+@@ -132,7 +132,7 @@ try {
+   execFileSync('python3', ['-B', 'tools/places/private/test_fixture.py', root]);
+   const upload = name => new Blob([readFileSync(path.join(root, name))]);
+   assert.deepEqual(await checkMatterPak(upload('cedar.zip')), {
+-    mesh: 'fixture.obj', vertices: 28, triangles: 14, textures: 5,
++    mesh: 'fixture.obj', vertices: 32, triangles: 17, textures: 5,
+   });
+   await assert.rejects(checkMatterPak(upload('incomplete.zip')), /missing file.*floor.jpg/);
+   const site = path.join(root, '4d');
