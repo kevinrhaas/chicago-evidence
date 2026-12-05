@@ -1,0 +1,183 @@
+diff --git a/chicago/4d/renderers/web/js/controls/pointerlock.js b/chicago/4d/renderers/web/js/controls/pointerlock.js
+index 1a53ec3fff..3cf9b9f950 100644
+--- a/chicago/4d/renderers/web/js/controls/pointerlock.js
++++ b/chicago/4d/renderers/web/js/controls/pointerlock.js
+@@ -160,9 +160,12 @@ export function createPointerLockBackend({ intent, domElement, onLockChange, onD
+     /** Did the press that ended with this click drag the view (then it is not a click)? */
+     get dragged() { return lastDragged; },
+ 
+-    lock() {
+-      if (dragLook) return;
+-      try { controls.lock(); } catch { /* a denied lock is not an error worth a page error */ }
++    async lock() {
++      if (dragLook || domElement.isConnected === false) return;
++      // Three listens for lock changes, but its lock() drops the browser's promise.
++      // The document can lose focus or be replaced before the request settles.
++      try { await domElement.requestPointerLock({ unadjustedMovement: false }); }
++      catch { /* Stay unlocked. The next eligible canvas click can try again. */ }
+     },
+     unlock() { controls.unlock(); },
+ 
+diff --git a/chicago/4d/tools/places/private/README.md b/chicago/4d/tools/places/private/README.md
+index ec7c14c723..95f762093c 100644
+--- a/chicago/4d/tools/places/private/README.md
++++ b/chicago/4d/tools/places/private/README.md
+@@ -25,3 +25,17 @@ The checked-in launcher Places configuration leaves private imports disabled. Th
+ The development rules combine the shared baseline with the Places visit and invitation rules in this directory. The private emulator uses this combination. The production-connected publisher continues to read the original shared rules source.
+ 
+ On an authenticated development machine, select the dedicated Spark Firebase project and its default Firestore Native database. Set `PLACES_FIREBASE_PROJECT` and `PLACES_FIREBASE_PROJECT_NUMBER` from its Firebase project settings. For the initial rules, set `OWNER_EMAIL` to the verified development administrator. Keep these values in the local shell. From `chicago/4d`, run `node tools/places/private/deploy-dev-rules.mjs` for a read-only check. The command uses the current gcloud login, checks the project ID and number, confirms billing is disabled, inspects the existing database and release, and checks that the candidate retains every existing collection. With those checks passed, `node tools/places/private/deploy-dev-rules.mjs --apply` releases rules only to that project and verifies the active ruleset. The output includes the previous ruleset for rollback. The command does not create a database, attach billing, start a worker or switch the launcher. The emulator and publisher fixture checks can run before a hosted target exists.
++
++### Preview routing and UID continuity
++
++The Places dev web app and its free-tier database are provisioned. For an isolated rehearsal, generate the sign-in module for a **separate local preview copy** by passing the registered web app JSON on stdin to `node tools/places/private/dev-preview-config.mjs`. Serve the output as that copy's `walk/js/sign-in-config.js`. The generator checks the pinned dev app and project, permits the exact dev host and loopback, omits shared service URLs and leaves import compute disabled. The public launcher build does not invoke it.
++
++Independent Firebase projects may assign different UIDs to the same Google account. The fixture rehearsal reserves the canonical UID and its Google provider subject in the isolated directory **before first login**, then signs in independently to each project. The account's UID stays the same, while each token has its own issuer and audience. Conflicts in UID, provider subject or email stop the rehearsal. A matching email alone cannot establish continuity. Roles, invitations and private libraries are scoped to the project and are never copied by this rehearsal. Existing authenticated users continue to use their current launcher.
++
++To repeat, start two fresh Firebase Authentication emulators on loopback, named `demo-places-canonical` and `demo-places-isolated`. Run `node tools/places/private/test-fixture-routing.mjs SOURCE_HOST:PORT DEV_HOST:PORT` using their 127.0.0.1 addresses. This creates disposable emulator fixtures only. Simulated Google sign-in exercises provider/UID matching. It does not verify consent or redirect behavior with Google's live OAuth service. A real cutover would also require a reviewed enrollment process that handles concurrency, disabled/deleted accounts and other login methods. No identity migration or account-linking endpoint ships with this preview.
++
++The isolated Visitors console can filter the records in its own database. A future combined staff view must authorize each project independently with its own session, retain the environment and project on each visit, and join people only by a verified canonical UID. An unreadable environment should appear unavailable. Private library entries must stay outside this aggregation.
++
++### Hosted worker decision
++
++The starter is a gateway and its Cloud Play machines are temporary GPU instances. Its checked-in Cloud Run deployment has 1 CPU, 256 MiB of memory and no durable library volume. The bounded Blender worker requires Linux CPU affinity/resource limits, private scratch, a persistent single-writer database and an authenticated route through the starter. The local Linux rehearsal meets those conditions for testing. The Spark web app and Firestore rules do not supply that worker or volume. A no-new-spend hosted trial needs the owner to identify an existing always-on Linux host and private persistent volume approved for scans, with a dev-only route, or keep hosted import disabled. Enabling private upload requires separate readiness and ownership verification on that host.
+diff --git a/chicago/4d/tools/places/private/dev-preview-config.mjs b/chicago/4d/tools/places/private/dev-preview-config.mjs
+new file mode 100644
+index 0000000000..074c7a4b2c
+--- /dev/null
++++ b/chicago/4d/tools/places/private/dev-preview-config.mjs
+@@ -0,0 +1,24 @@
++// Generate sign-in-config.js for a separate preview tree. The public build does not import this.
++import { readFileSync } from 'node:fs';
++import { pathToFileURL } from 'node:url';
++
++const project = 'chicago-places-dev-t4003';
++const app = '1:650369308307:web:0007d531c68c83120b9f66';
++const domains = ['dev.chicago.polecat.live', 'localhost', '127.0.0.1'];
++
++export function previewConfigSource(webApp) {
++  const { projectId, appId, authDomain, apiKey } = webApp;
++  if (projectId !== project || appId !== app || authDomain !== project + '.firebaseapp.com'
++      || typeof apiKey !== 'string' || !/^AIza[\w-]{35}$/.test(apiKey)) {
++    throw new Error('Supply the registered Places dev web app configuration.');
++  }
++  const config = { enabled: true, hosts: domains, providers: ['google', 'password'],
++    cloudFeatures: false, streamStarter: '', mail: { function: false }, preview: { function: '' },
++    sameSiteAuth: [], firebase: { projectId, appId, authDomain, apiKey } };
++  return 'const preview = ' + JSON.stringify(config) + ';\n'
++    + "export const SIGN_IN = preview.hosts.includes(globalThis.location?.hostname) ? preview"
++    + " : { enabled:false, hosts:[], firebase:{}, providers:[], cloudFeatures:false, streamStarter:'', mail:{function:false}, preview:{function:''}, sameSiteAuth:[] };\n";
++}
++if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
++  process.stdout.write(previewConfigSource(JSON.parse(readFileSync(0, 'utf8'))));
++}
+diff --git a/chicago/4d/tools/places/private/test-dev-rules.mjs b/chicago/4d/tools/places/private/test-dev-rules.mjs
+index 6afd5deec2..6f53220569 100644
+--- a/chicago/4d/tools/places/private/test-dev-rules.mjs
++++ b/chicago/4d/tools/places/private/test-dev-rules.mjs
+@@ -62,3 +62,23 @@ console.log('Dev rules publisher fixture checks passed for target, billing, read
+ 
+ assert.equal(await invitation({ projectId: 'chicago-61643', account: { get idToken() { assert.fail('shared account token requested'); } } }, true), 'setup');
+ assert.equal(await invitation({ projectId: '', account: null }, true), 'setup');
++
++// Only a staged dev or loopback build may use the isolated web app. In particular,
++// neither the public hostname nor a lookalike receives any Firebase configuration.
++const { previewConfigSource } = await import('./dev-preview-config.mjs');
++const firebase = { projectId:'chicago-places-dev-t4003', appId:'1:650369308307:web:0007d531c68c83120b9f66',
++  authDomain:'chicago-places-dev-t4003.firebaseapp.com', apiKey:'AIza' + '0'.repeat(35) };
++for (const property of ['projectId','appId','apiKey','authDomain'])
++  assert.throws(() => previewConfigSource({ ...firebase, [property]:'wrong' }));
++const source = previewConfigSource({ ...firebase, databaseURL:'unexpected' });
++for (const hostname of ['dev.chicago.polecat.live','localhost','127.0.0.1','chicago.polecat.live','dev.chicago.polecat.live.example']) {
++  globalThis.location = { hostname };
++  const { SIGN_IN } = await import('data:text/javascript,' + encodeURIComponent(source) + '#' + hostname);
++  const allowed = ['dev.chicago.polecat.live','localhost','127.0.0.1'].includes(hostname);
++  assert.equal(SIGN_IN.enabled, allowed);
++  assert.equal(SIGN_IN.firebase.projectId, allowed ? firebase.projectId : undefined);
++  assert.equal(SIGN_IN.firebase.databaseURL, undefined);
++  assert.equal(SIGN_IN.streamStarter, '');
++}
++delete globalThis.location;
++console.log('Isolated web app, exact preview hosts, disabled shared services and public host refusal pass.');
+diff --git a/chicago/4d/tools/places/private/test-fixture-routing.mjs b/chicago/4d/tools/places/private/test-fixture-routing.mjs
+new file mode 100644
+index 0000000000..fa08b9798f
+--- /dev/null
++++ b/chicago/4d/tools/places/private/test-fixture-routing.mjs
+@@ -0,0 +1,58 @@
++// Two fresh Firebase Auth emulators only. Never read a real account or accept a cloud URL.
++import assert from 'node:assert/strict';
++import { randomUUID } from 'node:crypto';
++
++const projects = ['demo-places-canonical', 'demo-places-isolated'];
++const hosts = process.argv.slice(2);
++if (hosts.length !== 2 || hosts[0] === hosts[1] || hosts.some(h => !/^127\.0\.0\.1:\d+$/.test(h)))
++  throw new Error('Supply two distinct loopback Firebase Auth emulator addresses.');
++
++async function call(i, action, body, admin = false) {
++  const base = 'http://' + hosts[i] + '/identitytoolkit.googleapis.com/v1/';
++  const path = (admin ? 'projects/' + projects[i] + '/' : '') + 'accounts:' + action;
++  const res = await fetch(base + path + '?key=fixture', { method:'POST', redirect:'error',
++    headers:{ 'Content-Type':'application/json', ...(admin ? { Authorization:'Bearer owner' } : {}) },
++    body:JSON.stringify(body) });
++  const result = await res.json();
++  if (!res.ok) throw new Error(action + ': ' + result.error?.message);
++  return result;
++}
++const run = randomUUID();
++const fixture = label => ({ sub: 'places-' + run + '-' + label, email: label + '-' + run + '@example.invalid', email_verified: true });
++async function login(i, identity) {
++  // The official emulator's simulated Google provider accepts a JSON credential.
++  const result = await call(i, 'signInWithIdp', { requestUri:'http://localhost',
++    postBody:new URLSearchParams({ providerId:'google.com', id_token:JSON.stringify(identity) }).toString(),
++    returnSecureToken:true });
++  const claims = JSON.parse(Buffer.from(result.idToken.split('.')[1], 'base64url'));
++  assert.equal(claims.aud, projects[i]); assert.equal(claims.iss, 'https://securetoken.google.com/' + projects[i]);
++  assert.equal(claims.sub, result.localId); assert.equal(claims.firebase.sign_in_provider, 'google.com');
++  return result.localId;
++}
++async function reserve(uid, identity) {
++  const provider = { providerId:'google.com', rawId:identity.sub };
++  const { users = [] } = await call(1,'lookup',{localId:[uid],email:[identity.email],federatedUserId:[provider]},true);
++  if (users.length) {
++    const same = users.length === 1 && users[0].localId === uid && users[0].email === identity.email
++      && users[0].providerUserInfo?.some(p => p.providerId === provider.providerId && p.rawId === provider.rawId);
++    if (!same) throw new Error('Identity conflict. Leave the existing account untouched.');
++    return;
++  }
++  const result = await call(1,'batchCreate',{users:[{localId:uid,email:identity.email,emailVerified:true,
++    providerUserInfo:[{...provider,email:identity.email}]}]},true);
++  assert.deepEqual(result.error ?? [], []);
++}
++
++const alice=fixture('a'), bob=fixture('b'), conflict=fixture('conflict');
++const uidA=await login(0,alice), uidB=await login(0,bob);
++assert.notEqual(uidA,uidB);
++await reserve(uidA,alice); await reserve(uidB,bob); await reserve(uidA,alice);
++assert.equal(await login(1,alice),uidA); assert.equal(await login(1,bob),uidB);
++assert.equal(await login(0,alice),uidA);
++await assert.rejects(reserve(uidB,alice),/Identity conflict/);
++await assert.rejects(reserve(uidA,{...alice,sub:conflict.sub}),/Identity conflict/);
++const canonical=await login(0,conflict), independent=await login(1,conflict);
++assert.notEqual(canonical,independent,'independent first sign-ins can allocate different UIDs');
++await assert.rejects(reserve(canonical,conflict),/Identity conflict/);
++assert.equal(await login(1,conflict),independent);
++console.log('Two emulator issuers, two preserved UIDs, returning provider identity, repeat enrollment, independent UID and collision refusals passed.');
+diff --git a/chicago/4d/tools/test_drag_look.mjs b/chicago/4d/tools/test_drag_look.mjs
+index 31ed6a9849..499f2c84c2 100644
+--- a/chicago/4d/tools/test_drag_look.mjs
++++ b/chicago/4d/tools/test_drag_look.mjs
+@@ -75,6 +75,14 @@ const release = () => win.fire('pointerup', { button: 0, buttons: 0, target: can
+   assert.equal(locks, 1, 'without it a click still takes the pointer lock');
+   press(100, 100); move(200, 100);
+   assert.equal(intent.yawDelta, 0, 'and a drag does nothing');
++  // Losing the active document may reject after the click handler has returned.
++  const requestLock = canvas.requestPointerLock;
++  canvas.requestPointerLock = () => Promise.reject(new DOMException('Document detached', 'WrongDocumentError'));
++  b.lock();
++  await new Promise(resolve => setImmediate(resolve));
++  canvas.requestPointerLock = requestLock;
++  b.lock();
++  assert.equal(locks, 2, 'a later click can still acquire the lock');
+   b.disable();
+ }
+ // The wiring: the town reads ?look=drag, its clicks pick, and the cloud machine asks for it.
