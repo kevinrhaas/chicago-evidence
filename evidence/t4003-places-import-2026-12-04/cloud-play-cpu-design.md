@@ -1,0 +1,39 @@
+# Reusing Cloud Play for a private Places CPU pilot
+
+Use the existing Cloud Play start/stop code and Google Cloud project as the basis for a dev-only CPU profile. The smallest pilot is one staff-started test window, one private Linux worker and two synthetic owners. The existing inspection found no Compute Engine VM in `chicago-stream` and no persistent volume or private CPU origin on the Cloud Run starter. A budget, quota or powered-off GPU session does not establish funded capacity for this worker. The only verified working CPU and durable-library combination so far is the local rehearsal. [Inventory](https://github.com/kevinrhaas/chicago-evidence/blob/f9db827b1d976c4afe637bb80c204265544566ef/evidence/t4003-places-import-2026-12-04/isolated-routing-live.md)
+
+## Reuse and additions
+
+| Existing component | Use in the pilot |
+| --- | --- |
+| Cloud Run starter in `chicago-stream`, Iowa (`us-central1`) | Reuse its source in a separate dev-only service configuration, using its metadata-token Compute API client, operation polling and generation-conditional ledger writes. Give the pilot its own identity, ledger namespace and capacity limit. |
+| Existing GCE and AWS GPU lifecycle | Keep both streaming profiles intact. The GCE path inserts graphical VMs with public NAT, disposable boot disks and deletion at expiry. The AWS Ohio fallback launches tagged GPU machines and terminates them. Neither supplies a private persistent library. The existing starter's GCE adapter needs fixed-instance start/stop methods for the pilot. |
+| Draft Places gateway and worker | Reuse the fixed upstream allowlist, owner-token forwarding, dedicated import entitlement, block checks, bounded preflight/conversion and SQLite owner isolation. Keep the original and reviewed models on the same private filesystem. The current gateway checks POST admission at the live worker. A stopped worker makes this route unavailable. |
+
+[Starter and admission](https://github.com/kevinrhaas/chicago/blob/4dcd3a4c2127919ec55c71e9b461e5c8fcfa1345/chicago/4d/tools/stream/starter/server.mjs) · [GCE adapter, ledger and machine profile](https://github.com/kevinrhaas/chicago/blob/4dcd3a4c2127919ec55c71e9b461e5c8fcfa1345/chicago/4d/tools/stream/starter/lib.mjs) · [Private gateway](https://github.com/kevinrhaas/chicago/blob/4dcd3a4c2127919ec55c71e9b461e5c8fcfa1345/chicago/4d/tools/stream/starter/places.mjs) · [AWS adapter](https://github.com/kevinrhaas/chicago/blob/4dcd3a4c2127919ec55c71e9b461e5c8fcfa1345/chicago/4d/tools/stream/starter/aws.mjs)
+
+Preconfigure one zonal `e2-standard-2` (2 vCPUs, 8 GiB) with a CPU-only image and private Google API access. Keep a separate retained data disk with automatic deletion disabled. Mount it as an encrypted, mode-0700 service directory with a single SQLite writer and exclusive lock. Use distinct instance names, labels, ledger objects and permissions so the streaming session sweep, DNS, public play URLs, spending counters and AWS fallback never operate on it. Online identity and entitlement checks must target only `chicago-places-dev-t4003`. The dev controller needs start, stop, inspect and poll access restricted to the pilot. Keep deployment and disk deletion privileges separate.
+
+Use Direct VPC egress from the dev gateway to a fixed internal address, without an external worker IP, paid connector, public proxy or NAT gateway. Authenticate the gateway at a private TLS proxy, forward the user's original Firebase token separately, forward only allowed operations to the loopback worker, and restrict ingress to the pilot gateway. Verify outbound access to required Google APIs without a general Internet route. In the first pilot a staff member explicitly opens a timed window. Waitlist screens, readiness polling, library reloads, unsupported files and unapproved direct requests never start compute. After startup, file selection requires an invited owner and a healthy worker. Conversion begins only after browser and server preflight pass. When stopped, show the offline state for private previews and saves. A later automatic wake-on-upload design would need independent gateway entitlement and bounded server-side file validation before reserving compute. [Direct VPC egress](https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc)
+
+## Estimated pilot cost
+
+US dollars at Iowa on-demand list rates. The example assumes 10 total VM-hours, a 730-hour month, two 20 GiB zonal standard persistent disks, one GiB of output to North America, and up to two GiB of private in-region traffic. It assumes no unused free allowances, credits or discounts.
+
+| Item | Estimated charge |
+| --- | ---: |
+| 10 hours × $0.06701142 for Linux `e2-standard-2` | $0.67 |
+| 40 GiB × 730 hours × $0.000054795 for boot and data | $1.60 |
+| 1 GiB of browser egress at $0.12/GiB | $0.12 |
+| Up to 2 GiB of private transfer at $0–$0.01/GiB depending on path | $0.00–$0.02 |
+| **Compute, disk and transfer subtotal** | **$2.39–$2.41** |
+
+The VM and disk portion is $2.27. Storage costs about $1.60 per 730 hours even when the VM stays stopped. If the dev gateway accrues 30 minutes of billable 1-vCPU/256-MiB request time, allow approximately another $0.05. Requests, image storage/build, logs and optional backups depend on use and retention. Price and verify those before a spending decision. The endpoint's actual region and recipients determine transfer charges. GCP's free Compute Engine size is e2-micro, below the worker's memory requirement. No existing credit, commitment, available disk or budget allocation has been verified for this profile. [VM rates](https://cloud.google.com/products/compute/pricing/general-purpose?hl=en) · [Disk rates](https://cloud.google.com/compute/disks-image-pricing) · [Network rates](https://cloud.google.com/vpc/network-pricing) · [Cloud Run rates](https://cloud.google.com/run/pricing) · [Google free tier](https://docs.cloud.google.com/free/docs/free-cloud-features)
+
+## Controls and remaining proof
+
+Reserve the whole session atomically before each start. Use a fixed maximum of 10 VM-hours per trial, one VM, one writer, a five-minute idle stop and a provider-enforced 30-minute `maxRunDuration` with termination action `STOP`. The provider duration resets on restart, so every restart must reserve another window and reconcile orphaned or repeated requests. Keep a disabled-by-default staff kill switch, log actual start/stop operations, and fail closed on uncertainty. Enforce per-owner upload and library caps, limit bytes returned by the gateway, and set a fixed trial end date. Budget alerts can lag. Stopping compute does not stop retained-disk costs. Agree on the disk/backup retention period and who may approve deletion before provisioning. [GCE runtime limits](https://docs.cloud.google.com/compute/docs/instances/limit-vm-runtime)
+
+Cloud Run Jobs are a later option if immutable models move to a private object store and transactional owner/revision state moves to a separate database. Cloud Storage FUSE lacks the locking needed by this SQLite/flock design. A job also needs a distinct owner-authorized preview and download service. That is a storage migration, with new authorization, cancellation and atomicity tests, and offers little advantage for this first pilot. [Cloud Run volume limitations](https://docs.cloud.google.com/run/docs/configuring/jobs/cloud-storage-volume-mounts)
+
+The next decision is whether to authorize a synthetic-only pilot within a specified spend and retention window after project/IAM, current quotes and unused resources are verified. Hosted proof still requires private routing, denial before admission/job creation, two real dev fixture owners, bounded maximum-size conversion, cancellation, power-off/restart, backup restore and correct spend cutoffs. This was a source and pricing review. No cloud account was changed, resource allocated, endpoint exposed or scan transferred.
