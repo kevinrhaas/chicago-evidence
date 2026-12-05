@@ -1,0 +1,9 @@
+# Option A and the local isolated Firestore check
+
+Kevin selected [option A](https://github.com/kevinrhaas/chicago-tickets/commit/90911ab1bbeaef8b93d1378c316135bfbdc778fc). The [application patch](isolated-rules-3b4040838598.patch) applies to dev `249f9a70e17c12344099923a53eb36daa903b49e`; tree `ceb7c355cdad2823c496f6b1250aa952c366a3ac`. The original production rules source, publisher and deployment workflow match that dev commit byte for byte.
+
+The Places rules are assembled separately for development. The dev rules tool rejects the shared project ID or number, a mismatched Firebase identity, a billed project, an unexpected database and an unreviewed collection removal. A read-only run issues no rule mutation. Fixture API tests exercised apply, readback, repeat and a concurrent rules change. The launcher suppresses waitlist writes against the shared project and its existing year-entry schema stays valid. A public Place on the shared project can refresh the person's profile without emitting an attributed row.
+
+The final locally published site ran through its entry points on desktop Chromium and emulated touch. Both runs rejected incomplete files with zero upload requests, completed two fixture-owner imports through the private CPU worker, retained five original textures and checked owner isolation. The dedicated Firestore emulator passed 64 rights checks. New and returning accounts, repeat entry, historical year, all nine Visitors filter combinations, person detail and both exports passed. These were fixture writes to the local emulator.
+
+[Draft #2691](https://github.com/kevinrhaas/chicago/pull/2691) remains held on its earlier source head. Hosted project creation, dev authentication, live rules readback, the dev-only route and ownership/console verification on that target are still outstanding. The connected session listed a managed Linux computer and no Mac or Firebase identity. Production rules, billing and hosted imports were untouched.
