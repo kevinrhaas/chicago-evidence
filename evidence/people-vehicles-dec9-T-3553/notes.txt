@@ -1,0 +1,104 @@
+T-3553 Dec 9 notes: before/after QA stills for PR kevinrhaas/chicago#2800 (branch claude/project-thread-1dsl0w)
+Rendered 2026-12-09 on this Mac's GPU (ANGLE Metal, Apple M5 Max): headless Chromium, 1280x800 at 1x, no SwiftShader.
+  before = origin/dev 7362f175535f1ac7383cf11a1233e97fe3f03889
+  after  = origin/claude/project-thread-1dsl0w 81e8be2f7174dad5eab34c4e18e03cc5eca95677
+Each tree was served from its own chicago/4d source tree and booted fresh at /renderers/web/index.html?year=1871.
+One browser at a time. The before run finished before the after run started. Nothing was committed or pushed.
+
+HOW IT WAS DRIVEN (tools/ in this folder)
+- tools/drive.mjs boots the tree and opens a small local control port. tools/run-all.sh runs all five shots the
+  same way on each tree. The per-shot page code is in tools/*.js.
+- The animation loop is off. The page clock is virtual: performance.now advances only when the harness steps it,
+  50 ms a frame. So both trees see the same timing (same car, same stand second, same schooner speed). The town
+  is stepped without drawing, and each frame is drawn once at the shot. Bodies and cars load over real time, so
+  the harness waits in real time with the clock held.
+- Date: 1871-07-12, a Wednesday. Times are given per shot.
+- Two harness-only changes, the same in both trees: the "Click to look around" pointer-lock hint (#look-tag) is
+  hidden; and the sky's cloud picture is re-marched before each frame. Without the second, the held clock left
+  the sky black after a few cuts; I cleared it with world.clouds.invalidate() and updateClouds(camera, 0).
+- The full logs and every frame are in scratch/run-before and scratch/run-after (s1/log.txt has the crew-change
+  readings every 2 s).
+- compare-<n>-*.jpg puts each pair side by side: before on the top row, after on the bottom row.
+
+1. HORSE CAR CREW CHANGE, ABOARD (1-crew-change-tNNN-before/after.jpg, compare-1-crew-change.jpg)
+   Line: State St. – Southern Limits, car state_street_south:6, coming into its 22nd St end (875.42, -3782.82)
+   at 15:00. I boarded it about 25 m out, from beside its back (south) platform. The car's front is its -z end,
+   so the visitor stands on the +z platform. Frames are taken t seconds into the 158 s stand: t024, t048, t078,
+   t124. The camera is the visitor's own eye, aimed in the car's frame at (0.3, 1.2, 1.4): the end door and the
+   platform beside it.
+   Readings (car frame, m; x across, z along; the end walls are at |z| = 2.44; the door is 0.62 wide):
+     before: rider's eye at x -0.35 on the +z platform until t=78. Then the eye jumps to (+0.35, -2.94), the
+             other platform, turned half round. The conductor stands IN the eye (horizontal distance 0.00 m)
+             from t=24 to 32, and again on the new platform from t=124 to 132. At t=78 the driver and conductor
+             are 0.04 m apart, one body in the middle of the car. The conductor crosses each end wall at
+             x = -0.29 or +0.29: his middle is at the door's edge, so half his body goes through the wall.
+     after:  the rider stays at (-0.55, +2.94) for the whole stand. Nearest crewman to the eye: 0.70 m (driver),
+             0.73 m (conductor). The closest the two men come is 0.54 m apart, passing each other in the middle.
+             Both cross the end walls at x = 0.00 ± 0.07, through the door.
+   t024: before is inside the conductor's head. After, the platform is clear and he stands to the side.
+   t048: both trees show the conductor at the door. Before, he is off-centre into the frame; after, he is
+         through the door.
+   t078: before, the view has jumped to the far platform's end wall. After, the view is unchanged.
+   t124: before, the conductor's hat fills the bottom of the eye. After, the driver stands beside the visitor at
+         his new place.
+   The car has no interior, so a crewman is visible only once he is out of a door.
+
+2. HORSE CAR END FROM OUTSIDE (2-car-end-before/after.jpg, 2-car-end-zoom-*.jpg, compare-2-car-end.jpg)
+   The next south car standing at the 22nd St end, about 20 s into its stand at 15:00. The eye is on the
+   State/22nd corner walk at (879, -3773), 1.65 m up, looking at the car's north end at (875.42, -3779.4),
+   2.6 m up, 7.3 m away. In the zoom: before, the car end stops at the eaves, and the space up to the clerestory
+   roof is open. After, the end is panelled up to the clerestory roof.
+   Didn't work: in both runs the team's bodies had not loaded when the frame was taken. Only the harness rings
+   and reins show where the horses stand. That is a loading-time artifact of the held clock: with a few more
+   real seconds, the horses drew in my trial frames. The car end is not affected.
+
+3. DECK HANDS ON A MOVING SCHOONER (3-deck-hands-f0/f1/f2-before/after.jpg, 3-deck-hands-helm-view-*.jpg,
+   compare-3-deck-hands.jpg)
+   I used the three-masted schooner v1871_main_stem_039, moored on the South Water St quay between Clark and
+   Dearborn (730, 36), at 15:30. The brief asked for one near Fifth Avenue. The schooner nearest Fifth Avenue
+   (v1871_main_stem_034, at 428, 33) had 0 or 1 hands on deck at 13:30-16:30. This one had three hands out,
+   two of them on deck when her helm was taken.
+   I took her helm (pilot.take), went ahead (W), and shot when she reached 1.7 m/s. f0, f1 and f2 are 0.2 s
+   apart, on her deck 3.5 m aft of the two carried hands and 1.5 m up, looking at them. The helm-view file is
+   the visitor's own eye at her wheel. From there the hands are small and the mainsail mostly hides them.
+   Readings, over all six frames (helm and deck), height above each man's deck spot:
+     before: feet 0.07 m. Hips 0.20 to 0.94 m (hh_..._scandinavian_06_1) and 0.54 to 0.84 m (_06_3): the
+             gait walks them in place, stooping, lunging and bobbing every frame.
+     after:  feet 0.07 m. Hips 0.954 m and 0.905 m in every frame (±0.001 m): they stand still on her deck.
+   Both: the root is exactly on the deck spot (0.000 m off), and a ray cast onto the hull's own mesh meets the
+   deck at the plan's height. Nobody is in the deck.
+
+4. CHILDREN AT MARBLES (4-marbles-before/after.jpg, 4-marbles-wide-*.jpg, compare-4-marbles.jpg)
+   Household hh_1871_south_wabash_036, on the plank walk near Clark and Harrison, at 16:00. Three of its children
+   were at `play`. The camera is fixed and the same in both trees: 3 m west of the after's ring centre
+   (603.93, -1330.99), eye 1.6 m up. The wide frame is 7 m out.
+     before: three children crouched apart along the walk, 4.7 m, 1.2 m and 5.8 m from their centroid, facing
+             269°, 340° and 358° (all roughly one way down the walk), each over their own marbles. Hips 0.20 to
+             0.26 m. The 3 m frame shows two of them.
+     after:  three children kneeling round one chalk ring, 0.41 to 0.65 m from its middle and turned in to it
+             (315°, 135°, 45°), with one game drawn between them. Hips 0.18 to 0.27 m; heads 0.48 to 0.61 m.
+
+5. NEARBY / INTERACT (5-nearby-list, 5-nearby-press1, 5-nearby-press1-again; compare-5-nearby.jpg)
+   Lake St between Wabash and Michigan, 9:15 AM. The nearest townsperson was Jane Mahar
+   (hh_1871_lake_street_016_2), scrubbing outside 31 Lake Street. I stood 7.0 m east of her, facing her, and
+   pressed R, then 1, waited 4 s and took the screenshot. Then I pressed 1 again, waited 4 s, and took another.
+     before: R lists her first ("In front of you"). Pressing 1 opens the Navigator's People LIST (Households
+             1207 / People 4709), not her card. A second 1 lands on the Navigator's Home. No card opens.
+     after:  R lists her with a › (her row has a page). Pressing 1 opens her page: Examine, Greet, Tell me a
+             story, Ask a question, Outdoor tasks, Chat together, Go inside, Go home. At 7 m, Greet and Ask now
+             answer. Pressing 1 again (Examine) opens HER OWN person card: Jane Mahar, wife, about 27, born
+             England, keeping house, her story.
+   So in after, the card is two presses away (1 for her page, then 1 for Examine). In before, that path ends on
+   the People list.
+
+PAGE ERRORS: none in either run (errors.json is empty in both).
+
+OTHER THINGS I SAW (not part of this PR's checks)
+- The HUD's date reads "1871 · 10.08" in every frame, although the sun and every layer were on 1871-07-12. It
+  seems to show the scene's default day, not the date the harness set through world.setSun.
+- In an early exploration frame on the after tree, a third figure stood chest-deep in the schooner's deck near
+  the two carried hands. It was not one of the carried hands, and no human root was within 6 m. It did not
+  appear in either final run, so I could not pin it down.
+
+Worktrees: before/ and after/ were removed with git worktree remove at the end. The clone they came from,
+/Users/khaas/Chicago4D/stream-deploy, is untouched apart from the fetch.
