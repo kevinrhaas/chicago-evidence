@@ -1,0 +1,1235 @@
+{
+  "schema": "interior-critic-scores/1",
+  "building": "context1871_core_0108_006_n_r03",
+  "year": 1871,
+  "plan_digest": "892e9ed2d9319e42afd539e195a7cb60ba9bf301ae5833f1d31503de3c65497d",
+  "furnished": false,
+  "viewport": "mobile",
+  "protocol": {
+    "pass_mean": 8,
+    "axis_floor": 7,
+    "fix_below": 8,
+    "max_iterations": 4
+  },
+  "axes": [
+    {
+      "id": "lighting_shadow",
+      "label": "lighting & shadow",
+      "indoors": "daylight through the windows and the street door falling off into the depth of the room; gas or oil light where it burns; shadows under ceilings, in corners and behind partitions dark but not black"
+    },
+    {
+      "id": "material_realism",
+      "label": "material realism",
+      "indoors": "boards, plaster, paper, grained wood, brick and glass each answering light as that material does: worn boards, matt plaster, glass that reflects and lets through"
+    },
+    {
+      "id": "texture_detail_tiling",
+      "label": "texture detail & tiling",
+      "indoors": "board widths, plaster and paper grain at a walking distance; no repeat visible down a long wall or floor"
+    },
+    {
+      "id": "geometric_detail_silhouette",
+      "label": "geometric detail & silhouette",
+      "indoors": "wall thickness at doors and windows, skirting, cornice, joists, stair strings and treads; openings cut clean"
+    },
+    {
+      "id": "atmosphere",
+      "label": "atmosphere",
+      "indoors": "the air of the room: depth falling off toward the back of a deep shop, dust in the window light, the street seen bright through the glass"
+    },
+    {
+      "id": "post_processing",
+      "label": "post-processing",
+      "indoors": "exposure that holds the room and the window at once without blowing the glass to white or the back of the room to black; no banding, no aliasing on edges"
+    },
+    {
+      "id": "composition",
+      "label": "composition",
+      "indoors": "what the fixed view reads as: a room a visitor would stand in, the way on through doors and up stairs legible"
+    },
+    {
+      "id": "historical_accuracy",
+      "label": "historical accuracy",
+      "indoors": "the room as the plan and its sources say an 1871 room of its kind was: its plan, finishes and light against the reference set, and nothing the anachronism gate keeps out"
+    }
+  ],
+  "harness": "tools/smoke_interiors_1871.mjs",
+  "critic": "independent-critic-1",
+  "authors": [
+    "interiors-thread"
+  ],
+  "iteration": 1,
+  "anchors": [
+    {
+      "id": "sales_from_door",
+      "label": "The sales room from just inside the street door, looking down its length to the back store",
+      "pose": {
+        "local_e": 764.559,
+        "local_n": -99.939,
+        "yaw_deg": 359.29,
+        "pitch_deg": 0,
+        "eye_m_above_base": 1.6,
+        "base_m": 3.2
+      },
+      "readings": {
+        "room": "g_sales",
+        "kind": "sales_room",
+        "level": 0,
+        "floor_m": 0,
+        "room_m2": 135.82,
+        "ceiling": {
+          "form": "flat",
+          "height_m": 4.286
+        },
+        "nearest_wall_m": 1.26,
+        "sight": {
+          "depth_m": 15.72,
+          "rooms": [
+            "g_sales"
+          ],
+          "ends": "wall"
+        },
+        "windows": {
+          "count": 4,
+          "glass_m2": 15.71
+        },
+        "lamps": 4,
+        "lamp_kinds": [
+          "gas_pendant"
+        ],
+        "furnished_slots": 0
+      },
+      "references": [
+        "leslies_1866_crosby_auditorium",
+        "cummings_miller_1865_interior_details"
+      ],
+      "frame": {
+        "png": "frames/mobile/sales_from_door.png",
+        "sha256": "d540fda8f7ff7078ace362529c583aeadb5e5684a9e960606ef45d0677ce2e23"
+      },
+      "scores": {
+        "lighting_shadow": {
+          "score": 4,
+          "justification": "The back wall 15 m away is lit as brightly as the floor at the door; there is no fall-off from the shop-front glass behind the camera and the corners and the ceiling over the counters carry no shadow.",
+          "fix": "Add a depth-dependent daylight term from the front glazing (or bake a light map) so illuminance drops by at least 2-3 stops toward the back wall, and darken the ceiling/wall corners with ambient occlusion."
+        },
+        "material_realism": {
+          "score": 5,
+          "justification": "The pine floor reads as wood with knots, but the plaster walls and ceiling are one flat lavender-white with no matt grain, and the counters are evenly grained boxes with no wear at their edges.",
+          "fix": "Give the plaster a warm, slightly uneven off-white albedo with a faint roughness/normal map, and add darker wear and a varnish sheen to the counter tops and the floor along the walk line."
+        },
+        "texture_detail_tiling": {
+          "score": 5,
+          "justification": "Board widths are plausible, but the same knot clusters repeat row after row down the 15 m floor, and a darker rectangular floor patch sits in the foreground at the door.",
+          "fix": "Break the floor tiling with per-board random UV offset/tint and remove or blend the dark rectangular patch at the threshold."
+        },
+        "geometric_detail_silhouette": {
+          "score": 4,
+          "justification": "Walls meet the ceiling with no cornice, the doors at the back are cut into paper-thin walls with no visible reveal, the counters are plain boxes, and each gas pendant is a grey ball on a wire.",
+          "fix": "Model a plaster cornice, give the back-wall door openings a 0.3 m reveal with architrave depth, model the counters with plinth, top overhang and panelled fronts, and replace the ball with a gas pendant (stem, arms, glass globes)."
+        },
+        "atmosphere": {
+          "score": 4,
+          "justification": "The 16 m room has no aerial depth: the back store doors are as crisp and bright as the floor at the door, and there is no dust or haze in the air.",
+          "fix": "Add a light distance haze and a slight warm-to-cool falloff toward the back, and dust motes or a soft volumetric shaft from the front glass."
+        },
+        "post_processing": {
+          "score": 5,
+          "justification": "Nothing clips, but the frame is flat and mid-grey with little contrast, a stray thin white horizontal line floats across the back wall, and the ceiling is one featureless gradient.",
+          "fix": "Remove the stray line artefact on the back wall (z-fighting/edge geometry), and apply a filmic tone curve so the room has real blacks under the counters and highlights near the glass."
+        },
+        "composition": {
+          "score": 6,
+          "justification": "It reads as a long shop seen from the door with the two doors to the back store legible, but the top 40% of the phone frame is empty ceiling.",
+          "fix": "Pitch the view down about 5-8 degrees or lower the horizon so the counters, shelving and back doors fill the frame instead of the ceiling."
+        },
+        "historical_accuracy": {
+          "score": 4,
+          "justification": "Long counters and a stove are right for a dry-goods sales room, but the walls lack the floor-to-ceiling shelving a Lake Street store of 1871 lined them with, there is no cornice, and the 'gas pendants' are not period fittings.",
+          "fix": "Line both side walls with shelving to the ceiling behind the counters (Cummings & Miller interior plates), add a plaster cornice, and use a two- or three-light gasolier pattern of the 1860s."
+        }
+      }
+    },
+    {
+      "id": "sales_to_front",
+      "label": "The sales room from its middle, looking back at the shop front's glass",
+      "pose": {
+        "local_e": 762.375,
+        "local_n": -85.165,
+        "yaw_deg": 179.29,
+        "pitch_deg": 0,
+        "eye_m_above_base": 1.6,
+        "base_m": 3.2
+      },
+      "readings": {
+        "room": "g_sales",
+        "kind": "sales_room",
+        "level": 0,
+        "floor_m": 0,
+        "room_m2": 135.82,
+        "ceiling": {
+          "form": "flat",
+          "height_m": 4.286
+        },
+        "nearest_wall_m": 0.92,
+        "sight": {
+          "depth_m": 16.05,
+          "rooms": [
+            "g_sales"
+          ],
+          "ends": "window"
+        },
+        "windows": {
+          "count": 4,
+          "glass_m2": 15.71
+        },
+        "lamps": 4,
+        "lamp_kinds": [
+          "gas_pendant"
+        ],
+        "furnished_slots": 0
+      },
+      "references": [
+        "leslies_1866_crosby_auditorium",
+        "cummings_miller_1865_interior_details"
+      ],
+      "frame": {
+        "png": "frames/mobile/sales_to_front.png",
+        "sha256": "afa35d15ad88d9eb71f50c38201872051985a4a506e604887246582f8d1e428f"
+      },
+      "scores": {
+        "lighting_shadow": {
+          "score": 5,
+          "justification": "A warm patch of daylight falls on the right wall and floor near the front, which is right, but the room between is evenly lit and shadows under the counters are only faint contact smudges.",
+          "fix": "Strengthen the daylight from the shop front so the front third is clearly brighter than the middle, with sharper sun patches and darker shadow under the counters and shelving."
+        },
+        "material_realism": {
+          "score": 5,
+          "justification": "The floor reads as pine, but the shop-front glass neither reflects nor tints, and the plaster is flat colour with no grain.",
+          "fix": "Give the glazing a Fresnel reflection of the room and a slight green tint, and give the plaster a matt micro-texture."
+        },
+        "texture_detail_tiling": {
+          "score": 5,
+          "justification": "The floor's knot pattern repeats clearly in the foreground rows, and the counters use one stretched grain.",
+          "fix": "Randomise floor board offsets/tint per board and scale the counter grain to real board widths."
+        },
+        "geometric_detail_silhouette": {
+          "score": 5,
+          "justification": "The shop front is four tall windows and a door, but the glazing bars are thin flat frames with no sill, stall-riser or transom, and the door leaf is a flat slab with no panels.",
+          "fix": "Model a stall-riser under the glass, a transom over the door, cast-iron or wood pilasters between the bays, and a panelled door leaf with a glazed upper half."
+        },
+        "atmosphere": {
+          "score": 5,
+          "justification": "The street is visible through the glass with a wagon and buildings opposite, which is good, but it is pale grey rather than bright against the room.",
+          "fix": "Raise the exterior's exposure relative to the interior by 1-2 stops so the street reads as bright daylight through the glass."
+        },
+        "post_processing": {
+          "score": 6,
+          "justification": "No large clipping (about 0.2% at the open door), but the window wall is low-contrast and the grey block cut by the right edge has a hard aliased outline.",
+          "fix": "Add anti-aliasing (MSAA/FXAA) and a filmic curve so the glass is bright and the interior holds mid-tones."
+        },
+        "composition": {
+          "score": 6,
+          "justification": "The view reads as the shop seen from inside toward its front, but the top 40% is ceiling and an unidentified grey block intrudes at the lower right.",
+          "fix": "Lower the horizon or pitch slightly down, and move or remove the grey block from the right foreground."
+        },
+        "historical_accuracy": {
+          "score": 5,
+          "justification": "A wide glazed shop front and a horse-drawn wagon outside are right for 1871 Lake Street, but the front lacks stall-risers and pilasters and the walls lack the shelving of a period store.",
+          "fix": "Detail the shop front after the Cummings & Miller street-front plates (pilasters, stall-riser, transom) and line the side walls with shelving to the ceiling."
+        }
+      }
+    },
+    {
+      "id": "back_store",
+      "label": "The back store, looking at the loading door and its window, under the joists",
+      "pose": {
+        "local_e": 763.06,
+        "local_n": -75.856,
+        "yaw_deg": 339.29,
+        "pitch_deg": 0,
+        "eye_m_above_base": 1.6,
+        "base_m": 3.2
+      },
+      "readings": {
+        "room": "g_back_store",
+        "kind": "back_store",
+        "level": 0,
+        "floor_m": 0,
+        "room_m2": 88.28,
+        "ceiling": {
+          "form": "open_joists",
+          "height_m": 4.286
+        },
+        "nearest_wall_m": 1.2,
+        "sight": {
+          "depth_m": 4.63,
+          "rooms": [
+            "g_back_store"
+          ],
+          "ends": "closed_door"
+        },
+        "windows": {
+          "count": 2,
+          "glass_m2": 4.3
+        },
+        "lamps": 2,
+        "lamp_kinds": [
+          "oil_lamp_bracket"
+        ],
+        "furnished_slots": 0
+      },
+      "references": [
+        "cummings_miller_1865_interior_details",
+        "woodward_1869_working_details"
+      ],
+      "frame": {
+        "png": "frames/mobile/back_store.png",
+        "sha256": "6cab2df4f2b841ab2aef25c7a49aec96c68432a71769c6285e2d80f87703449a"
+      },
+      "scores": {
+        "lighting_shadow": {
+          "score": 4,
+          "justification": "The room is lit by a flat ambient term; the tall window throws no light on the floor or reveal and the joists cast no shadow on one another.",
+          "fix": "Cast daylight from the window into the room (a pool on the floor, lit reveal) and give the open joists self-shadowing/ambient occlusion between them."
+        },
+        "material_realism": {
+          "score": 4,
+          "justification": "The joists and floor read as wood, but the window surround is a flat board texture pasted on the plaster and the door is a flat stained slab.",
+          "fix": "Model the window architrave with a moulded profile and make the door a ledged-and-braced or panelled door with visible hardware."
+        },
+        "texture_detail_tiling": {
+          "score": 5,
+          "justification": "Board widths are plausible, but the floor shows two differently toned tiles meeting at a visible seam in the middle.",
+          "fix": "Use a single continuous floor material or blend the tile seam with per-board variation."
+        },
+        "geometric_detail_silhouette": {
+          "score": 3,
+          "justification": "Bright white light-leak lines run along every wall-floor and skirting junction with stair-stepped aliasing, the window has no reveal, and the door is not set in the wall's thickness.",
+          "fix": "Close the gaps between wall, skirting and floor meshes (overlap them or extend the walls below the floor) and give the window and door a modelled reveal in a 0.4 m stone wall."
+        },
+        "atmosphere": {
+          "score": 4,
+          "justification": "The view out of the window shows a building, but the room has no sense of storage dust or dimness that a back store would have.",
+          "fix": "Darken the back store relative to the sales room and add a soft haze in the window light."
+        },
+        "post_processing": {
+          "score": 3,
+          "justification": "The white seam artefacts along the floor line are the brightest thing in the frame and are heavily aliased.",
+          "fix": "Fix the seam geometry and enable anti-aliasing; re-render to confirm no bright lines at junctions."
+        },
+        "composition": {
+          "score": 5,
+          "justification": "Door and window are legible, but the frame shows a bare corner of an empty room rather than a loading area and the joists dominate the top.",
+          "fix": "Frame toward the loading door so it is the clear subject, and show some floor depth of the 88 m2 store."
+        },
+        "historical_accuracy": {
+          "score": 3,
+          "justification": "A narrow round-headed lancet window with a board surround and an ordinary single door are not the wide loading door with iron shutters a Lake Street back store of 1871 had.",
+          "fix": "Replace the loading door with a wide double door (or hoist door) with strap hinges and iron shutters, and give the window a plain segmental head with a stone sill per Woodward 1869 working details."
+        }
+      }
+    },
+    {
+      "id": "stair_hall_first",
+      "label": "The first-floor stair hall, looking toward the front past the flight up",
+      "pose": {
+        "local_e": 767.015,
+        "local_n": -84.307,
+        "yaw_deg": 179.29,
+        "pitch_deg": 0,
+        "eye_m_above_base": 6.186,
+        "base_m": 3.2
+      },
+      "readings": {
+        "room": "f1_hall",
+        "kind": "stair_hall",
+        "level": 1,
+        "floor_m": 4.586,
+        "room_m2": 39.47,
+        "ceiling": {
+          "form": "flat",
+          "height_m": 3.591
+        },
+        "nearest_wall_m": 0.51,
+        "sight": {
+          "depth_m": 12.61,
+          "rooms": [
+            "f1_hall"
+          ],
+          "ends": "closed_door"
+        },
+        "windows": {
+          "count": 0,
+          "glass_m2": 0
+        },
+        "lamps": 2,
+        "lamp_kinds": [
+          "gas_bracket"
+        ],
+        "furnished_slots": 0
+      },
+      "references": [
+        "woodward_1869_working_details",
+        "bicknell_1872_interior_details"
+      ],
+      "frame": {
+        "png": "frames/mobile/stair_hall_first.png",
+        "sha256": "ac83ba3bd7cf621a04fb209ff098d26633c53a8c372c7b035cfac8defd7bddc1"
+      },
+      "scores": {
+        "lighting_shadow": {
+          "score": 4,
+          "justification": "The corridor is evenly lit with no windows, yet a lighter band runs down the middle of the floor and the walls have no lamp pools around the gas brackets.",
+          "fix": "Remove the stray light band and light the hall from its two gas brackets with visible pools on the walls and darker ends."
+        },
+        "material_realism": {
+          "score": 5,
+          "justification": "The floor reads as pine and the door casings as stained wood, but the walls and ceiling are flat white with no plaster quality.",
+          "fix": "Give the plaster a matt, slightly uneven texture and warm the wall colour."
+        },
+        "texture_detail_tiling": {
+          "score": 5,
+          "justification": "Board widths read correctly but the floor tiles repeat and a lighter strip of different tone runs down the centre.",
+          "fix": "Unify the floor material and randomise per-board tint."
+        },
+        "geometric_detail_silhouette": {
+          "score": 3,
+          "justification": "The 'flight up' is a solid slanted slab with no treads, risers, string, balusters, handrail or newel, and the gas brackets are plain grey spheres on a white stub.",
+          "fix": "Model the stair with treads, risers, a moulded string, turned balusters, a handrail and a newel post (Woodward 1869 stair plates), and replace the spheres with gas bracket arms and glass shades."
+        },
+        "atmosphere": {
+          "score": 4,
+          "justification": "The far door is visible but the hall has no depth fall-off; it is as bright at its far end as at the camera.",
+          "fix": "Let the far end of the hall fall into shadow away from the brackets and add a slight haze."
+        },
+        "post_processing": {
+          "score": 5,
+          "justification": "No clipping, but contrast is low and the lighter band on the ceiling and floor reads as a render artefact.",
+          "fix": "Remove the band artefact and apply a filmic tone curve."
+        },
+        "composition": {
+          "score": 5,
+          "justification": "The corridor is legible and the way on to the far door reads, but the stair, the subject of the anchor, is not recognisable as a stair.",
+          "fix": "Frame so treads and handrail of the flight up are visible, e.g. turn 10-15 degrees toward the stair."
+        },
+        "historical_accuracy": {
+          "score": 3,
+          "justification": "A stair hall of 1871 would show a moulded handrail, balusters and newel; here the stair is an unarticulated slab and the lamps are modern-looking globes.",
+          "fix": "Model a period stair and gas brackets after Woodward 1869 and Bicknell 1872 interior plates."
+        }
+      }
+    },
+    {
+      "id": "office_front",
+      "label": "The first-floor front office, looking at its five windows over Lake Street",
+      "pose": {
+        "local_e": 764.539,
+        "local_n": -98.339,
+        "yaw_deg": 179.29,
+        "pitch_deg": 0,
+        "eye_m_above_base": 6.186,
+        "base_m": 3.2
+      },
+      "readings": {
+        "room": "f1_front",
+        "kind": "office",
+        "level": 1,
+        "floor_m": 4.586,
+        "room_m2": 33.95,
+        "ceiling": {
+          "form": "flat",
+          "height_m": 3.591
+        },
+        "nearest_wall_m": 1.39,
+        "sight": {
+          "depth_m": 2.86,
+          "rooms": [
+            "f1_front"
+          ],
+          "ends": "window"
+        },
+        "windows": {
+          "count": 5,
+          "glass_m2": 7.49
+        },
+        "lamps": 1,
+        "lamp_kinds": [
+          "gas_pendant"
+        ],
+        "furnished_slots": 0
+      },
+      "references": [
+        "bicknell_1872_interior_details",
+        "beecher_stowe_1869_household"
+      ],
+      "frame": {
+        "png": "frames/mobile/office_front.png",
+        "sha256": "165f2f80faf0f6903163a6703c08d8837f3db68cbbc9f3558c8d9357c6b61743"
+      },
+      "scores": {
+        "lighting_shadow": {
+          "score": 5,
+          "justification": "Two sun patches fall on the floor from the windows, which is right, but they are near-white with hard edges and the wall around the windows is evenly lit with no glare or shadow under the blinds.",
+          "fix": "Lower the sun patches' intensity to sit 1.5-2 stops above the floor, soften their edges, and darken the window wall relative to the light from its glass."
+        },
+        "material_realism": {
+          "score": 5,
+          "justification": "The roller blinds read as linen and the casings as dark grained wood, but the plaster is one flat taupe and the window glass has no reflection.",
+          "fix": "Add a matt plaster texture and a faint reflection on the glazing."
+        },
+        "texture_detail_tiling": {
+          "score": 5,
+          "justification": "Floor boards are plausible but the knot pattern repeats across rows in the foreground.",
+          "fix": "Randomise floor board offsets/tint per board."
+        },
+        "geometric_detail_silhouette": {
+          "score": 5,
+          "justification": "The casings have a sill and apron, but the windows show no reveal depth in the 0.4 m wall and there is no cornice at the ceiling line.",
+          "fix": "Model the window reveals with splayed jambs in a thick wall and add a plaster cornice."
+        },
+        "atmosphere": {
+          "score": 4,
+          "justification": "The street outside is pale and low-contrast and the room has no sense of light coming through the blinds.",
+          "fix": "Brighten the exterior through the glass and add a soft glow through the blind fabric."
+        },
+        "post_processing": {
+          "score": 4,
+          "justification": "The sun patches are near-clipped white with jagged edges and the top fifth is blank ceiling.",
+          "fix": "Clamp the sun patches below white, anti-alias their edges, and tone-map the frame."
+        },
+        "composition": {
+          "score": 4,
+          "justification": "Only one of the five windows is fully in frame and the rest of the frame is empty ceiling and floor, so it does not read as an office.",
+          "fix": "Move the camera back toward the rear wall of the office or widen the field of view so at least three windows and some of the side walls are visible."
+        },
+        "historical_accuracy": {
+          "score": 5,
+          "justification": "Holland roller blinds and stained casings are plausible for an 1871 office, but there is no cornice, no gas pendant in view, and no wainscot or skirting detail of the period.",
+          "fix": "Add a plaster cornice, show the gas pendant, and use a moulded skirting from the Bicknell 1872 interior plates."
+        }
+      }
+    },
+    {
+      "id": "upper_through_sliding_doors",
+      "label": "The top-floor rooms, looking from the back room through the sliding doors into the front one",
+      "pose": {
+        "local_e": 763.456,
+        "local_n": -86.052,
+        "yaw_deg": 179.29,
+        "pitch_deg": 0,
+        "eye_m_above_base": 17.024,
+        "base_m": 3.2
+      },
+      "readings": {
+        "room": "f4_room2",
+        "kind": "upper_room",
+        "level": 4,
+        "floor_m": 15.424,
+        "room_m2": 78.18,
+        "ceiling": {
+          "form": "flat",
+          "height_m": 2.966
+        },
+        "nearest_wall_m": 2.42,
+        "sight": {
+          "depth_m": 10.91,
+          "rooms": [
+            "f4_room2",
+            "f4_room1"
+          ],
+          "ends": "wall"
+        },
+        "windows": {
+          "count": 0,
+          "glass_m2": 0
+        },
+        "lamps": 2,
+        "lamp_kinds": [
+          "oil_lamp_bracket"
+        ],
+        "furnished_slots": 0
+      },
+      "references": [
+        "vaux_1857_rooms",
+        "beecher_stowe_1869_household"
+      ],
+      "frame": {
+        "png": "frames/mobile/upper_through_sliding_doors.png",
+        "sha256": "0c390fb03e8d20c2705c8fa3d88da758983b9bf1a7b7cb9d83e9b7893daf7ba7"
+      },
+      "scores": {
+        "lighting_shadow": {
+          "score": 3,
+          "justification": "The frame is evenly lit at high key with almost no shadow; the back room has no windows, yet it is as bright as the front room.",
+          "fix": "Light the windowless back room only from its oil lamps and borrowed light through the opening so it is clearly darker than the front room."
+        },
+        "material_realism": {
+          "score": 4,
+          "justification": "The casing reads as stained wood but the walls and ceiling are flat white and the floor in the far room is untextured mid-tone.",
+          "fix": "Give the plaster a matt texture and keep the floor material consistent between the rooms."
+        },
+        "texture_detail_tiling": {
+          "score": 4,
+          "justification": "Two lighter rectangular floor patches sit in the foreground at a different tone from the boards around them.",
+          "fix": "Remove or blend the rectangular floor patches into the surrounding board texture."
+        },
+        "geometric_detail_silhouette": {
+          "score": 4,
+          "justification": "The opening is a plain cased arch with no sliding door leaves, track or pocket, and a heavy flat band crosses the ceiling.",
+          "fix": "Model the sliding doors partly drawn into wall pockets with their track and panelling, and resolve the ceiling band into a beam or remove it."
+        },
+        "atmosphere": {
+          "score": 4,
+          "justification": "There is no depth fall-off between the two rooms; the far room is as bright as the near.",
+          "fix": "Add depth-based falloff and a warm lamp pool to separate the rooms."
+        },
+        "post_processing": {
+          "score": 4,
+          "justification": "Washed-out, high-key exposure with low contrast; nothing clips but nothing is dark.",
+          "fix": "Lower exposure by about one stop and apply a filmic curve."
+        },
+        "composition": {
+          "score": 6,
+          "justification": "The view through one room into the next is a good, legible enfilade, but the top quarter is blank ceiling.",
+          "fix": "Pitch slightly down so the opening and the far room fill the frame."
+        },
+        "historical_accuracy": {
+          "score": 4,
+          "justification": "Sliding doors between rooms are a period feature (Vaux 1857 plans), but here they are missing, so the opening reads as a modern cased archway.",
+          "fix": "Add panelled pocket sliding doors as in Vaux 1857 double-room designs."
+        }
+      }
+    },
+    {
+      "id": "upper_front",
+      "label": "The second-floor front room, looking at its five windows over Lake Street",
+      "pose": {
+        "local_e": 764.475,
+        "local_n": -98.04,
+        "yaw_deg": 179.29,
+        "pitch_deg": 0,
+        "eye_m_above_base": 10.077,
+        "base_m": 3.2
+      },
+      "readings": {
+        "room": "f2_front",
+        "kind": "upper_room",
+        "level": 2,
+        "floor_m": 8.477,
+        "room_m2": 33.95,
+        "ceiling": {
+          "form": "flat",
+          "height_m": 3.174
+        },
+        "nearest_wall_m": 1.09,
+        "sight": {
+          "depth_m": 3.16,
+          "rooms": [
+            "f2_front"
+          ],
+          "ends": "window"
+        },
+        "windows": {
+          "count": 5,
+          "glass_m2": 8.13
+        },
+        "lamps": 1,
+        "lamp_kinds": [
+          "oil_lamp_bracket"
+        ],
+        "furnished_slots": 0
+      },
+      "references": [
+        "vaux_1857_rooms",
+        "beecher_stowe_1869_household"
+      ],
+      "frame": {
+        "png": "frames/mobile/upper_front.png",
+        "sha256": "9c764b3368aa3fed6cbc0c42a988892e89cc5ecf394771d606b1e8f35cbc792f"
+      },
+      "scores": {
+        "lighting_shadow": {
+          "score": 4,
+          "justification": "The windows give no light pools on the floor and the wall around them is as bright as the rest of the room.",
+          "fix": "Cast daylight from the five windows onto the floor and make the window wall darker in contrast to its glass."
+        },
+        "material_realism": {
+          "score": 4,
+          "justification": "The casings read as stained wood, but the grey stack in the foreground is an untextured grey and the plaster is flat colour.",
+          "fix": "Texture the foreground objects as what they are (lumber, stone, cloth bolts) or remove them, and give the plaster a matt micro-texture."
+        },
+        "texture_detail_tiling": {
+          "score": 5,
+          "justification": "Floor boards are plausible but the knot pattern repeats in the foreground.",
+          "fix": "Randomise floor board offsets/tint per board."
+        },
+        "geometric_detail_silhouette": {
+          "score": 5,
+          "justification": "The round-arched casings with sill and blinds are well formed, but there is no reveal depth and no cornice.",
+          "fix": "Model window reveals in the thick wall and add a cornice."
+        },
+        "atmosphere": {
+          "score": 4,
+          "justification": "The street seen through the glass is pale and the room has no air or dust in the window light.",
+          "fix": "Brighten the exterior and add a faint haze in the window light."
+        },
+        "post_processing": {
+          "score": 5,
+          "justification": "No clipping, but flat contrast and the grey foreground objects have aliased edges.",
+          "fix": "Apply anti-aliasing and a filmic curve."
+        },
+        "composition": {
+          "score": 4,
+          "justification": "Only one window is fully visible, the top 30% is ceiling, and the grey stack dominates the foreground.",
+          "fix": "Move the camera back to show at least three windows and remove or relocate the foreground objects."
+        },
+        "historical_accuracy": {
+          "score": 5,
+          "justification": "Round-headed windows with holland blinds are plausible for 1871, but the grey stack of slabs is unidentifiable and nothing else says what the room is for.",
+          "fix": "Replace the stack with an identifiable period object or remove it, and add a cornice and skirting from the Bicknell 1872 interior plates."
+        }
+      }
+    },
+    {
+      "id": "loft_first",
+      "label": "The first-floor loft at the back, looking at its alley window beside the hoist door",
+      "pose": {
+        "local_e": 765.441,
+        "local_n": -74.326,
+        "yaw_deg": 26.29,
+        "pitch_deg": 0,
+        "eye_m_above_base": 6.186,
+        "base_m": 3.2
+      },
+      "readings": {
+        "room": "f1_back",
+        "kind": "loft",
+        "level": 1,
+        "floor_m": 4.586,
+        "room_m2": 33.95,
+        "ceiling": {
+          "form": "open_joists",
+          "height_m": 3.591
+        },
+        "nearest_wall_m": 1.39,
+        "sight": {
+          "depth_m": 3.2,
+          "rooms": [
+            "f1_back"
+          ],
+          "ends": "wall"
+        },
+        "windows": {
+          "count": 4,
+          "glass_m2": 7.29
+        },
+        "lamps": 1,
+        "lamp_kinds": [
+          "lantern"
+        ],
+        "furnished_slots": 0
+      },
+      "references": [
+        "cummings_miller_1865_interior_details",
+        "woodward_1869_working_details"
+      ],
+      "frame": {
+        "png": "frames/mobile/loft_first.png",
+        "sha256": "7088c8ba776b0155940eeb8cd1de1f18431a14052007f0017b35019073337af5"
+      },
+      "scores": {
+        "lighting_shadow": {
+          "score": 4,
+          "justification": "The two windows throw no light on the floor and the joists cast no shadow; the room is lit by a flat ambient term.",
+          "fix": "Add daylight pools from the windows and self-shadowing between the joists."
+        },
+        "material_realism": {
+          "score": 4,
+          "justification": "The window surrounds are flat board textures pasted on the plaster and the joists, surrounds and floor share one pine texture.",
+          "fix": "Model the shutters or casings with depth and give the joists a rougher sawn timber material distinct from the floor boards."
+        },
+        "texture_detail_tiling": {
+          "score": 4,
+          "justification": "The floor shows a visible tile seam and a differently toned patch at the lower right.",
+          "fix": "Fix the floor tiling seam and randomise per-board tint."
+        },
+        "geometric_detail_silhouette": {
+          "score": 4,
+          "justification": "Thin white halos outline the arched window frames, the arches are faceted, and the openings have no reveal.",
+          "fix": "Remove the halo (outline/edge geometry or alpha fringing), increase arch segments, and model reveals in the wall."
+        },
+        "atmosphere": {
+          "score": 4,
+          "justification": "The view out is a pale, washed building with no sense of the alley or daylight.",
+          "fix": "Brighten and add contrast to the exterior seen through the windows."
+        },
+        "post_processing": {
+          "score": 4,
+          "justification": "The white halos around the windows and soft aliasing on the joists are visible at phone size.",
+          "fix": "Remove the halo and enable anti-aliasing."
+        },
+        "composition": {
+          "score": 4,
+          "justification": "The label promises the alley window beside the hoist door, but no hoist door is in frame; the view is an empty corner under joists.",
+          "fix": "Turn the view so the hoist door and the window are both in frame."
+        },
+        "historical_accuracy": {
+          "score": 4,
+          "justification": "Open joists suit a loft, but tall round-headed windows with board surrounds and no hoist door do not match an 1871 back loft.",
+          "fix": "Model the hoist door with its beam and use plain segmental-headed windows after Woodward 1869."
+        }
+      }
+    },
+    {
+      "id": "loft_second",
+      "label": "The second-floor loft at the back, looking at its other alley window",
+      "pose": {
+        "local_e": 763.041,
+        "local_n": -74.356,
+        "yaw_deg": 332.29,
+        "pitch_deg": 0,
+        "eye_m_above_base": 10.077,
+        "base_m": 3.2
+      },
+      "readings": {
+        "room": "f2_back",
+        "kind": "loft",
+        "level": 2,
+        "floor_m": 8.477,
+        "room_m2": 33.95,
+        "ceiling": {
+          "form": "open_joists",
+          "height_m": 3.174
+        },
+        "nearest_wall_m": 1.39,
+        "sight": {
+          "depth_m": 3.2,
+          "rooms": [
+            "f2_back"
+          ],
+          "ends": "wall"
+        },
+        "windows": {
+          "count": 4,
+          "glass_m2": 6.51
+        },
+        "lamps": 1,
+        "lamp_kinds": [
+          "lantern"
+        ],
+        "furnished_slots": 0
+      },
+      "references": [
+        "cummings_miller_1865_interior_details",
+        "woodward_1869_working_details"
+      ],
+      "frame": {
+        "png": "frames/mobile/loft_second.png",
+        "sha256": "e24c8fec009a8b6e04e253d3aaae8960226afe373d21b63d4878ec3c3beb7d06"
+      },
+      "scores": {
+        "lighting_shadow": {
+          "score": 4,
+          "justification": "No daylight pools from the windows and no shadow between joists; the room is flat ambient.",
+          "fix": "Add window light pools and joist self-shadowing."
+        },
+        "material_realism": {
+          "score": 4,
+          "justification": "The window surrounds are flat board textures on plaster, and the object at left is a barrel with a flat grey slab top that reads as untextured.",
+          "fix": "Give the shutters depth and texture the object correctly or remove it."
+        },
+        "texture_detail_tiling": {
+          "score": 4,
+          "justification": "The same pine texture covers joists, surrounds and floor, and the floor repeats visibly.",
+          "fix": "Use distinct timber materials and break the floor repeat."
+        },
+        "geometric_detail_silhouette": {
+          "score": 4,
+          "justification": "White halos around the arched frames, faceted arches, no reveals.",
+          "fix": "Remove halos, smooth arches, model reveals."
+        },
+        "atmosphere": {
+          "score": 4,
+          "justification": "The left window shows a confusing view rather than a bright alley.",
+          "fix": "Fix the exterior seen through the left window so it reads as daylight."
+        },
+        "post_processing": {
+          "score": 4,
+          "justification": "Window halos and aliasing are visible.",
+          "fix": "Remove halos and enable anti-aliasing."
+        },
+        "composition": {
+          "score": 4,
+          "justification": "An empty corner with a cut-off object at left; nothing says what the loft is for.",
+          "fix": "Frame to show the window and the room's depth, and place the object fully in or out of frame."
+        },
+        "historical_accuracy": {
+          "score": 4,
+          "justification": "Round-headed windows with board surrounds do not match an 1871 loft.",
+          "fix": "Use segmental-headed windows and plain casings after Woodward 1869."
+        }
+      }
+    },
+    {
+      "id": "third_front",
+      "label": "The third-floor front room, looking at its five windows over Lake Street",
+      "pose": {
+        "local_e": 762.934,
+        "local_n": -97.959,
+        "yaw_deg": 179.29,
+        "pitch_deg": 0,
+        "eye_m_above_base": 13.55,
+        "base_m": 3.2
+      },
+      "readings": {
+        "room": "f3_front",
+        "kind": "upper_room",
+        "level": 3,
+        "floor_m": 11.95,
+        "room_m2": 33.95,
+        "ceiling": {
+          "form": "flat",
+          "height_m": 3.174
+        },
+        "nearest_wall_m": 0.99,
+        "sight": {
+          "depth_m": 3.26,
+          "rooms": [
+            "f3_front"
+          ],
+          "ends": "window"
+        },
+        "windows": {
+          "count": 5,
+          "glass_m2": 8.13
+        },
+        "lamps": 1,
+        "lamp_kinds": [
+          "oil_lamp_bracket"
+        ],
+        "furnished_slots": 0
+      },
+      "references": [
+        "vaux_1857_rooms",
+        "beecher_stowe_1869_household"
+      ],
+      "frame": {
+        "png": "frames/mobile/third_front.png",
+        "sha256": "c85e994f7d45c6b4eee4375aacd87d2cc005c39b72f2bd64adf9596bf1c3e8c8"
+      },
+      "scores": {
+        "lighting_shadow": {
+          "score": 4,
+          "justification": "No window light falls on the floor and the wall is evenly lit.",
+          "fix": "Add daylight pools from the windows and darken the window wall."
+        },
+        "material_realism": {
+          "score": 5,
+          "justification": "The casings read as stained wood and the blinds as fabric, but the hanging coat is a flat low-poly shape and the plaster is flat.",
+          "fix": "Model the coat with folds and shading, and texture the plaster."
+        },
+        "texture_detail_tiling": {
+          "score": 5,
+          "justification": "Floor boards are plausible but repeat in the foreground.",
+          "fix": "Randomise per-board tint and offset."
+        },
+        "geometric_detail_silhouette": {
+          "score": 4,
+          "justification": "The coat hangs on the wall with no hook or peg, and a pale rectangle sits on the wall with no frame.",
+          "fix": "Add a hook or peg for the coat and either frame the pale rectangle as a picture or remove it."
+        },
+        "atmosphere": {
+          "score": 4,
+          "justification": "The street seen through the glass is pale and low-contrast.",
+          "fix": "Brighten the exterior through the glass."
+        },
+        "post_processing": {
+          "score": 5,
+          "justification": "No clipping, but flat contrast.",
+          "fix": "Apply a filmic tone curve."
+        },
+        "composition": {
+          "score": 4,
+          "justification": "One window fully visible, top 30% ceiling, a chair cut at the left edge.",
+          "fix": "Move the camera back to show at least three windows, and lower the horizon."
+        },
+        "historical_accuracy": {
+          "score": 5,
+          "justification": "The windows and blinds are plausible for 1871, but the floating coat and frameless pale rectangle read as placeholders.",
+          "fix": "Hang the coat on a period hat-and-coat peg rail and make the rectangle a framed print or remove it."
+        }
+      }
+    },
+    {
+      "id": "third_back",
+      "label": "The third-floor loft at the back, looking at its alley window",
+      "pose": {
+        "local_e": 763.041,
+        "local_n": -74.356,
+        "yaw_deg": 332.29,
+        "pitch_deg": 0,
+        "eye_m_above_base": 13.55,
+        "base_m": 3.2
+      },
+      "readings": {
+        "room": "f3_back",
+        "kind": "loft",
+        "level": 3,
+        "floor_m": 11.95,
+        "room_m2": 33.95,
+        "ceiling": {
+          "form": "open_joists",
+          "height_m": 3.174
+        },
+        "nearest_wall_m": 1.39,
+        "sight": {
+          "depth_m": 3.2,
+          "rooms": [
+            "f3_back"
+          ],
+          "ends": "wall"
+        },
+        "windows": {
+          "count": 4,
+          "glass_m2": 6.51
+        },
+        "lamps": 1,
+        "lamp_kinds": [
+          "lantern"
+        ],
+        "furnished_slots": 0
+      },
+      "references": [
+        "cummings_miller_1865_interior_details",
+        "woodward_1869_working_details"
+      ],
+      "frame": {
+        "png": "frames/mobile/third_back.png",
+        "sha256": "8961344a792608ab16d3c1029c6bf519cbfe61af8437cd01b9904fa309d97c4c"
+      },
+      "scores": {
+        "lighting_shadow": {
+          "score": 4,
+          "justification": "Flat ambient light; no pools from the windows and no joist shadows.",
+          "fix": "Add window light pools and joist self-shadowing."
+        },
+        "material_realism": {
+          "score": 4,
+          "justification": "Window surrounds are flat board textures on plaster and the joists share the floor's texture.",
+          "fix": "Give the shutters depth and use a distinct sawn timber material for the joists."
+        },
+        "texture_detail_tiling": {
+          "score": 4,
+          "justification": "The floor repeats visibly and one pine texture covers every timber surface.",
+          "fix": "Break the floor repeat and differentiate the timber materials."
+        },
+        "geometric_detail_silhouette": {
+          "score": 4,
+          "justification": "White halos around the arched frames, faceted arches and no reveals.",
+          "fix": "Remove halos, smooth arches and model reveals."
+        },
+        "atmosphere": {
+          "score": 4,
+          "justification": "The left window shows a confusing view rather than a bright alley.",
+          "fix": "Fix the exterior seen through the left window."
+        },
+        "post_processing": {
+          "score": 4,
+          "justification": "Window halos and aliasing on the joists.",
+          "fix": "Remove halos and enable anti-aliasing."
+        },
+        "composition": {
+          "score": 4,
+          "justification": "This frame is the same as loft_second, one floor up; an empty corner with nothing to say what the floor is.",
+          "fix": "Vary the loft fit-out per floor and frame to show the room's depth."
+        },
+        "historical_accuracy": {
+          "score": 4,
+          "justification": "Round-headed windows with board surrounds do not match an 1871 loft.",
+          "fix": "Use segmental-headed windows and plain casings after Woodward 1869."
+        }
+      }
+    },
+    {
+      "id": "fourth_front",
+      "label": "The top-floor front room, looking at its five windows under the cornice",
+      "pose": {
+        "local_e": 764.475,
+        "local_n": -98.04,
+        "yaw_deg": 179.29,
+        "pitch_deg": 0,
+        "eye_m_above_base": 17.024,
+        "base_m": 3.2
+      },
+      "readings": {
+        "room": "f4_front",
+        "kind": "upper_room",
+        "level": 4,
+        "floor_m": 15.424,
+        "room_m2": 33.95,
+        "ceiling": {
+          "form": "flat",
+          "height_m": 2.966
+        },
+        "nearest_wall_m": 1.09,
+        "sight": {
+          "depth_m": 3.16,
+          "rooms": [
+            "f4_front"
+          ],
+          "ends": "window"
+        },
+        "windows": {
+          "count": 5,
+          "glass_m2": 7.64
+        },
+        "lamps": 1,
+        "lamp_kinds": [
+          "oil_lamp_bracket"
+        ],
+        "furnished_slots": 0
+      },
+      "references": [
+        "vaux_1857_rooms",
+        "beecher_stowe_1869_household"
+      ],
+      "frame": {
+        "png": "frames/mobile/fourth_front.png",
+        "sha256": "2495be3d8e271ac2db8260c538adcf6daf1bb426cfafc7af082bbfb19df24965"
+      },
+      "scores": {
+        "lighting_shadow": {
+          "score": 4,
+          "justification": "No window light falls on the floor and the wall is evenly lit.",
+          "fix": "Add daylight pools from the windows and darken the window wall."
+        },
+        "material_realism": {
+          "score": 3,
+          "justification": "The six grey blocks in the foreground are untextured grey and the basket is a faceted low-poly shape with flat shading.",
+          "fix": "Texture the blocks as what they are or remove them, and smooth and texture the basket."
+        },
+        "texture_detail_tiling": {
+          "score": 5,
+          "justification": "Floor boards are plausible but repeat.",
+          "fix": "Randomise per-board tint and offset."
+        },
+        "geometric_detail_silhouette": {
+          "score": 3,
+          "justification": "The chair-like object in the foreground is only a frame with no seat or legs, and the basket is octagonal and faceted.",
+          "fix": "Fix the chair mesh (seat, legs, back) and increase the basket's segment count."
+        },
+        "atmosphere": {
+          "score": 4,
+          "justification": "The street is pale and the room has no air.",
+          "fix": "Brighten the exterior and add a faint haze."
+        },
+        "post_processing": {
+          "score": 5,
+          "justification": "No clipping, but flat contrast and aliasing on the foreground objects.",
+          "fix": "Apply anti-aliasing and a filmic curve."
+        },
+        "composition": {
+          "score": 4,
+          "justification": "One window fully visible and the foreground filled with grey blocks and a broken chair.",
+          "fix": "Move the camera back to show three windows and clear the foreground."
+        },
+        "historical_accuracy": {
+          "score": 4,
+          "justification": "The windows and wall clock are plausible for 1871, but the grey blocks and broken chair read as placeholders.",
+          "fix": "Replace the foreground objects with identifiable period objects or remove them."
+        }
+      }
+    },
+    {
+      "id": "fourth_back",
+      "label": "The top-floor loft at the back, looking at its other alley window",
+      "pose": {
+        "local_e": 765.441,
+        "local_n": -74.326,
+        "yaw_deg": 26.29,
+        "pitch_deg": 0,
+        "eye_m_above_base": 17.024,
+        "base_m": 3.2
+      },
+      "readings": {
+        "room": "f4_back",
+        "kind": "loft",
+        "level": 4,
+        "floor_m": 15.424,
+        "room_m2": 33.95,
+        "ceiling": {
+          "form": "open_joists",
+          "height_m": 2.966
+        },
+        "nearest_wall_m": 1.39,
+        "sight": {
+          "depth_m": 3.2,
+          "rooms": [
+            "f4_back"
+          ],
+          "ends": "wall"
+        },
+        "windows": {
+          "count": 4,
+          "glass_m2": 6.11
+        },
+        "lamps": 1,
+        "lamp_kinds": [
+          "lantern"
+        ],
+        "furnished_slots": 0
+      },
+      "references": [
+        "cummings_miller_1865_interior_details",
+        "woodward_1869_working_details"
+      ],
+      "frame": {
+        "png": "frames/mobile/fourth_back.png",
+        "sha256": "bdc371eded6f577ef453b904a3855caea29f53cabd645f6719966089ac6a6224"
+      },
+      "scores": {
+        "lighting_shadow": {
+          "score": 4,
+          "justification": "Flat ambient light; no pools from the windows and no joist shadows.",
+          "fix": "Add window light pools and joist self-shadowing."
+        },
+        "material_realism": {
+          "score": 4,
+          "justification": "Window surrounds are flat board textures on plaster and the joists share the floor's texture.",
+          "fix": "Give the shutters depth and use a distinct sawn timber material for the joists."
+        },
+        "texture_detail_tiling": {
+          "score": 4,
+          "justification": "The floor shows a visible tile seam and a differently toned patch at the lower right.",
+          "fix": "Fix the floor seam and break the repeat."
+        },
+        "geometric_detail_silhouette": {
+          "score": 4,
+          "justification": "White halos around the arched frames, faceted arches and no reveals.",
+          "fix": "Remove halos, smooth arches and model reveals."
+        },
+        "atmosphere": {
+          "score": 4,
+          "justification": "The view out is a pale, washed building.",
+          "fix": "Brighten the exterior through the windows."
+        },
+        "post_processing": {
+          "score": 4,
+          "justification": "Window halos and aliasing on the joists.",
+          "fix": "Remove halos and enable anti-aliasing."
+        },
+        "composition": {
+          "score": 4,
+          "justification": "This frame is the same as loft_first, three floors up; an empty corner with nothing to say what the floor is.",
+          "fix": "Vary the loft fit-out per floor and frame to show the room's depth."
+        },
+        "historical_accuracy": {
+          "score": 4,
+          "justification": "Round-headed windows with board surrounds do not match an 1871 loft.",
+          "fix": "Use segmental-headed windows and plain casings after Woodward 1869."
+        }
+      }
+    }
+  ]
+}
