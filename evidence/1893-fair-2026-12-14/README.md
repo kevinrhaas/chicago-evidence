@@ -4,6 +4,12 @@
 
 The screenshots below come from Chicago 4D. Open a study to see the historic photographs, how they informed the models and which details are estimates.
 
+## Germany Pavilion by the lagoon
+
+[Compare the model with plate 72](germany/) · [Entrance](germany/entry.png) · [Light detail](germany/light.png)
+
+[![Model of the Germany Pavilion from the angle of the 1893 photograph](germany/plate-72.png)](germany/)
+
 ## Cairo Street and the Midway
 
 [Entrance and painted reliefs](1893-Cairo-Street-Study.pdf) · [Midway buildings](1893-Midway.pdf) · [Lettering](1893-Signs.pdf)
