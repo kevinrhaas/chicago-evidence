@@ -2,6 +2,10 @@
 
 ## What the visitor sees
 
+![Glessner House, seen across Prairie Avenue near Eighteenth Street](glessner.jpg)
+
+*Desktop test render from the app. This view predates the paving pass. The tree positions and the finishes are reconstructed.*
+
 From Eighteenth Street the district runs north to Sixteenth and south to Twenty-second. The four named houses with a building history spanning July 1, 1893 are Goodman at 1612, Shortall–Gregory at 1638, Osborn R. Keith at 1808 and Glessner at 1800. The dates for the first three are inferred.
 
 Another 133 locations use the exterior modeled for 1904 as an approximation. A plan can corroborate a house's position and shape without establishing its roof, back porch or trim. The 1904 household and business directories stay in 1904. Three addresses retain separate façade studies at 1702, 1815 and 1919 Prairie.
