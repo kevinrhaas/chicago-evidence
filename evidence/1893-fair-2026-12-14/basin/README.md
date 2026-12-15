@@ -59,3 +59,14 @@ The Peristyle has six horses. The two that turn away from the centre are a usefu
 A test used the low-detail body of the existing horse model, credited to sevketkabatas and antemeossa under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ten samples of the trot and two head turns gave twelve static poses. Each body had 1,174 triangles, with no collapsed faces. These views contain no replacement horse geometry.
 
 The trial ears reached 4.7 m against 5.9 m on the existing group. One supporting hoof could float about 2 cm. The next comparison needs the Peristyle photographs for height and head angle, then checks at the feet, reins and riders. The pose test alone cannot establish the sculptor’s intended proportions.
+
+## The revised rowers in the fair
+
+These captures show the [T-4332 fountain](https://github.com/kevinrhaas/chicago/pull/2975) in the app at 9:15 a.m. on July 1. The local run used the revised renderer with an earlier published copy of the surrounding fair. The camera is above the water. Choose a photo stop on shore for a walking view.
+
+| Along the oars | Facing the rowers |
+| --- | --- |
+| ![Rowers in Full](posed-full-0-rowers.jpg) | ![Head turns in Full](posed-full-1-faces.jpg) |
+| ![Rowers in Light](posed-light-0-rowers.jpg) | ![Head turns in Light](posed-light-1-faces.jpg) |
+
+The top pair uses Full detail in a desktop browser at 1280 × 800. The lower pair uses Light in touch emulation at 390 × 780. The narrower view crops the row. The seated figure of Columbia, the winged heralds and the sea horses retain their earlier proportions.
