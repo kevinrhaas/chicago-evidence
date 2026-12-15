@@ -1,6 +1,6 @@
 # A walk along the Midway and the lagoon
 
-These views come from the 1893 Chicago 4D development build, in Full at 9:15 a.m. on July 1. The Midway views are from pedestrian height. The last three views are from above. The buildings are reconstructions. Photographs from the fair season leave some colors, signs, rear elevations and opening dates uncertain.
+These views come from the 1893 Chicago 4D development build, in Full at 9:15 a.m. on July 1. The first nine views are from pedestrian height. The last five are from above. The buildings are reconstructions. Photographs from the fair season leave some colors, signs, rear elevations and opening dates uncertain.
 
 ## The Japanese Bazaar
 
@@ -44,3 +44,10 @@ Compare the Marine Café’s steep roof group and striped awnings with [Official
 ![Marine Café](cafe-gallery.jpg)
 ![Bridge and banks](canal.jpg)
 ![Great Landing Pier](pier.jpg)
+
+## Looking east
+
+The Ferris Wheel view takes in all 36 cars and the boarding area. Looking farther east, the Japanese Bazaar and Donegal sit across the walk from Hagenbeck’s Arena. The White City skyline is visible beyond the tracks. The open ground near the western end still needs its surrounding buildings.
+
+![The Ferris Wheel](wheel.jpg)
+![From the Midway toward Jackson Park](passages.jpg)
