@@ -20,6 +20,8 @@ The screenshots below come from Chicago 4D. Open a study to see the historic pho
 
 ## The Court of Honor
 
+[Walk the two crossings at the Water Gate](water-gate/) · [In-app view from the quay](water-gate/Water-Gate.jpg)
+
 [Photographic comparisons](1893-Court-Study.pdf) · [Bandstands](1893-Bandstands.pdf) · [Water Gate research](1893-Water-Gate.pdf) · [Shoreline correction for T-4221](1893-Water-Gate-Banks.pdf)
 
 [![Morning at the Court of Honor](1893-Court-Morning.jpg)](1893-Court-Morning.jpg)
