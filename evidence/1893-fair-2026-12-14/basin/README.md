@@ -1,6 +1,6 @@
 # The Grand Basin, July 1, 1893
 
-From [the 1893 fair](https://dev.chicago.polecat.live/4d/dev/1893/) choose **Go to → Photos**. Search for the Republic, the Columbian Fountain or the Colonnade. The photographs open in **Inspect → Photos**. The three camera positions approximate William Henry Jackson’s views from walkable ground. The other two plates look down from elevated positions.
+These views show the T-4332 study build. Once it reaches [the 1893 fair](https://dev.chicago.polecat.live/4d/dev/1893/) choose **Go to → Photos**. Search for the Republic, the Columbian Fountain or the Colonnade. The photographs open in **Inspect → Photos**. The three camera positions approximate William Henry Jackson’s views from walkable ground. The other two plates look down from elevated positions.
 
 ## Three walks
 
@@ -36,7 +36,7 @@ These are direct app captures from matching elevated cameras. Earlier views came
 
 [Engineering News, September 1, 1892](https://archive.org/details/sim_enr_1892-09-01_28_36/page/n1/mode/1up) reports a 236 ft 6 in roof on Manufactures. Its sections and two photo comparisons support the lower ridge. Plate 21 still puts the eaves about 40 pixels lower in a 2,000-pixel crop. The Administration dome keeps the guide’s 120 feet measured across the flat faces. The extent of the neck and the skirt remains approximate.
 
-See the [measurements, sources and known differences](https://github.com/kevinrhaas/chicago/blob/dev/chicago/4d/docs/RESEARCH/worlds-fairs/1893/COURT-SECTIONS.md) and [image archive](https://github.com/kevinrhaas/chicago-images/pull/28).
+See the [five archived photographs](https://github.com/kevinrhaas/chicago-images/pull/28).
 
 ## Reusing the human model for the rowers
 
@@ -51,3 +51,11 @@ The figures below are isolated renders of the same fountain mesh in a small Thre
 In the earlier version, one arm was 43–50% longer than the other when measured along the bend from shoulder to grip. The revised figures use the same measurements for both arms from the project's CC0 adult female model. We kept both hands fixed on each oar. All 16 elbows can reach, with 54–93° of flexion. Facial profiles use slices from the same neutral model.
 
 The [south photograph](https://commons.wikimedia.org/wiki/File:MacMonnies%27_Fountain,_From_The_South,_William_Henry_Jackson,_1893.jpg) guides placement. Expressions, hair and the exact direction of each elbow are interpretations. The hands still simplify the fingers into a single grip. The horse study is separate and these views retain the earlier horses.
+
+## Can the horses use the same approach?
+
+The Peristyle has six horses. The two that turn away from the centre are a useful first comparison because their head angles affect the skyline. For the fountain, the head, neck and forelegs are the useful parts. The sea horses keep their sculpted tails.
+
+A test used the low-detail body of the existing horse model, credited to sevketkabatas and antemeossa under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ten samples of the trot and two head turns gave twelve static poses. Each body had 1,174 triangles, with no collapsed faces. These views contain no replacement horse geometry.
+
+The trial ears reached 4.7 m against 5.9 m on the existing group. One supporting hoof could float about 2 cm. The next comparison needs the Peristyle photographs for height and head angle, then checks at the feet, reins and riders. The pose test alone cannot establish the sculptor’s intended proportions.
