@@ -2,6 +2,12 @@
 
 This study covers the national pavilion in the north foreign group, `foreign_germany`. The German Village on the Midway is a different exhibit.
 
+[In the app, looking west from the lake side](Germany-Pavilion.jpg)
+
+![Pavilion in the 1893 development build](Germany-Pavilion.jpg)
+
+## Isolated model
+
 [Entrance](entry.png) · [Light](light.png) · [Camera aligned to plate 72](plate-72.png)
 
 ![Germany Pavilion with stepped entrance, bell tower and cross gables](plate-72.png)
