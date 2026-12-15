@@ -2,11 +2,15 @@
 
 ## What the visitor sees
 
-![Prairie Avenue looking north from just south of Eighteenth](north.jpg)
+![Glessner House and the paved intersection at Eighteenth Street](full-0-eighteenth.jpg)
 
-![Glessner House, seen across Prairie Avenue near Eighteenth Street](glessner.jpg)
+![Looking north above the elms near Eighteenth](full-1-prairie.jpg)
 
-*Desktop test renders from the app. These views predate the paving pass. The tree positions and the finishes are reconstructed.*
+![Looking south near Twenty-first Street](full-2-twenty-first.jpg)
+
+These captures come from the packaged 1893 test build in Chromium. The same 137 models loaded in the [Light view on an emulated phone](light-1-prairie.jpg). Eleven historic images appear across 24 property cards. The tree locations, paving and finishes are reconstructed. The blocks beyond the surveyed streets are still sparse. The ground visible in the distance does not establish that a parcel was vacant.
+
+Compare the earlier views before paving at [Glessner House](glessner.jpg) and [looking north](north.jpg).
 
 From Eighteenth Street the district runs north to Sixteenth and south to Twenty-second. The four named houses with a building history spanning July 1, 1893 are Goodman at 1612, Shortall–Gregory at 1638, Osborn R. Keith at 1808 and Glessner at 1800. The dates for the first three are inferred.
 
