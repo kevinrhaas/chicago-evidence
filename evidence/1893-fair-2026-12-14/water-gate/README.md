@@ -15,3 +15,9 @@ The app’s route planner takes the bridge in both directions. In the desktop te
 The [engraved and photographed inscriptions](https://archive.org/details/cu31924021896331/page/164/mode/1up) are modeled as raised lettering. In Full detail, the six panels on the Court face read differently from the six facing the lake. The lettering relief, colors and paving pattern are interpretations.
 
 ![The view from the Basin](Grand-Basin.jpg)
+
+## From the crest
+
+[Read the dedications from the bridge](At-the-arch.jpg) · [Both crossings and the water below](Both-spans.jpg)
+
+![The promenade crosses in front of the closed inner doors](Both-spans.jpg)
