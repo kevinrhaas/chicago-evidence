@@ -4,6 +4,12 @@
 
 The screenshots below come from Chicago 4D. Open a study to see the historic photographs, how they informed the models and which details are estimates.
 
+## The Intramural Railroad and the state grounds
+
+[See twelve app views with period references](railroad/) · [Continue downtown to Prairie Avenue](prairie/)
+
+![New York and Pennsylvania from the south](railroad/new-york.jpg)
+
 ## The international pavilions
 
 [Compare two app builds with plate 72, from the air and on foot](pavilions/)
