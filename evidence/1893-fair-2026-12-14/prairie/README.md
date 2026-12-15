@@ -1,16 +1,22 @@
 # Prairie Avenue in the fair year
 
-## What the visitor sees
+## From Congress Street to Prairie Avenue
 
-![Glessner House and the paved intersection at Eighteenth Street](full-0-eighteenth.jpg)
+[Open downtown in the 1893 development build](https://dev.chicago.polecat.live/4d/dev/walk/?year=1893_downtown). The Auditorium and Prairie Avenue now share one continuous scene. These views come from the packaged app at 9:15 a.m. on July 1, with the controls hidden.
 
-![Looking north above the elms near Eighteenth](full-1-prairie.jpg)
+![Looking north along Prairie Avenue near Eighteenth Street](district-prairie.jpg)
 
-![Looking south near Twenty-first Street](full-2-twenty-first.jpg)
+![The Auditorium from Michigan Avenue](district-michigan.jpg)
 
-These captures come from the packaged 1893 test build in Chromium. The same 137 models loaded in the [Light view on an emulated phone](light-1-prairie.jpg). Eleven historic images appear across 24 property cards. The tree locations, paving and finishes are reconstructed. The blocks beyond the surveyed streets are still sparse. The ground visible in the distance does not establish that a parcel was vacant.
+![Looking south near Twenty-first Street](district-twenty-first.jpg)
 
-Compare the earlier views before paving at [Glessner House](glessner.jpg) and [looking north](north.jpg).
+See [the Congress side of the Auditorium](district-congress.jpg) and [Eighteenth Street at walking height](district-eighteenth.jpg). Compare the same [Eighteenth Street](phone-eighteenth.jpg), [northward](phone-prairie.jpg) and [southward](phone-twenty-first.jpg) views in Light on an emulated phone. Both profiles loaded 137 models. Inspect links 22 different historical views to 29 properties.
+
+The tree positions, street materials and finishes are reconstructed. Some walls and windows are still simplified. The blocks beyond the surveyed streets are sparse. An empty patch of ground here does not establish that a parcel was vacant.
+
+Earlier studies show [Glessner House](glessner.jpg) and [the northward view](north.jpg) before paving. The first stand-alone district added [the Eighteenth Street intersection](full-0-eighteenth.jpg), [elms](full-1-prairie.jpg), [a view to the south](full-2-twenty-first.jpg) and [a phone test](light-1-prairie.jpg).
+
+## Reading the address list
 
 From Eighteenth Street the district runs north to Sixteenth and south to Twenty-second. The four named houses with a building history spanning July 1, 1893 are Goodman at 1612, Shortall–Gregory at 1638, Osborn R. Keith at 1808 and Glessner at 1800. The dates for the first three are inferred.
 
