@@ -2,6 +2,12 @@
 
 The review covers 46 items. [H03](https://github.com/kevinrhaas/chicago/pull/2974) shipped. The other 45 retain at least one unverified requirement. H23 stays with T-3553. The [programme](https://github.com/kevinrhaas/chicago-tickets/blob/main/PEOPLE-REALISM.md) assigns shared checks to one owner. Blender remains the source for authored assets. These checks focus on the browser.
 
+## Quarter-speed follow-up
+
+[H04 Metal playback](H04-Metal-QA/REPLAY-STATUS.md) and [matched results for T-4393](T4393-Metal-comparison/README.md) cover 105 dressed walks each. [PR #3016](https://github.com/kevinrhaas/chicago/pull/3016) contains the diagnostic. [PR #3015](https://github.com/kevinrhaas/chicago/pull/3015) contains the pedestrian changes. The initial inventory below predates this follow-up.
+
+Every baseline CPU event now has a classification against rendered playback. One extra swing appeared in the dressed pass. No steady-load event crossed 10 mm on either build. Check the [matched examples](T4393-Metal-comparison/matched-examples.csv) for landing and release. The [review priority list](H04-Metal-QA/review-priority.csv) is for the separate H28 question of visible sliding. A motion label by itself does not establish a defect.
+
 ## How to read the results
 
 * The merged reference for the fresh CPU checks is [04a82cd10](https://github.com/kevinrhaas/chicago/commit/04a82cd103b2cc5de632574bfe843a71bbc61f70). The audit also checked [152238c95](https://github.com/kevinrhaas/chicago/commit/152238c9521877672e541d1c75d176178ef6f38a). The 140 model files match. T-4393 and the T-4290 diagnostics were candidates at the time of this review. Keep their results separate from shipped changes.
