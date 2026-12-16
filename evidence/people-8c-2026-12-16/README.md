@@ -14,6 +14,8 @@ The review covers 46 items. [H03](https://github.com/kevinrhaas/chicago/pull/297
 
 * [Hair budget experiment](H17/README.md) compares competing requests under the same head and triangle limits. This is an isolated prototype.
 
+* [Mounted grip](grip/README.md) and [60 Hz pickup and release](grip-next/README.md) isolate H21 from the separate LOD2 habit issue under H26. Both are CPU prototypes.
+
 ## Review by acceptance criterion
 
 ## H01 · T-4287
