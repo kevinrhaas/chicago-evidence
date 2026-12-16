@@ -1,0 +1,133 @@
+--- a/chicago/4d/renderers/web/js/human-hair-dynamics.js
++++ b/chicago/4d/renderers/web/js/human-hair-dynamics.js
+@@ -56,23 +56,32 @@
+ 
+ /** One near hair layer. The uniform is owned by this body, never shared by name. */
+ export class HairDynamics {
+-  constructor({ uniform, triangles, addedTriangles = 0, setVisible, tied = true, phase = 0 } = {}) {
++  constructor({ uniform, triangles, addedTriangles = 0, setVisible, setDensity, tied = true, phase = 0 } = {}) {
+     this.uniform = uniform;
+     this.triangles = Math.max(0, finite(triangles));
+     this.addedTriangles = Math.min(this.triangles, Math.max(0, finite(addedTriangles)));
+     this.setVisible = setVisible;
++    this.setDensity = setDensity;
++    this.density = 0;
++    this.wanted = this.held = this.parked = false;
+     this.tied = tied;
+     this.phase = finite(phase);
+     this.spring = new HairSpring({ frequency: tied ? 7 : 3.5 });
+     this.time = 0; this.enabled = true; this.disposed = false; this.initialized = false;
+     this.previousX = this.previousZ = this.previousHeading = this.velocityX = this.velocityZ = 0;
+   }
+-  enable(on) {
++  enable(on, density = on ? 1 : 0, parked = false) {
+     if (this.disposed) return;
+     on = !!on;
+     if (on !== this.enabled) this.setVisible?.(on);
+     this.enabled = on;
+-    if (!on) { this.spring.reset(); this.initialized = false; }
++    if (density !== this.density) this.setDensity?.(density);
++    this.density = density;
++    this.parked = parked;
++    if (!on) {
++      if (!parked) this.spring.reset();
++      this.initialized = false;
++    }
+     this.write();
+   }
+   write() {
+@@ -105,7 +114,12 @@
+       az = clamp((vz - this.velocityZ) / dt, -12, 12);
+       turn = clamp(Math.atan2(Math.sin(heading - this.previousHeading), Math.cos(heading - this.previousHeading)) / dt, -4, 4);
+       this.velocityX = vx; this.velocityZ = vz;
+-    } else { this.velocityX = this.velocityZ = 0; this.spring.reset(); }
++    } else {
++      this.velocityX = this.velocityZ = 0;
++      // Re-entry after budget pressure has no valid velocity sample. Keep
++      // the decaying tip pose, but discard motion after a teleport or stall.
++      if (this.initialized || dt >= .2) this.spring.reset();
++    }
+     this.previousX = x; this.previousZ = z; this.previousHeading = heading; this.initialized = true;
+     this.time = (this.time + dt) % 4096;
+     const s = Math.sin(heading), c = Math.cos(heading);
+@@ -125,7 +139,7 @@
+   }
+   dispose() {
+     if (this.disposed) return;
+-    this.enable(false); this.disposed = true; this.setVisible = null; this.uniform = null;
++    this.enable(false); this.disposed = true; this.setVisible = this.setDensity = null; this.uniform = null;
+   }
+ }
+ 
+@@ -151,11 +165,33 @@
+     // A small incumbent preference prevents a stationary group alternating its
+     // hair detail when two camera distances jitter around the same value.
+     list.sort((a, b) => (a.distance - (a.hair.runtime.enabled ? .35 : 0)) - (b.distance - (b.hair.runtime.enabled ? .35 : 0)) || String(a.id).localeCompare(String(b.id)));
+-    let heads = 0, triangles = 0, addedTriangles = 0;
++    // Reserve outgoing draws until their card density reaches zero. A new
++    // layer waits for real room under both limits. Tier switches stay strict.
++    const changingTier = detail !== this.stats.detail;
++    const step = clamp(finite(dt) * 7.5, 0, 1);
++    let wanted = 0, cost = 0, heads = 0, triangles = 0, addedTriangles = 0;
+     for (const a of list) {
+-      const h = a.hair.runtime, admit = heads < q.heads && triangles + h.triangles <= q.triangles;
+-      h.enable(admit);
+-      if (admit) { heads++; triangles += h.triangles; addedTriangles += h.addedTriangles; h.advance(dt, a, q); }
++      const h = a.hair.runtime;
++      h.wanted = wanted < q.heads && cost + h.triangles <= q.triangles;
++      if (h.wanted) { wanted++; cost += h.triangles; }
++      h.held = !changingTier && h.density > (h.wanted ? 0 : step)
++        && heads < q.heads && triangles + h.triangles <= q.triangles;
++      if (h.held) { heads++; triangles += h.triangles; addedTriangles += h.addedTriangles; }
++    }
++    for (const a of list) {
++      const h = a.hair.runtime;
++      if (!h.held) {
++        if (!h.wanted || heads >= q.heads || triangles + h.triangles > q.triangles) {
++          h.enable(false, 0, true);
++          h.spring.advance(dt, 0, 0);
++          continue;
++        }
++        heads++; triangles += h.triangles; addedTriangles += h.addedTriangles;
++      }
++      const density = changingTier || (!h.held && !h.parked) ? 1
++        : clamp(h.density + (h.wanted ? step : -step), 0, 1);
++      h.enable(true, density);
++      h.advance(dt, a, q);
+     }
+     Object.assign(this.stats, { detail, heads, triangles, addedTriangles, candidates: list.length });
+     return this.stats;
+--- a/chicago/4d/renderers/web/js/human-hair.js
++++ b/chicago/4d/renderers/web/js/human-hair.js
+@@ -766,7 +766,7 @@
+     vChiHairT = ( modelViewMatrix * vec4( tObj, 0.0 ) ).xyz;
+   }`;
+ const STRAND_DECLARE = `
+-uniform vec3 chiCards; // strands per card, opacity, hat band (bind-pose height, m)
++uniform vec3 chiCards; // strands per card, density, hat band (bind-pose height, m)
+ uniform float chiHairRoot;
+ varying vec4 vChiCard;
+ `;
+@@ -797,7 +797,10 @@
+     float tipFade = mix( smoothstep( 0.7, 1.0, along ), smoothstep( 0.55, 1.0, vChiCard.y ), unresolved );
+     float mean = clamp( w, 0.0, 1.0 ) * ( 1.0 - tipFade );
+     cov = mix( cov, mean, smoothstep( 0.5, 1.5, rate ) );
+-    diffuseColor.a *= cov * chiCards.y;
++    // Each card has a stable random seed. Stagger the cutoff across cards
++    // even without multisampling instead of fading every ribbon at once.
++    if (chiCards.y < 1.0) cov *= smoothstep(0.0, 0.1, chiCards.y - 0.9 * vChiCard.z);
++    diffuseColor.a *= cov;
+     // Darker at the roots and in the lower layers, lighter strand to strand.
+     float root = mix( chiHairRoot, 1.0, smoothstep( 0.0, 0.55, vChiCard.y ) );
+     float streak = chiSkinNoise( vec3( s * 1.3, vChiCard.y * 3.0, vChiCard.z * 17.0 ) );
+@@ -1387,6 +1390,10 @@
+     addedTriangles: (layered ? mesh.geometry.index.count / 3 : 0)+(style.photo_facial ? (face?.geometry.index.count??0)/3 : 0),
+     tied: !HAIR_CUTS[style.cut]?.hang,
+     phase: seeded(person ?? 'anon')() * Math.PI * 2,
++    setDensity: amount => {
++      material.userData.chiCards.value.y = amount;
++      if (faceMaterial) faceMaterial.userData.chiCards.value.y = amount;
++    },
+     setVisible: on => { if (mesh) mesh.visible = on; if (face) face.visible = on; },
+   }) : null;
+   // A newly built layer enters the next frame's shared admission pass before

@@ -1,0 +1,555 @@
+diff --git a/chicago/4d/tools/check.sh b/chicago/4d/tools/check.sh
+index b97d15c0e..cbd7b805d 100755
+--- a/chicago/4d/tools/check.sh
++++ b/chicago/4d/tools/check.sh
+@@ -1050,6 +1050,8 @@ step "Every man his own coat cut, cloth, shirt, tie, waistcoat, trousers and hat
+   node tools/test_human_menswear.mjs
+ step "People on foot walk heel to toe at a real pace and stride, the stance foot planted, the pelvis turning and rising over it, deterministic across LOD swaps; a child at a child's pace and stride, never on its knees, even nudged aside (T-3472, T-3520, T-3529)" \
+   node tools/test_human_gait.mjs
++step "Human shoe travel separates planted load from touchdown, push-off and swing, preserving every quarter-speed review interval (T-4290)" \
++  node tools/test_human_walk_contacts.mjs
+ step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
+   node tools/test_human_skirt.mjs
+ step "A Potawatomi man's belt sits on his shirt or blanket at every level, standing and walking, the shirt's skirt under it; his trade silver engraved by shader, no texture (T-3553)" \
+diff --git a/chicago/4d/tools/human_walk_contacts.mjs b/chicago/4d/tools/human_walk_contacts.mjs
+new file mode 100644
+index 000000000..0f4af5001
+--- /dev/null
++++ b/chicago/4d/tools/human_walk_contacts.mjs
+@@ -0,0 +1,145 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// T-4290. Flat walk-strip diagnostic. +X is travel and Y=0 is the support plane. Measure
++// the shoe's own matching vertices at both ends of an interval. The legacy
++// contact detector includes skin and uses the lower foot as its moving floor.
++const BAND = 0.008, REVIEW = 0.010;
++const phases = ['impact', 'loaded', 'push_off', 'near_swing', 'air', 'transition', 'unclassified'];
++const median = values => {
++  values.sort((a, b) => a - b);
++  const k = values.length >> 1;
++  return values.length % 2 ? values[k] : (values[k - 1] + values[k]) / 2;
++};
++
++/** Keep the strip's strongest bone rule and even subsample identical in Node and the browser. */
++export function footSamples(meshes) {
++  const sides = { l: [], r: [] };
++  for (const mesh of meshes) {
++    const { skinIndex, skinWeight } = mesh.geometry.attributes;
++    if (!skinIndex || !skinWeight || !mesh.visible) continue;
++    for (let i = 0; i < skinIndex.count; i++) {
++      let best = 0, bone;
++      for (let k = 0; k < 4; k++) {
++        const w = skinWeight.getComponent(i, k);
++        if (w > best) {
++          best = w;
++          bone = mesh.skeleton.bones[skinIndex.getComponent(i, k)]?.name;
++        }
++      }
++      const side = /^(?:foot|ball)_([lr])$/.exec(bone)?.[1];
++      if (side) sides[side].push([mesh, i]);
++    }
++  }
++  for (const side of ['l', 'r']) {
++    const verts = sides[side], cap = 1600;
++    if (verts.length > cap) {
++      const step = verts.length / cap;
++      sides[side] = Array.from({ length: cap }, (_, i) => verts[Math.floor(i * step)]);
++    }
++  }
++  return sides;
++}
++
++export const isShoe = ([mesh]) => /^footwear(?:__|$)/.test(mesh.material?.name);
++
++/** Call once per side, using the same sampled vertex list as the strip. */
++export function shoeProbe(verts, side, events) {
++  const points = [];
++  verts.forEach((point, j) => {
++    if (isShoe(point)) points.push({ j: j * 3, mesh: point[0].name, index: point[1] });
++  });
++  if (!points.length) throw Error('No footwear samples for ' + side);
++  let previous = null;
++  return (cur, prev, gait) => {
++    // The initial standing shoe faces along the strip. Keep the heel/toe
++    // membership fixed while it rocks, rather than reselecting by world X.
++    if (!previous) {
++      const x = points.map(p => cur[p.j]), lo = Math.min(...x), span = Math.max(...x) - lo;
++      if (!(span > 0)) throw Error('No heel-to-toe span for ' + side);
++      for (const p of points) {
++        const u = (cur[p.j] - lo) / span;
++        p.region = u < .25 ? 'heel' : u > .75 ? 'toe' : 'sole';
++      }
++    }
++    const lowest = {}, moves = [];
++    for (const p of points) {
++      const j = p.j, y = cur[j + 1];
++      if (!Number.isFinite(y)) throw Error('Non-finite shoe height for ' + side);
++      if (!lowest[p.region] || y < lowest[p.region].y)
++        lowest[p.region] = { mesh: p.mesh, vertex: p.index, x: cur[j], y, z: cur[j + 2] };
++      if (previous && y <= BAND && prev[j + 1] <= BAND)
++        moves.push(Math.hypot(cur[j] - prev[j], cur[j + 2] - prev[j + 2]));
++    }
++    const min = Math.min(...Object.values(lowest).map(p => p.y));
++    const cycle = Number.isFinite(gait?.phase) ? (gait.phase + (side === 'r' ? .5 : 0)) % 1 : null;
++    // GAIT's fractions are for walking. Never call a blended start or run a flat plant.
++    const phase = cycle === null || gait.mode !== 'walk' || gait.run > 0 || gait.weight < .999 ? 'unclassified'
++      : cycle < events.footFlat ? 'impact' : cycle < events.heelOff ? 'loaded'
++      : cycle < events.stance ? 'push_off' : min <= BAND ? 'near_swing' : 'air';
++    const interval = previous && previous !== phase ? 'transition' : phase;
++    previous = phase;
++    return { cycle, phase, interval, lowest, min_m: min, pairs: moves.length, travel_m: moves.length ? median(moves) : null };
++  };
++}
++
++/** The p95 is nearest-rank. Keep sample counts and nulls so unsupported
++ * intervals cannot look like perfect zero slip. A review is a signal to
++ * inspect the motion, even when it came from a swinging shoe. */
++export function summarizeContacts(rows) {
++  const summary = {}, review = [];
++  for (const side of ['l', 'r']) {
++    const groups = Object.fromEntries(phases.map(key => [key, { intervals: 0, values: [] }]));
++    let segment;
++    for (let i = 1; i < rows.length; i++) {
++      const { t } = rows[i], { interval, travel_m } = rows[i][side], group = groups[interval];
++      group.intervals++;
++      if (travel_m === null) { segment = null; continue; }
++      group.values.push(travel_m);
++      if (!segment || interval !== segment.phase || interval === 'transition') {
++        segment = { side, phase: interval, start_s: rows[i - 1].t, end_s: t, total_m: 0, max_step_m: 0 };
++      }
++      if (segment.total_m <= REVIEW && segment.total_m + travel_m > REVIEW) review.push(segment);
++      segment.end_s = t;
++      segment.total_m += travel_m;
++      segment.max_step_m = Math.max(segment.max_step_m, travel_m);
++    }
++    summary[side] = {};
++    for (const [key, { intervals, values }] of Object.entries(groups)) {
++      values.sort((a, b) => a - b);
++      summary[side][key] = { intervals, measured: values.length,
++        p95_step_m: values[Math.ceil(values.length * .95) - 1] ?? null, max_step_m: values.at(-1) ?? null };
++    }
++  }
++  return { plane_y_m: 0, band_m: BAND, review_over_m: REVIEW, summary, review };
++}
++
++// T-4290. One pass over the same foot can show several adjacent intervals.
++// Group at most one 30 Hz sample apart. Preserve every source flag and rate.
++// A review window is a viewing convenience, never a visual classification.
++export function reviewWindows(reports) {
++  const flags = reports.flatMap(({ asset, hz, review }) =>
++    review.map(event => ({ ...event, asset, hz })));
++  flags.sort((a, b) => a.asset.localeCompare(b.asset) || a.side.localeCompare(b.side)
++    || a.start_s - b.start_s || a.hz - b.hz);
++  const windows = [];
++  for (const flag of flags) {
++    const { asset, side, start_s, end_s } = flag;
++    let group = windows.at(-1);
++    if (!group || group.asset !== asset || group.side !== side || start_s - group.end_s > 1 / 30 + 1e-9) {
++      group = { asset, side, start_s, end_s, events: [] };
++      windows.push(group);
++    }
++    group.end_s = Math.max(group.end_s, end_s);
++    group.events.push(flag);
++  }
++  return windows.sort((a, b) => a.asset.localeCompare(b.asset) || a.start_s - b.start_s);
++}
++
++export function replayURL({ asset, side, start_s, end_s }, hz) {
++  const url = new URL('http://127.0.0.1:3444/tools/human_walk_strip.html');
++  url.search = new URLSearchParams({
++    asset, side, lod: 0, prints: 0, manual: 1, contacts: 1, reviewHz: hz,
++    from: Math.max(0, start_s - 0.2).toFixed(4), to: (end_s + 0.2).toFixed(4),
++    zoom: 2.6, aimy: 0.25,
++  });
++  return url.href;
++}
+diff --git a/chicago/4d/tools/human_walk_strip.html b/chicago/4d/tools/human_walk_strip.html
+index b42490533..f6000e6d7 100644
+--- a/chicago/4d/tools/human_walk_strip.html
++++ b/chicago/4d/tools/human_walk_strip.html
+@@ -8,6 +8,11 @@
+      marks and a gridded backdrop, seen by a fixed orthographic camera that tracks the figure.
+        ?asset=glessner_frances_m_1904&lod=0&person=<id>&year=1904&speed=<m/s>&view=side|front|three-quarter|rear|rear-three-quarter
+        &w=640&h=720 (canvas px) &prints=0 (no footfall marks) &manual=1 (no live clock)
++       &contacts=1 (T-4290 shoe-only phases: __strip.contacts(seconds, includeFrames))
++       &reviewHz=60&from=1.2&to=1.4 with &manual=1 replays that interval at most 0.25×
++       &contacts=cpu&manual=1 also skips the two boot renders. To measure 60 Hz:
++       await __strip.ready; for(let i=0;i<240;i++) __strip.step(1/60,{render:false});
++       __strip.contacts(3,true) reports metres per sampled interval, with >10 mm segments to review.
+        &gait=off (the baked walk clip without human-gait.js: a before/after toggle)
+        &hide=<regex> (leave out meshes by name: hide=skirt shows the legs under a skirt)
+      window.__strip = { ready, step(seconds), actor, setView(v), metrics(), snap(), sheet() }.
+@@ -25,6 +30,8 @@
+ <script type="module">
+ import * as THREE from 'three';
+ import { createHumanLayer } from '../renderers/web/js/humans.js';
++import { footSamples, shoeProbe, summarizeContacts } from './human_walk_contacts.mjs';
++import { GAIT } from '../renderers/web/js/human-gait.js';
+ 
+ const q = new URLSearchParams(location.search);
+ const asset = q.get('asset') ?? 'glessner_frances_m_1904';
+@@ -197,25 +204,23 @@ try {
+     pelvis = bone('pelvis');
+     const side = (s) => ({ s, ankle: bone(`foot_${s}`), verts: [], prev: null, cur: null });
+     feet = { l: side('l'), r: side('r') };
+-    for (const m of b.meshes) {
+-      const si = m.geometry.attributes.skinIndex, sw = m.geometry.attributes.skinWeight;
+-      if (!si || !sw || !m.visible) continue;
+-      for (let i = 0; i < si.count; i++) {
+-        let best = 0, bi = -1;
+-        for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > best) { best = w; bi = si.getComponent(i, k); } }
+-        const name = m.skeleton.bones[bi]?.name ?? '';
+-        const f = /^(foot|ball)_l$/.test(name) ? feet.l : /^(foot|ball)_r$/.test(name) ? feet.r : null;
+-        if (f) f.verts.push([m, i]);
+-      }
+-    }
++    const points = footSamples(b.meshes);
+     for (const f of Object.values(feet)) {
+-      const cap = 1600;   // keep the readout cheap: an even subsample of a dense foot
+-      if (f.verts.length > cap) { const k = f.verts.length / cap; f.verts = Array.from({ length: cap }, (_, i) => f.verts[Math.floor(i * k)]); }
++      f.verts = points[f.s];
++      if (traceShoes) f.probe = shoeProbe(f.verts, f.s, GAIT);
+       f.cur = new Float32Array(f.verts.length * 3); f.prev = new Float32Array(f.verts.length * 3);
+     }
+     strip.footVerts = { l: feet.l.verts.length, r: feet.r.verts.length };
+   };
+   const samples = [];
++  const contactRows = [], traceShoes = ['1', 'cpu'].includes(q.get('contacts'));
++  const skipBootDraw = q.get('contacts') === 'cpu' && q.get('manual') === '1';
++  strip.contacts = (seconds = 3, includeFrames = false) => {
++    if (!traceShoes) throw Error('Enable &contacts=1 to sample footwear');
++    const rows = contactRows.filter(r => r.t >= clock - seconds - 1e-6);
++    return { asset, lod, person: personId, samples: rows.length, ...summarizeContacts(rows),
++      ...(includeFrames ? { frames: rows } : {}) };
++  };
+   const TOUCH = 0.008, LIFT = 0.02;   // metres above the lower foot
+   const v = new THREE.Vector3(), w = new THREE.Vector3();
+   let prevX = null;
+@@ -235,6 +240,12 @@ try {
+       const a = f.ankle ? f.ankle.getWorldPosition(w) : null;
+       out[f.s] = { min, ax: a?.x ?? null, az: a?.z ?? null };
+     }
++    if (traceShoes) {
++      const row = { t: clock };
++      for (const f of Object.values(feet)) row[f.s] = f.probe(f.cur, f.prev, actor.gait);
++      contactRows.push(row);
++      if (contactRows.length > 120 * 12 + 1) contactRows.shift();
++    }
+     // The sole on the ground: the points within TOUCH of the lower foot's lowest point. A foot's
+     // slip since the last step is the median horizontal travel of its points on the ground both
+     // then and now; `cx`/`cz` is where they are (a footfall mark).
+@@ -432,12 +443,39 @@ try {
+   const gaitOff = q.get('gait') === 'off';
+   if (gaitOff && actor.gait) actor.gait = { bound: false, bind() {}, speed: 0, pace: 1, off: true };
+   bindFeet();
+-  render();             // the first draw compiles the programs
++  if (!skipBootDraw) render(); // the first draw compiles the programs
+   startWalk();          // as house-errands.js does: the body is up, then the figure is sent off
+-  render();
++  if (!skipBootDraw) render();
+   resolveReady({ asset, lod, person: personId, year: Number(year), record: strip.record, clips: actor.clips, footVerts: strip.footVerts,
+     gait: actor.gait ? (actor.gait.off ? 'off' : 'on') : 'absent' });
+ 
++  // Replay a flagged interval with the same simulated time steps as the trace.
++  // No dropped steps on a slower renderer. Keep to the first straight lap.
++  const hz = Number(q.get('reviewHz')), from = Number(q.get('from')), to = Number(q.get('to'));
++  if (!live && [30, 60, 120].includes(hz) && from >= 0 && to > from && to <= 5) {
++    const dt = 1 / hz;
++    const side = q.get('side') === 'r' ? 'r' : 'l';
++    const showPhase = () => {
++      const foot = contactRows.at(-1)?.[side];
++      if (foot) hud.textContent += ' · ' + side.toUpperCase() + ' ' + foot.interval + ' · ' + hz + ' Hz at 0.25×';
++    };
++    while (clock + dt < from) strip.step(dt, { render: false });
++    strip.render();
++    showPhase();
++    const frameMs = 4000 / hz;
++    let next = performance.now() + frameMs;
++    const replay = (now) => {
++      if (now >= next) {
++        strip.step(dt);
++        showPhase();
++        next += frameMs;
++        if (next <= now) next = now + frameMs;
++      }
++      if (clock < to) requestAnimationFrame(replay);
++    };
++    requestAnimationFrame(replay);
++  }
++
+   let last = performance.now();
+   const loop = (now) => {
+     if (!live) return;
+diff --git a/chicago/4d/tools/qa_human_walk_contacts.mjs b/chicago/4d/tools/qa_human_walk_contacts.mjs
+new file mode 100644
+index 000000000..21539fc90
+--- /dev/null
++++ b/chicago/4d/tools/qa_human_walk_contacts.mjs
+@@ -0,0 +1,152 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// T-4290. Run from chicago/4d using Node 24 or newer, without a renderer.
++// node tools/qa_human_walk_contacts.mjs /tmp/contacts [glessner_john_j_1904 reynolds_mary_1904_maid]
++// python3 -m http.server 3444 --bind 127.0.0.1
++// Open /tmp/contacts/review.html while that server serves the same checkout.
++import assert from 'node:assert/strict';
++import { execFileSync } from 'node:child_process';
++import fs from 'node:fs/promises';
++import { registerHooks } from 'node:module';
++import { join } from 'node:path';
++import { geometryOnly, gltfLoader } from './horse_walk_v2.mjs';
++import { footSamples, isShoe, shoeProbe, summarizeContacts, reviewWindows, replayURL } from './human_walk_contacts.mjs';
++
++const [out, ...selected] = process.argv.slice(2);
++if (!out) throw Error('Supply an output directory');
++const root = new URL('../', import.meta.url);
++const web = new URL('renderers/web/', root);
++const three = new URL('vendor/three-0.185.1/', web);
++const hooks = registerHooks({ resolve(spec, ctx, next) {
++  if (spec === 'three') return { url: new URL('three.module.js', three).href, shortCircuit: true };
++  if (spec.startsWith('three/addons/')) return { url: new URL(spec.slice(6), three).href, shortCircuit: true };
++  return next(spec, ctx);
++} });
++const THREE = await import(new URL('three.module.js', three));
++const { HumanActor } = await import(new URL('js/humans.js', web));
++const { GAIT } = await import(new URL('js/human-gait.js', web));
++const { parseVariationKit } = await import(new URL('js/human-variation.js', web));
++hooks.deregister();
++const loader = await gltfLoader();
++const folder = new URL('assets/humans/web/', root);
++const files = await fs.readdir(folder);
++const bodies = files.filter(f => f.endsWith('.lod0.glb') && !f.includes('fixture')).map(f => f.split('.')[0]).sort();
++assert(bodies.every(name => /^[a-z0-9_]+$/i.test(name)), 'Unexpected asset name');
++if (!bodies.length) throw Error('No exported bodies');
++for (const name of selected) if (!bodies.includes(name)) throw Error('Unknown body ' + name);
++await fs.mkdir(out, { recursive: true });
++const read = name => fs.readFile(new URL(name, folder));
++const { buffer, byteOffset, byteLength } = await read('hm08_variation_kit.bin');
++const variation = {
++  kit: parseVariationKit(JSON.parse(await read('hm08_variation_kit.json')), buffer.slice(byteOffset, byteOffset + byteLength)),
++  persons: JSON.parse(await read('hm08_variation_persons.json')).persons,
++};
++
++// Use the walk strip's first matching identity and the same fixed LOD, start,
++// path and natural pace. Omit textures and cloth fitting on this geometry pass.
++async function instanceFor(asset) {
++  const year = asset.match(/_(\d{4})(?:_|$)/)?.[1] ?? '1904';
++  const directory = new URL('data/humans/instances/' + year + '/', root);
++  const json = async id => JSON.parse(await fs.readFile(new URL(id + '.json', directory)));
++  let record;
++  for (const id of (await json('index')).instances) {
++    const candidate = await json(id);
++    if (candidate.appearance?.asset_id === asset) { record = candidate; break; }
++  }
++  return {
++    id: record?.id ?? 'hi_walk_strip_' + asset, scene: year, person_id: record?.person_id,
++    appearance: { asset_id: asset }, lod: { policy: 'fixed', fixed: 0 },
++    placement: { local_e: -10, local_n: 0, heading_deg: 90, anchor: 'terrain' },
++    animation: { clip: record?.animation?.clip ?? 'idle', loop: true, phase: record?.animation?.phase ?? 0 },
++    behaviour: { state: 'standing' }, display: 'shown',
++  };
++}
++
++function bind(actor, side, vertices) {
++  const verts = vertices.filter(isShoe);
++  const sample = shoeProbe(verts, side, GAIT), v = new THREE.Vector3();
++  let cur = new Float32Array(3 * verts.length), prev = cur.slice();
++  return () => {
++    [cur, prev] = [prev, cur];
++    verts.forEach(([mesh, i], j) => mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld).toArray(cur, 3 * j));
++    return sample(cur, prev, actor.gait);
++  };
++}
++
++function walk(gltf, instance, hz) {
++  const actor = new HumanActor({ instance, assets: { release() {} } });
++  actor.show(actor.build(gltf, 0, variation));
++  const camera = new THREE.Vector3(-10, 2.6, 8);
++  actor.update(0, camera);
++  const points = footSamples(actor.body.meshes);
++  const left = bind(actor, 'l', points.l), right = bind(actor, 'r', points.r), frames = [];
++  actor.walkPath([{ e: -10, n: 0 }, { e: 10, n: 0 }], { speed: null });
++  for (let i = 1; i <= 4 * hz; i++) {
++    actor.update(1 / hz, camera);
++    actor.root.updateMatrixWorld(true);
++    const row = { t: i / hz, l: left(), r: right() };
++    if (i >= hz) frames.push(row);
++  }
++  actor.dispose();
++  const result = summarizeContacts(frames);
++  for (const side of ['l', 'r']) assert(result.summary[side].loaded.measured, instance.id + ' missing support ' + side);
++  return { asset: instance.appearance.asset_id, lod: 0, samples: frames.length, person: instance.person_id ?? null, hz, ...result, frames };
++}
++
++const build = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
++const reports = [];
++for (const asset of selected.length ? new Set(selected) : bodies) {
++  const instance = await instanceFor(asset);
++  const gltf = await loader.parseAsync(geometryOnly(await read(asset + '.lod0.glb')), '');
++  for (const hz of [30, 60, 120]) {
++    const { frames, ...data } = walk(gltf, instance, hz);
++    for (const event of data.review) event.replay = replayURL({ asset, ...event }, hz);
++    await fs.writeFile(join(out, asset + '-' + hz + '.json'), JSON.stringify({ build, ...data, frames }));
++    reports.push(data);
++    console.log(asset, hz, data.review.length, 'segments to review');
++  }
++}
++
++const phases = ['asset,hz,foot,phase,intervals,measured,p95_mm_per_interval,max_mm_per_interval'];
++const mm = metres => metres === null ? '' : (1000 * metres).toFixed(6);
++for (const { asset, hz, summary } of reports) {
++  for (const [side, groups] of Object.entries(summary)) {
++    for (const [key, g] of Object.entries(groups)) {
++      phases.push([asset, hz, side, key, g.intervals, g.measured, mm(g.p95_step_m), mm(g.max_step_m)].join(','));
++    }
++  }
++}
++const events = ['window,asset,hz,foot,phase,start_s,end_s,total_mm,max_mm_per_interval,replay,visual_review'];
++const windows = reviewWindows(reports);
++const rows = windows.map((group, index) => {
++  const { asset, side, start_s, end_s } = group;
++  for (const e of group.events) {
++    events.push([index + 1, asset, e.hz, side, e.phase, e.start_s, e.end_s, mm(e.total_m),
++      mm(e.max_step_m), e.replay, 'pending'].join(','));
++  }
++  const links = [30, 60, 120].map(hz => {
++    const n = group.events.filter(e => e.hz === hz).length;
++    return n ? '<a href="' + replayURL(group, hz) + '">' + hz + ' Hz (' + n + ')</a>' : '';
++  }).join(' ');
++  const phases = [...new Set(group.events.map(e => e.phase))].join(', ');
++  return '<tr><td>' + (index + 1) + '</td><td>' + asset + '</td><td>' + side.toUpperCase()
++    + '</td><td>' + start_s.toFixed(3) + '–' + end_s.toFixed(3) + '</td><td>' + phases + '</td><td>' + links + '</td></tr>';
++});
++await fs.writeFile(join(out, 'phase-summary.csv'), phases.join('\n') + '\n');
++await fs.writeFile(join(out, 'review.csv'), events.join('\n') + '\n');
++await fs.writeFile(join(out, 'review.html'), `<!doctype html>
++<meta charset="utf-8"><title>Walking contact review</title>
++<style>
++body{font:16px/1.45 system-ui;margin:2rem;color:#172d3a}table{border-collapse:collapse}
++td,th{padding:.4rem .7rem;border-bottom:1px solid #cad8dd;text-align:left;font-variant-numeric:tabular-nums}
++th{background:#eaf2f5;position:sticky;top:0}a{margin-right:.5rem}tr:hover{background:#f6f9fa}
++</style>
++<h1>Walking contact review · 0.25×</h1>
++<p>${reports.length} CPU walks · ${events.length - 1} segments over 10 mm · ${windows.length} windows · all pending visual review</p>
++<p>Serve chicago/4d at <code>127.0.0.1:3444</code> from build <code>${build}</code>.
++Open each rate to review its flagged samples. The number in parentheses counts segments.</p>
++<p>LOD0, straight walk at natural pace on Y = 0, seconds 1–4. CPU samples omit cloth fitting and textures.
++The replay draws the complete actor. Check for visible slide before assigning a cause in a copy of
++<a href="review.csv">review.csv</a>. See <a href="phase-summary.csv">phase statistics</a> for paired samples.</p>
++<table><thead><tr><th>#</th><th>Body</th><th>Foot</th><th>Seconds</th><th>Phase</th><th>Replay</th></tr></thead>
++<tbody>${rows.join('\n')}</tbody></table>`);
++console.log(events.length - 1, 'pending segments in', windows.length, 'review windows');
+diff --git a/chicago/4d/tools/step_isolation.json b/chicago/4d/tools/step_isolation.json
+index cf014c711..c21fde90c 100644
+--- a/chicago/4d/tools/step_isolation.json
++++ b/chicago/4d/tools/step_isolation.json
+@@ -7022,6 +7022,10 @@
+       "wrote": [],
+       "wrote_ignored": []
+     },
++    "tools/test_human_walk_contacts.mjs": {
++      "wrote": [],
++      "wrote_ignored": []
++    },
+     "tools/test_human_women_1812.py": {
+       "wrote": [],
+       "wrote_ignored": []
+diff --git a/chicago/4d/tools/test_human_walk_contacts.mjs b/chicago/4d/tools/test_human_walk_contacts.mjs
+new file mode 100644
+index 000000000..34f9c9cb8
+--- /dev/null
++++ b/chicago/4d/tools/test_human_walk_contacts.mjs
+@@ -0,0 +1,95 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// T-4290: a moving skin mesh, an above-ground swing and a transition must
++// never be charged to loaded footwear. Missing pairs cannot count as zero.
++import assert from 'node:assert/strict';
++import { footSamples, shoeProbe, summarizeContacts, reviewWindows, replayURL } from './human_walk_contacts.mjs';
++
++const mesh = { name: 'shoe', material: { name: 'footwear__test' } };
++const skin = { name: 'skin', material: { name: 'skin' } };
++const verts = [[mesh, 10], [mesh, 11], [mesh, 12], [skin, 13]];
++// A calf-bound point and a hidden mesh are excluded, and equal weights
++// keep the first influence. The browser and CPU sampler share this list.
++const meshSample = {
++  visible: true,
++  skeleton: { bones: [{ name: 'foot_l' }, { name: 'ball_r' }, { name: 'calf_l' }] },
++  geometry: { attributes: {
++    skinIndex: { count: 3, getComponent: (i, k) => k === 0 ? i : 2 },
++    skinWeight: { getComponent: (i, k) => k < 2 ? 0.5 : 0 },
++  } },
++};
++const sides = footSamples([meshSample, { ...meshSample, visible: false }]);
++assert.deepEqual(sides, { l: [[meshSample, 0]], r: [[meshSample, 1]] });
++const events = { footFlat: .13, heelOff: .4, stance: .617 };
++const probe = shoeProbe(verts, 'l', events), other = shoeProbe(verts, 'r', events);
++assert.throws(() => shoeProbe([[skin, 13]], 'l', events), /No footwear/);
++let prev = null;
++function frame(phase, x, y = 0, run = 0) {
++  const cur = [x, y, 0, x + .1, y, 0, x + .2, y, 0, -2 * x, -.1, 0];
++  const gait = { mode: 'walk', weight: 1, run, phase };
++  const l = probe(cur, prev, gait), r = other(cur, prev, gait);
++  prev = cur;
++  return { l, r };
++}
++assert.throws(() => shoeProbe(verts, 'l', events)(new Float32Array(12), null, {}), /heel-to-toe span/);
++const first = frame(.05, 0);
++assert.equal(first.l.phase, 'impact');
++assert.equal(first.r.phase, 'push_off');
++assert.equal(first.l.lowest.heel.vertex, 10);
++assert.equal(first.l.lowest.sole.vertex, 11);
++assert.equal(first.l.lowest.toe.vertex, 12);
++assert.equal(first.l.min_m, 0);
++assert.equal(first.l.travel_m, null);
++assert.equal(frame(.2, .05).l.interval, 'transition');
++assert.equal(frame(.3, .05).l.interval, 'loaded');
++assert.equal(frame(.5, .05).l.phase, 'push_off');
++assert.equal(frame(.7, .13, .02).l.phase, 'air');
++assert.equal(frame(.8, .27, .006).l.travel_m, null);
++const swing = frame(.9, .35, .003).l;
++assert.equal(swing.interval, 'near_swing');
++assert(Math.abs(swing.travel_m - .08) < 1e-9);
++assert.equal(frame(.15, .35, 0, 1).l.phase, 'unclassified');
++
++const rows = Array.from({ length: 21 }, (_, i) => ({ t: i / 60,
++  l: { interval: 'loaded', travel_m: i / 10000 }, r: { interval: 'air', travel_m: null } }));
++const { summary, review } = summarizeContacts(rows);
++assert.equal(summary.l.loaded.measured, 20);
++assert.equal(summary.l.loaded.p95_step_m, .0019);
++assert.equal(summary.l.loaded.max_step_m, .002);
++assert.equal(summary.r.air.max_step_m, null);
++assert.equal(review.length, 1);
++assert.equal(review[0].side, 'l');
++assert(Math.abs(review[0].total_m - .021) < 1e-9);
++assert.equal(review[0].start_s, 0);
++assert.equal(review[0].end_s, 20 / 60);
++
++// Crossing 10 mm matters even when all the individual samples were smaller.
++// Missing pairs split the segment, and each boundary keeps its own flag.
++const gaps = [null, .006, null, .006, .011, .012].map((travel_m, i) => ({
++  t: i / 30,
++  l: { interval: i < 4 ? 'loaded' : 'transition', travel_m },
++  r: { interval: 'air', travel_m: null },
++}));
++const split = summarizeContacts(gaps);
++assert.equal(split.summary.l.loaded.measured, 2);
++assert.deepEqual(split.review.map(e => e.total_m), [.011, .012]);
++
++// T-4290. Group the same landing across clocks, retaining all source flags.
++// A change of foot or asset or a later step needs its own review.
++const event = (side, t) => ({ side, start_s: t, end_s: t + 0.01 });
++const reports = [
++  { asset: 'a', hz: 30, review: [event('l', 1), event('r', 1), event('l', 2)] },
++  { asset: 'a', hz: 120, review: [event('l', 0.98), event('l', 1.02)] },
++  { asset: 'b', hz: 60, review: [event('l', 1)] },
++];
++const groups = reviewWindows(reports);
++assert.equal(groups.length, 4);
++assert.equal(groups.flatMap(group => group.events).length, 6);
++assert.deepEqual(groups[0].events.map(e => e.hz), [120, 30, 120]);
++const params = new URL(replayURL(groups[0], 30)).searchParams;
++assert.equal(params.get('asset'), 'a');
++assert.equal(params.get('side'), 'l');
++assert.equal(params.get('reviewHz'), '30');
++assert.equal(params.get('manual'), '1');
++assert(+params.get('from') < 0.98 && +params.get('to') > 1.03);
++assert.deepEqual(reviewWindows([]), []);
++console.log('T-4290 shoe contact phases, paired samples, missing support and review intervals: PASS');
