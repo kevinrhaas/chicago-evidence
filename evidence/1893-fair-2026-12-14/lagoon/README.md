@@ -14,4 +14,4 @@ These are Chromium captures of Chicago 4D at 9:15 a.m., July 1. The period photo
 ![Woman’s Building](lagoon-full-2-woman.jpg)
 ![Palace of Fine Arts](lagoon-full-3-arts.jpg)
 
-The inspection cameras fly above the approach or water to expose the details. The local test combined the lagoon and ride changes before the planting update. It hid the interface and skipped intermediate draws while loading, with some canceled texture and human asset requests. The canvas captures use software WebGL. The portrait viewport emulates touch and gives no measure of physical phone speed.
+The inspection cameras fly above the approach or water to expose the details. The Fine Arts views include the measured twelve bays, reduced south gables and the updated foliage. The other three buildings were captured before the planting update. It hid the interface and skipped intermediate draws while loading, with some canceled texture and human asset requests. The canvas captures use software WebGL. The portrait viewport emulates touch and gives no measure of physical phone speed.
