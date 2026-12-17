@@ -1,0 +1,14 @@
+{
+ "type": "film",
+ "id": "drive-boat",
+ "seconds": 10,
+ "fps": 24,
+ "settle": 24,
+ "crf": 12,
+ "setup": "api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); window.__steer={f:-0.01,s:0}; while(api.pilot.view!=='chase') api.pilot.cycleView(); for(let i=0;i<24;i++) api.step(); return {ultra: api.ultraState.drawn, sm: api.ultraState.shadowMap, t: api.timeOfDay.current.hhmm, d: api.timeOfDay.current.date, w: api.weather.current.key, view: api.pilot.view, craft: api.pilot.craft?.id, pose: api.pilot.craft?.pose, speed: api.pilot.speed};",
+ "start": "const C=Object.values(api.vessels.helm.bridges.rows).find(z=>z.id==='clark_street_bridge'); let i=0; for(;i<24*120;i++){ const p=api.pilot.craft.pose; const T=p.e<420?[420,42]:[590,42]; const want=(Math.atan2(T[0]-p.e,T[1]-p.n)*180/Math.PI+360)%360; const d=((want-p.bearing+540)%360)-180; window.__steer={f:1, s:Math.max(-1,Math.min(1,d/15))}; window.__film.advance(1000/24); api.step(); if(i%48==0) await new Promise(r=>setTimeout(r,0)); if(C.target>0||C.angle>0) break; } const p=api.pilot.craft.pose; return [i/24, p.e,p.n,p.bearing,api.pilot.speed, C.angle, api.pilot.blocked];",
+ "pov": {
+  "js": "const p=api.pilot.craft.pose; const T=p.e<420?[420,42]:[590,42]; const want=(Math.atan2(T[0]-p.e,T[1]-p.n)*180/Math.PI+360)%360; const d=((want-p.bearing+540)%360)-180; window.__steer={f:1, s:Math.max(-1,Math.min(1,d/15))};"
+ },
+ "state": "1871-10-08 15:30, weather manual fair, wind 4 from 225; at the helm of tug v1871_main_stem_030 (fleet:helm 'pilot'), taken out from her quay west of Wells St and through Wells St bridge (drive-boat-over, then out through its south channel at n 40); view cycled to 'chase'; pre-roll until Clark St bridge starts to swing; steering through api.pilot.drive (forward 1, rudder toward a waypoint)"
+}

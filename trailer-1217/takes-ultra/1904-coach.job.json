@@ -1,0 +1,40 @@
+{
+ "id": "1904-coach",
+ "seconds": 7.0,
+ "fps": 24,
+ "settle": 6,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "keys": [
+  {
+   "e": 1396.49,
+   "n": -3245.955,
+   "alt": 1.61,
+   "yaw": 270.0,
+   "pitch": -1.0
+  },
+  {
+   "e": 1396.49,
+   "n": -3245.955,
+   "alt": 1.61,
+   "yaw": 270.0,
+   "pitch": -1.0
+  }
+ ],
+ "each": "if(u>=.445&&!window.once){window.once=true;api.personInTown(ch).actor.actions.greet()}",
+ "type": "film",
+ "setup": "api.nameCards.setShown(false);await api.timeOfDay.set('09:35');await (async (e,n,alt,yaw,pitch)=>{api.setFly(true);api.walker.teleport({local_e:e,local_n:n,altitude_m:alt,yaw_deg:yaw,pitch_deg:pitch});for(let i=0;i<48;i++){api.step();await new Promise(r=>setTimeout(r,24))}})(1396.49,-3245.955,1.61,270,-1);window.once=false;api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true);for(let i=0;i<4;i++) api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm, d: api.timeOfDay.current?.date, w: api.weather.current?.key};",
+ "crf": 12,
+ "state": "char, find, 09:35",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1904/coach.json); batch 4 Ultra reshoot: archive reshoot.py state restore, Ultra tail after the archive setup",
+ "pre": [
+  {
+   "type": "eval",
+   "js": "window.ch='pa1904_glessner_john_j_c1900_charles_nelson';let a=api.personInTown(ch);return [a?.e,a?.n,a?.name,api.atHome(ch)?.name,Object.keys(api.humans),Object.keys(api.people??{}),Object.keys(api).filter(x=>/dir|open|approach|interact/i.test(x)),api.season.current]"
+  },
+  {
+   "type": "eval",
+   "js": "await api.findPerson(ch);for(let i=0;i<20;i++){api.step();await new Promise(r=>setTimeout(r,32))};let a=api.personInTown(ch);return [a?.e,a?.n,a?.name,a?.heading_deg,Object.keys(a?.actor??{}),Object.keys(a?.actor?.actions??{}),api.walker.state.e,api.walker.state.n]"
+  }
+ ]
+}

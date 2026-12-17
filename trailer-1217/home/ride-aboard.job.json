@@ -1,0 +1,13 @@
+{
+ "type": "film",
+ "id": "ride-aboard",
+ "seconds": 10,
+ "fps": 24,
+ "settle": 24,
+ "crf": 12,
+ "setup": "await api.timeOfDay.set('15:30',{date:'1871-10-08'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:4,weatherWindFrom:225});\napi.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true);\nif(api.transitRide.aboard){ api.interactions.act('transit:board',(api.interactions.get('transit:board').actions?.on||[])[0]?.id||'alight'); for(let i=0;i<200&&(api.transitRide.aboard||api.transitRide.stepping);i++){ api.step(); if(i%10==0) await new Promise(r=>setTimeout(r,16)); } }\napi.setFly(false); api.walker.teleport({local_e:581.5,local_n:24,yaw_deg:200,pitch_deg:-2}); for(let i=0;i<12;i++){api.step(); if(i%4==0) await new Promise(r=>setTimeout(r,16));} api.weather.refresh();\nwindow.__film.freeze(); let i=0, c=null;\nfor(;i<24*900;i++){ window.__film.advance(1000/24); api.step(); if(i%6==0){ c=api.horseRailway.boardable(577,0,250).find(x=>x.e>577 && x.n>8 && x.n<8+3 && x.speed>0.5); if(c) break; if(i%240==0) await new Promise(r=>setTimeout(r,0)); } }\nwindow.__film.release(); window.__b=0; window.__v=0; api.walker.teleport({local_e:581.5,local_n:24,yaw_deg:200,pitch_deg:-2}); api.step();\nreturn {tries:0, wait:i/24, car:c&&[c.id,+c.e.toFixed(1),+c.n.toFixed(1),c.speed], walker:[api.walker.state.e,api.walker.state.n,api.walker.state.groundY], ultra: api.ultraState.drawn, sm: api.ultraState.shadowMap, t: api.timeOfDay.current.hhmm, w: api.weather.current.key};",
+ "pov": {
+  "js": "if(u>=0.12&&!window.__b&&!api.transitRide.aboard){ const r=api.interactions.act('transit:board','board'); if(r&&r.ok){ window.__b=1; window.__bu=u; } }\nif(window.__b&&!window.__v&&u>=(window.__bu??9)+9&&api.transitRide.aboard){ window.__v=1; window.__vu=u; let k=0; while(api.transitRide.view!=='chase'&&k++<4) api.transitRide.cycleView(); }"
+ },
+ "state": "1871-10-08 15:30, weather manual fair, wind 4 from 225; visitor on foot on the Clark Street bridge's east walk; the town run on (virtual clock) until a northbound N. Clark St. horse car is just south of the bridge; Board through transit:board 'board'; the eye stays the passenger's own (the front platform beside the driver, over the team)"
+}
