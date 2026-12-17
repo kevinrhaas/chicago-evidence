@@ -1,0 +1,70 @@
+diff --git a/chicago/4d/renderers/web/js/program-warm.js b/chicago/4d/renderers/web/js/program-warm.js
+index 6d11de204..c8036c5f2 100644
+--- a/chicago/4d/renderers/web/js/program-warm.js
++++ b/chicago/4d/renderers/web/js/program-warm.js
+@@ -188,10 +188,38 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
+   const builtFor = new WeakMap();     // material -> the version its programs were last built for
+   const versionHolds = new WeakMap(); // material -> rounds held back for a new version
+   const VOLATILE_HOLDS = 6;
++  /*
++   * A READY PROGRAM STILL RESOLVES ON ITS FIRST USE (the low-power PC, 2026-12-17, round 3: on
++   * Edge, ANGLE over D3D11, the coachman's six programs each reported ready, then blocked about
++   * 110 ms in their first uniform query, all inside one frame: a 1.0-1.5 s freeze). A program a
++   * held draw built is resolved here, a slice per task with a frame between, before its draw is
++   * let through, so that cost is spread instead of stacked.
++   */
++  const unresolved = new WeakSet(); // programs built for a held draw whose uniforms were not yet read
++  const used = new WeakSet();       // programs whose uniforms were read (drawn, or resolved here)
++  const resolveQueue = [];
++  let resolving = false;
++  const resolveSoon = (program) => {
++    if (retired(program) || unresolved.has(program)) return;
++    unresolved.add(program); resolveQueue.push(program);
++    if (!resolving) { resolving = true; setTimeout(resolveSome, 0); }
++  };
++  function resolveSome() {
++    const start = performance.now();
++    while (resolveQueue.length) {
++      const program = resolveQueue.shift();
++      if (!retired(program)) { try { program.getUniforms(); } catch { /* drawn as before */ } }
++      unresolved.delete(program); used.add(program);
++      counters.resolved = (counters.resolved ?? 0) + 1;
++      if (performance.now() - start > SLICE_MS) break;
++    }
++    if (resolveQueue.length) setTimeout(resolveSome, 16); else resolving = false;
++  }
+   const ready = (material) => {
+     const mp = properties.get(material);
+     const program = mp.currentProgram;
+     if (retired(program) || !program.isReady()) return false;
++    if (unresolved.has(program)) return false;
+     if (mp.__version !== undefined && mp.__version !== material.version
+       // Keep the already drawn furniture visible on the first X-RAY switch.
+       // Only a single switch to dither qualifies. Cold programs, other
+@@ -287,6 +315,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
+             counters.rebuilt = (counters.rebuilt ?? 0) + 1;
+           }
+           builtFor.set(m, m.version);
++          if (ok && mp.currentProgram && !retired(mp.currentProgram) && mp.currentProgram.isReady()) resolveSoon(mp.currentProgram);
+         }
+       }
+       if (!ok) counters.failed += 1;
+@@ -420,9 +449,18 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
+       waiting.delete(material); drawAnyway.add(material); counters.gaveUp += 1;
+     }
+     if (!world) return draw.call(this, cam, drawScene, geometry, material, object, group);
++    if (object.isSkinnedMesh && !drawAnyway.has(material) && material.defines?.CHICAGO_GHOST_PASS === undefined) {
++      const program = properties.get(material).currentProgram;
++      if (program && !retired(program) && !used.has(program)) {
++        resolveSoon(program);
++        counters.resolveHeld = (counters.resolveHeld ?? 0) + 1;
++        return undefined;
++      }
++    }
+     drewKind(material, object);
+     const result = draw.call(this, cam, drawScene, geometry, material, object, group);
+     const mp = properties.get(material);
++    if (mp?.currentProgram) used.add(mp.currentProgram);
+     if (mp?.needsLights && mp.lightsStateVersion !== undefined) worldLights = mp.lightsStateVersion;
+     return result;
+   };
