@@ -68,3 +68,24 @@ Run with `ROUTE_BRANCH=1`; result in `pc32/`. **3/3 pass**, with 32-bit Chrome c
 - `data/residents_1904/own_words.json` returns 404 on "Tell me your story". The code handles it ("no file is none"), but it shows as a console error.
 - After ending the 1904 jaunt, the clock chip kept the JAUNT lock and 9:00 AM.
 - The "Unable to use Pointer Lock API" console errors are a harness artifact, not app errors.
+
+## Re-check on the new branch head 7283ad189
+
+Three commits landed on the branch while I was testing:
+
+- 06bad635a: on a stair the eye follows the slope of the flight.
+- 40a597232 and 7283ad189: alley wagons draw within 40 m at their mid model.
+
+I reloaded 1871 on Edge with them routed in:
+
+- **Ready:** 315 s.
+- **Palmer guest stair:** the camera climbs 5.2 m in about 2.1 s at a steady 1.6–3.7 m/s. Frames on this PC were 80–175 ms at that point, so each frame steps up to 0.5 m. Any remaining unevenness is the frame rate, not the risers.
+- **Couch Place:** the wagon and its hitched pair look the same as before (`couch-b-1.png`).
+- **Memory, same tab after the 1933 and 1893 loads:**
+
+  | | Renderer | Edge total | Free RAM |
+  |---|---|---|---|
+  | New head | 2850 MB | 5470 MB | down to 48 MB |
+  | Earlier 1871 run (old head, after 1904) | 2438 MB | 5203 MB | down to 17 MB |
+
+  Both readings come from a renderer reused across years, so they cannot show the wagon memory saving. A cold 1871 boot is needed to judge it.
