@@ -20,6 +20,7 @@ The 1933 crowd walks on the 1904 bodies (frock coats, derbies, floor-length skir
 | `pairs-sheet.jpg` | Four before/after pairs (frames 5, 2, 3, 1) |
 | `pair-N.jpg` | Each frame, before on the left |
 | `before-N.jpg`, `after-N.jpg` | The full-size stills |
+| `study-pairs-sheet.jpg`, `study-pair-N.jpg`, `study-N.jpg` | **Final.** Second pass, same cameras (`study-poses.json`). Kevin's follow-up was: "There was a whole clothing study and application for the people before you replaced the people". In this pass every fair person wears that study (`fair-wardrobe-1933.js` `studyLook`, after the Midway photograph): its colours and prints, a cloche, straw, felt, boater or cloth cap or a bare head, and a jacket or shirtsleeves (shirtsleeves on the working man's body). |
 | `closeup-after.jpg` | Two near (full-detail) figures, after: a grey lounge suit and boater, a gingham dress to the calf with a straw hat. This was taken on an earlier build of the branch, before the coat and plume fixes for middle-distance figures; near figures are dressed the same way in the final build. |
 
 **What still shows its 1904 origin:**
