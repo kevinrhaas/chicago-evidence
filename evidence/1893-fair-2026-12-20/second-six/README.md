@@ -1,6 +1,6 @@
 # Jackson Park and the Midway · July 1, 1893
 
-[Walk results](#seventeen-walks) · [Wooded Island](#wooded-island) · [Prior survey](../first-six/routes.md)
+[Before and after](#in-the-app) · [Walk results](#seventeen-walks) · [Wooded Island](#wooded-island) · [Prior survey](../first-six/routes.md)
 
 On [the starting build](https://github.com/kevinrhaas/chicago/commit/cebc5c57e89f36e682440e4f66cf46263af79c83), 466 of 483 mapped lines could be walked in both directions. The new build clears all 483 in both Full and Light. Gate lanes stay narrow, bridges retain their rails, and a walk to the service fence ends on the fair side.
 
@@ -12,6 +12,34 @@ On [the starting build](https://github.com/kevinrhaas/chicago/commit/cebc5c57e89
 | [T-4494](https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4250-4499/T-4494-1893-south-inlet-bank-walks-at-implements-and-la.md) | [South Inlet banks](https://github.com/kevinrhaas/chicago/blob/dev/chicago/4d/docs/RESEARCH/worlds-fairs/1893/SOUTH-INLET-WALKS.md) | [Open diagram](plans/inlet-plan-section.png) |
 | [T-4495](https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4250-4499/T-4495-1893-five-constrained-walks-past-the-casino-krup.md) | [Casino and exhibit stops](https://github.com/kevinrhaas/chicago/blob/dev/chicago/4d/docs/RESEARCH/worlds-fairs/1893/FIVE-WALKS.md) | [Open diagram](plans/five-walks.png) |
 | [T-4496](https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4250-4499/T-4496-1893-wooded-island-sightlines-at-h-den-and-horti.md) | [Wooded Island](https://github.com/kevinrhaas/chicago/blob/dev/chicago/4d/docs/RESEARCH/worlds-fairs/1893/ISLAND-SIGHTLINES.md) | [Open diagram](plans/wooded-island-plan.png) |
+
+## In the app
+
+The two columns use the same visitor positions and bearings in the locally published 1893 scene. Full detail at 1152 × 728, July 1 at 9:15 a.m. The bridge overview is 15 m above grade. Visitors and clouds move independently between runs. Open either frame for the original capture.
+
+| View | Before | With the six changes |
+|---|---|---|
+| **Horticulture across the lagoon**<br>The dome, lantern and main entrance show between the trees. | [![Horticulture across the lagoon before](before/horticulture.jpg)](before/horticulture.jpg) | [![Horticulture across the lagoon after](after/horticulture.jpg)](after/horticulture.jpg) |
+| **Ten metres north**<br>A second view past the edge of the thicket looks along the arcades. | [![Ten metres north before](before/glass.jpg)](before/glass.jpg) | [![Ten metres north after](after/glass.jpg)](after/glass.jpg) |
+| **Hō-ō-den south wing**<br>A trunk beside the visitor moves to the side. Low planting follows the veranda. | [![Hō-ō-den south wing before](before/pavilion.jpg)](before/pavilion.jpg) | [![Hō-ō-den south wing after](after/pavilion.jpg)](after/pavilion.jpg) |
+| **South passage at Irish Industries**<br>The path continues between two timber posts east of the railway. | [![South passage at Irish Industries before](before/irish.jpg)](before/irish.jpg) | [![South passage at Irish Industries after](after/irish.jpg)](after/irish.jpg) |
+| **Stony Island Avenue**<br>Follow the bend inside the grounds, below the elevated tracks. | [![Stony Island Avenue before](before/stony.jpg)](before/stony.jpg) | [![Stony Island Avenue after](after/stony.jpg)](after/stony.jpg) |
+| **North pond**<br>The approach turns onto dry ground on the exhibit side of the water. | [![North pond before](before/pond.jpg)](before/pond.jpg) | [![North pond after](after/pond.jpg)](after/pond.jpg) |
+| **Northern pier approach**<br>Paving now fills the strip between the gate and the fence. | [![Northern pier approach before](before/north-pier.jpg)](before/north-pier.jpg) | [![Northern pier approach after](after/north-pier.jpg)](after/north-pier.jpg) |
+| **62nd Street station**<br>The western flight comes down on the fair side of the boards. | [![62nd Street station before](before/platform.jpg)](before/platform.jpg) | [![62nd Street station after](after/platform.jpg)](after/platform.jpg) |
+| **The public entrance**<br>Brass arms rest along the dividers in the open position. | [![The public entrance before](before/gate62.jpg)](before/gate62.jpg) | [![The public entrance after](after/gate62.jpg)](after/gate62.jpg) |
+| **South Inlet from above**<br>The two banks meet the bridge outside its rail ends. | [![South Inlet from above before](before/bridge.jpg)](before/bridge.jpg) | [![South Inlet from above after](after/bridge.jpg)](after/bridge.jpg) |
+| **West bank**<br>The old diagonal runs into the railing. The new paving follows the toe of the bridge. | [![West bank before](before/inlet.jpg)](before/inlet.jpg) | [![West bank after](after/inlet.jpg)](after/inlet.jpg) |
+| **East bank**<br>Walk around the end post to reach the ramp. | [![East bank before](before/east-bank.jpg)](before/east-bank.jpg) | [![East bank after](after/east-bank.jpg)](after/east-bank.jpg) |
+| **Casino south terrace**<br>Follow the apron past the chairs to the landing pier. | [![Casino south terrace before](before/casino.jpg)](before/casino.jpg) | [![Casino south terrace after](after/casino.jpg)](after/casino.jpg) |
+
+### From the southeast lawn
+
+The hanging chains run beside the path, with the veranda, shaded seats and planting behind them.
+
+[![Southeast lawn by the Japanese pavilion](after/bench.jpg)](after/bench.jpg)
+
+[Camera coordinates and bearings](checks/cameras.json)
 
 ## Seventeen walks
 
