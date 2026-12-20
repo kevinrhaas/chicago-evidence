@@ -39,6 +39,26 @@ The hanging chains run beside the path, with the veranda, shaded seats and plant
 
 [![Southeast lawn by the Japanese pavilion](after/bench.jpg)](after/bench.jpg)
 
+### Phone layout
+
+Light detail at 390 × 780. These are browser captures with a touch viewport.
+
+| Western walk | Japanese garden | Midway passage |
+|---|---|---|
+| [![Western walk](phone/horticulture.jpg)](phone/horticulture.jpg) | [![Japanese garden](phone/bench.jpg)](phone/bench.jpg) | [![Midway passage](phone/irish.jpg)](phone/irish.jpg) |
+
+| Stony Island | 62nd Street | South Inlet |
+|---|---|---|
+| [![Stony Island](phone/stony.jpg)](phone/stony.jpg) | [![62nd Street](phone/platform.jpg)](phone/platform.jpg) | [![South Inlet](phone/east-bank.jpg)](phone/east-bank.jpg) |
+
+### Paving check at the pond
+
+The first Light capture showed grass through the new path under the Intramural. At E 4195, N −10595 the paving crossed 2 cm below the bank. Sampling the tight bank every metre keeps the walk above grade. This last adjustment came after the desktop comparisons above. The phone pair uses the same camera on both builds.
+
+| First pass | Revised bank |
+|---|---|
+| [![Grass through the path](checks/pond-crest.jpg)](checks/pond-crest.jpg) | [![Clear surface](phone/stony.jpg)](phone/stony.jpg) |
+
 [Camera coordinates and bearings](checks/cameras.json)
 
 ## Seventeen walks
