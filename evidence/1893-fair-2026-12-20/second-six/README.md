@@ -1,5 +1,7 @@
 # Jackson Park and the Midway · July 1, 1893
 
+[Walking repairs · #3111](https://github.com/kevinrhaas/chicago/pull/3111) · [Wooded Island · #3112](https://github.com/kevinrhaas/chicago/pull/3112)
+
 [Before and after](#in-the-app) · [Walk results](#seventeen-walks) · [Wooded Island](#wooded-island) · [Prior survey](../first-six/routes.md)
 
 On [the starting build](https://github.com/kevinrhaas/chicago/commit/cebc5c57e89f36e682440e4f66cf46263af79c83), 466 of 483 mapped lines could be walked in both directions. The new build clears all 483 in both Full and Light. Gate lanes stay narrow, bridges retain their rails, and a walk to the service fence ends on the fair side.
@@ -86,6 +88,8 @@ The walker follows each mapped line and its reverse from ground level, with the 
 | [North 15](plans/five-walks.png) | States at the northwest bend | 4274.12, -10524.73 | 4274.07, -10524.85 | Both ways |
 | [North 80](plans/five-walks.png) | Great Britain walk | 4992.64, -10945.00 | 4992.64, -10945.00 | Both ways |
 | [Midway 148](plans/five-walks.png) | 67th Street service walk | 5456.26, -12594.59 | 5456.26, -12594.59 | Both ways |
+
+To repeat the walking check from `chicago/4d`, run `node tools/test_fair_routes_1893.mjs --json`. Add `--audit` to focus on the seventeen repaired lines. The island checks are in `node tools/test_wooded_island_1893.mjs`.
 
 Coordinates are local metres from the starting Full run. A row is its location in the district's source file. Cornell checks start inside the public threshold because the booths are beyond the north terrain boundary. The northern pier test covers its land approach. The track shift, gate hardware and dry detour beside the pond are reconstruction choices. The 67th Street service walk does not establish public access.
 
