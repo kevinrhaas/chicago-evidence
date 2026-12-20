@@ -1,6 +1,6 @@
 # 1893 · Midway gates, the west fork, Court and lagoon
 
-[Audit](../audit/README.md) · [Original gap list](../audit/gaps.md)
+[PR #3105](https://github.com/kevinrhaas/chicago/pull/3105) · [PR #3106](https://github.com/kevinrhaas/chicago/pull/3106) · [Phone views](mobile/README.md) · [Audit](../audit/README.md) · [Original gap list](../audit/gaps.md)
 
 The first six work items use Chicago [8f99c5355](https://github.com/kevinrhaas/chicago/commit/8f99c5355f10c850bb066f5be5e2a98af27ee604) as their starting point. The source photographs show the fair season. They do not establish the exact state of every object on July 1 or July 8. The isolated WebGL views below use the scene renderers with simplified surroundings and lighting to expose details. The mobile checks use the Photos component at 390 × 780.
 
