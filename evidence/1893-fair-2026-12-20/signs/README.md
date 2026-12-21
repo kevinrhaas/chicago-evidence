@@ -1,5 +1,7 @@
 # The 1893 fair at walking height
 
+[Restrooms, lunch counters and eating areas](visitors) · [Visitor guide and nearby walks](visitors/guide.csv)
+
 [Search the fixture register on GitHub](locations.csv) or [download the map](https://raw.githubusercontent.com/kevinrhaas/chicago-evidence/main/evidence/1893-fair-2026-12-20/signs/map.html). Save the HTML and open it in a browser. The map works offline. Select a type, search a word like **tea** or **Ferris**, then select a result. The detail shows its reference, basis and local east and north coordinates. North is up. Drag to pan and use + and − to zoom.
 
 [![Chicago 4D fair fixture map](overview.png)](locations.csv)
@@ -26,7 +28,7 @@ This index describes T-4498 for the July 1, 1893 Jackson Park scene. Coordinates
 
 ## App views beside the evidence
 
-These comparisons pair original photographs with views from Chicago 4D. Camera positions approximate the scene and can differ from the historical camera. Click a thumbnail for the larger view. The model uses dimensional posts, frames and canopies with individually drawn lettering. Screenshots are taken from the running app on July 1 at 9:15 AM. [Camera list](cameras.csv) gives actual camera position, bearing and pitch. [Light on a phone](phone) uses a narrower view than [Full on desktop](full).
+These comparisons pair original photographs with views from Chicago 4D. Camera positions approximate the scene and can differ from the historical camera. Click a thumbnail for the larger view. The model uses dimensional posts, frames and canopies with individually drawn lettering. These fixture screenshots use the app’s default visit of July 8 at 9:15 AM. The separate visitor facilities study uses July 1 explicitly. [Camera list](cameras.csv) gives actual camera position, bearing and pitch. [Light on a phone](phone) uses a narrower view than [Full on desktop](full).
 
 | Historical detail | Full scene | What to check |
 |---|---|---|
