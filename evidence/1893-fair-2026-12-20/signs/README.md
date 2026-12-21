@@ -1,6 +1,6 @@
 # The 1893 fair at walking height
 
-[Restrooms, lunch counters and eating areas](visitors) · [Visitor guide and nearby walks](visitors/guide.csv)
+[Restrooms, lunch counters and eating areas](visitors) · [Visitor guide and nearby walks](visitors/guide.csv) · [Test results](checks.md)
 
 [Search the fixture register on GitHub](locations.csv) or [download the map](https://raw.githubusercontent.com/kevinrhaas/chicago-evidence/main/evidence/1893-fair-2026-12-20/signs/map.html). Save the HTML and open it in a browser. The map works offline. Select a type, search a word like **tea** or **Ferris**, then select a result. The detail shows its reference, basis and local east and north coordinates. North is up. Drag to pan and use + and − to zoom.
 
