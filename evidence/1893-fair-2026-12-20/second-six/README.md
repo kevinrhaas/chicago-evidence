@@ -2,7 +2,7 @@
 
 [Walking repairs · #3111](https://github.com/kevinrhaas/chicago/pull/3111) · [Wooded Island · #3112](https://github.com/kevinrhaas/chicago/pull/3112)
 
-[Before and after](#in-the-app) · [Walk results](#seventeen-walks) · [Wooded Island](#wooded-island) · [Prior survey](../first-six/routes.md)
+[Period evidence for directional signs](directions.md) · [Before and after](#in-the-app) · [Walk results](#seventeen-walks) · [Wooded Island](#wooded-island) · [Prior survey](../first-six/routes.md)
 
 On [the starting build](https://github.com/kevinrhaas/chicago/commit/cebc5c57e89f36e682440e4f66cf46263af79c83), 466 of 483 mapped lines could be walked in both directions. The new build clears all 483 in both Full and Light. Gate lanes stay narrow, bridges retain their rails, and a walk to the service fence ends on the fair side.
 
