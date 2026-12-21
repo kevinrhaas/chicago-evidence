@@ -23,3 +23,5 @@ On both the feature revision and the [integration revision](https://github.com/k
 ## Repository checks
 
 All four local parts passed on the feature revision. Integrating current dev required rederiving the source coverage and liberties ledger. The application, test and source edits were compared against the original patch and were identical.
+
+All four parts passed again on the integration revision, with 468, 468, 469 and 467 steps. Its published mirror also passed all 35 geometry release checks locally using Playwright 1.56.1 and the Chromium build used by CI. The first GitHub upload-release attempt exceeded the 25-minute job limit. The [moving frames and release workflow](https://github.com/kevinrhaas/chicago/actions/runs/50836531252) shows the retry. All eight [GitHub repository partitions](https://github.com/kevinrhaas/chicago/actions/runs/50836531265) passed.
