@@ -1,5 +1,7 @@
 # Restrooms and eating at the 1893 fair
 
+[Walk the reconstructed counters and see the signs in the app](walk/) · [Sign locations](walk/directions.csv)
+
 **Start at the Woman’s Building.** The free toilets were under the stairs, women in the southeast corner and men in the southwest. The garden café was on the third floor at the south end. For a packed lunch, the triangular Public Comfort station stood immediately to the north. Across the bridge, the Café de la Marine served seafood on the lagoon.
 
 [Restroom directory](restrooms.md) · [Dining directory](dining.md) · [Search all guide entries](guide.csv) · [Download the interactive map](https://raw.githubusercontent.com/kevinrhaas/chicago-evidence/main/evidence/1893-fair-2026-12-20/signs/visitors/map.html)
