@@ -1,6 +1,6 @@
 # Lunch, parcels and toilets on foot in 1893
 
-[Visitor guide and map](..) · [22 sign locations and bearings](directions.csv) · [Restroom sources](../restrooms.md) · [Dining sources](../dining.md) · [Ticket T-4503](https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4500-4749/T-4503-1893-fair-visitor-services-at-walking-height-toi.md)
+[Visitor guide and map](..) · [22 sign locations and bearings](directions.csv) · [Restroom sources](../restrooms.md) · [Dining sources](../dining.md) · [Ticket T-4503](https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4500-4749/T-4503-1893-fair-visitor-services-at-walking-height-toi.md) · [Test results](checks.md)
 
 ## Start at the Woman’s Building
 
