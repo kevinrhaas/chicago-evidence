@@ -26,7 +26,7 @@ This index describes T-4498 for the July 1, 1893 Jackson Park scene. Coordinates
 
 ## App views beside the evidence
 
-These comparisons pair original photographs with views from Chicago 4D. Camera positions approximate the scene and can differ from the historical camera. Click a thumbnail for the larger view. The model uses dimensional posts, frames and canopies with individually drawn lettering. Screenshots are taken from the running app on July 1 at 9:15 AM. [Camera list](cameras.csv) gives actual camera position, bearing and pitch. [All desktop views](full) are captured in Full detail.
+These comparisons pair original photographs with views from Chicago 4D. Camera positions approximate the scene and can differ from the historical camera. Click a thumbnail for the larger view. The model uses dimensional posts, frames and canopies with individually drawn lettering. Screenshots are taken from the running app on July 1 at 9:15 AM. [Camera list](cameras.csv) gives actual camera position, bearing and pitch. [Light on a phone](phone) uses a narrower view than [Full on desktop](full).
 
 | Historical detail | Full scene | What to check |
 |---|---|---|
