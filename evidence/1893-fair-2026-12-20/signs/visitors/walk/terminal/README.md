@@ -35,3 +35,17 @@ The desktop frames are 1152 × 728. The Light frames use touch emulation at 390 
 ## Checks on the ground
 
 Both detail settings passed the walk from the Transportation promenade up to the counter and around the west wall, in both directions. The regression also verifies that walking straight through the low cord stops the walker. All 483 registered lines passed both ways with 62 wall and landing checks, plus 32,797 samples on 277 visitors and staff per setting. The illumination and lamp tests found 506 walk lamps in three batches. The [before view](../refreshments.jpg) shows how the counter used to sit directly on the turf.
+
+## Merge and test record
+
+[PR #3179](https://github.com/kevinrhaas/chicago/pull/3179) merged to dev on December 22, 2026. [Merge commit 9e325c7369](https://github.com/kevinrhaas/chicago/commit/9e325c7369c5c0cd706e431234ee2eae46f06594) contains the promenade. The four local repository partitions passed 1,887 steps. All 13 PR checks passed, including the [eight-part gate](https://github.com/kevinrhaas/chicago/actions/runs/51061393449) and [moving frames and memory release](https://github.com/kevinrhaas/chicago/actions/runs/51061393547). The first memory-release job timed out. Its retry passed, as did all 35 checks locally.
+
+Each published browser run below used the same [feature revision](https://github.com/kevinrhaas/chicago/commit/e8776ad27e1e949659b6f4b2feb88ed57a68ecca). Counts include setup checks repeated per run.
+
+| Stages | Desktop 1280 × 800 | Mobile 390 × 780 |
+|---|---|---|
+| 1–4 | [324 passed](https://github.com/kevinrhaas/chicago/actions/runs/51061515777) | [325 passed](https://github.com/kevinrhaas/chicago/actions/runs/51061569987) |
+| 5–8 | [72 passed](https://github.com/kevinrhaas/chicago/actions/runs/51061533850) | [76 passed](https://github.com/kevinrhaas/chicago/actions/runs/51061589039) |
+| 9–12 | [72 passed](https://github.com/kevinrhaas/chicago/actions/runs/51061550918) | [72 passed](https://github.com/kevinrhaas/chicago/actions/runs/51061607541) |
+| 13 | [159 passed](https://github.com/kevinrhaas/chicago/actions/runs/51061479225) | [159 passed](https://github.com/kevinrhaas/chicago/actions/runs/51061625336) |
+| 14–15 | [173 passed](https://github.com/kevinrhaas/chicago/actions/runs/51061497153) | [173 passed](https://github.com/kevinrhaas/chicago/actions/runs/51061644038) |
