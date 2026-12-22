@@ -30,7 +30,7 @@ Look at the lower right of [Official Views, plate 38](https://www.gutenberg.org/
 |---|---|
 | ![Plate 38 crop](plate-38-detail.png) | [![In-game crop](stand-detail.jpg)](refreshments.jpg) |
 
-[See the full view](refreshments.jpg) or [walk up to the counter](popcorn.jpg). E 4526, N −11977 m is a reconstruction from the view down the promenade. Its exact position, dimensions, stock, paint, rear elevation and staffing are inferred. The lamp and rope in the photograph are not reproduced at this stand.
+[See the full view](refreshments.jpg) or [walk up to the counter](popcorn.jpg). E 4526, N −11977 m is a reconstruction from the view down the promenade. Its exact position, dimensions, stock, paint, rear elevation and staffing are inferred. [The later promenade pass](terminal/) adds the lamps and lawn cords shown in this photograph.
 
 ## Other stops
 
