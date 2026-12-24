@@ -8,7 +8,8 @@ What the candidate changes (renderers/web/js/human-closeup.js):
 - a lash line and a soft socket shade baked per vertex from the lid edges;
 - hair roots: skin under the cap or near hair-card roots is speckled toward the hair colour;
 - the hair cap is tinted to the strand cards' colour (Mary's lighter cap read as dark bars over red);
-- the hairline and nape break into strand ends instead of a hard cut (cap / undercoat edge shader);
+- the hairline thins into strand ends and fades over hair-coloured scalp instead of a hard cut; it never
+  recedes (second round, after the owner's "a little bald" behind Mary's ear: the first cut the cap back);
 - standing collars are eased onto the neck (neck no longer pokes through John's collar;
   Mary's white collar sits on the neck, layered over the bodice).
 
