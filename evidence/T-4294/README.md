@@ -1,0 +1,27 @@
+# T-4294 (People H08): close-up head and outfit together
+
+Candidate switch: add `?closeup=h08` to the address. Without it nothing changes.
+It applies to John J. Glessner (glessner_john_j_1904) and Mary Reynolds
+(reynolds_mary_1904_maid) at detail levels 0 and 1 only.
+
+What the candidate changes (renderers/web/js/human-closeup.js):
+- a lash line and a soft socket shade baked per vertex from the lid edges;
+- hair roots: skin under the cap or near hair-card roots is speckled toward the hair colour;
+- the hair cap is tinted to the strand cards' colour (Mary's lighter cap read as dark bars over red);
+- the hairline and nape break into strand ends instead of a hard cut (cap / undercoat edge shader);
+- standing collars are eased onto the neck (neck no longer pokes through John's collar;
+  Mary's white collar sits on the neck, layered over the bodice).
+
+Rig: `node tools/closeup_pair_h08.mjs <out-dir>` (stage tools/people_match_stage.html,
+headless Chromium with SwiftShader, so software lighting, no hardware GPU).
+- `rig/<person>/`: stills at the town lens (72 degrees) at 1.5 m and 3 m, sun and shade,
+  desktop 1280x800 and phone 390x780, with head crops; detail lens (20 degrees) front,
+  quarter and profile; turntable 8 bearings; talking 6 frames.
+- `rig/pairs/`: before (top) / after (bottom) sheets. The PNGs at this folder's top are
+  copies of the main sheets with short names (md, ms, jd, js, mt, jt, mk, jk, mp, jp, mw, jw).
+- `blind/01.jpg` .. `blind/10.jpg`: ten A/B pairs in random order (seed 4294).
+  Pick the better of A and B for each before opening `answer/key.json`.
+
+Not done here: the 8/10 blind preference is the owner's review; no Blender pass
+(no Blender in the cloud container); moustache and shoulder edges unchanged;
+no hardware-GPU evidence.
