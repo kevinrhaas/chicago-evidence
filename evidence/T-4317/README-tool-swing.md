@@ -3,7 +3,7 @@
 Filmed with `chicago/4d/tools/qa_task_blend_t4317.mjs` (the real figure on
 `tools/human_task_strip.html`, SwiftShader in the cloud, 30 frames a second),
 dev (c8e252235, with the hands-on-tools change T-4307) before and PR 3229
-(9b1bbbcc3) after, a desktop window (1280 x 800) and a phone window (390 x 780).
+(f2c2e41b5) after, a desktop window (1280 x 800) and a phone window (390 x 780).
 
 - `rd.png`, `rp.png`: the maid puts the rake by as she is called away, desktop
   and phone, every 4th frame.
