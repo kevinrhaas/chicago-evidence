@@ -6,7 +6,8 @@ It applies to John J. Glessner (glessner_john_j_1904) and Mary Reynolds
 
 What the candidate changes (renderers/web/js/human-closeup.js):
 - a lash line and a soft socket shade baked per vertex from the lid edges;
-- hair roots: skin under the cap or near hair-card roots is speckled toward the hair colour;
+- hair roots: skin near the face's own hair cards (a moustache) is speckled toward the hair colour;
+  skin beside the cap is left alone (rounds 3 and 4);
 - the hair cap is tinted to the strand cards' colour (Mary's lighter cap read as dark bars over red);
 - the hairline thins into strand ends and fades over hair-coloured scalp instead of a hard cut; it never
   recedes (second round, after the owner's "a little bald" behind Mary's ear: the first cut the cap back);
@@ -36,4 +37,8 @@ shadow" (the scalp tint's fall onto the brow and temple).
 
 Third round answers that note: the scalp tint stops inside the cap's outline, the root band falls off
 fast, and a fringe's undercoat under a hat no longer makes roots of the ears and cheeks (John's grey
-cheek in side views). `blind/` and `answer/key.json` are the fresh pairs from this build (seed 7).
+cheek in side views). Owner on the third round: "This shadow still shows here" (a faint speckled band on the skin beside
+Mary's hairline). Fourth round: no tint is laid on skin beside the hair at all (root speckle only at
+the face's own cards; the scalp tint is gone); the outline still only thins and the cap keeps the
+cards' colour. `hl.png` is her hairline close up (9 degree lens). `blind/` and `answer/key.json` are
+the fresh pairs from this build (seed 23).
