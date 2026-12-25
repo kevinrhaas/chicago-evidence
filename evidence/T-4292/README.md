@@ -14,3 +14,14 @@ Limits: SwiftShader drew the desktop fire route at 14 frames a minute, so no fac
 the run and the in-browser upload counts are 0 for both; the churn and its fix are measured in the Node
 model only. The stills show no visible difference (a cache change is seen in motion). A Mac run of
 `api.photoFaces()` on the fire route is the real-device check.
+
+## Fade between a face's pictures (2026-12-25)
+
+- `f.png`: the character-creator portrait figure on the strong-computer path (Full + Ultra, so
+  `CHI_FACE_BLEND` is compiled in), drawn while its face fades from the crowd sheet to the sharp page.
+  To catch frames in SwiftShader the fade was slowed from 0.25 s to 12 s and the portrait's still
+  switch removed, by route-swapped copies of `photo-face-pages.js` and `person-portrait.js`
+  (`data/fade.mjs`); the shipped files are unchanged. The fade was replayed after the first paint
+  from the saved state. Frames in `data/fade/`.
+- `pd.png`: the same portrait with the shipped files: the still shows the sharp face outright.
+  `data/portrait.mjs` also counted 3 programs with `CHI_FACE_BLEND` and no shader errors.
