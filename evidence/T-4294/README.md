@@ -26,3 +26,14 @@ headless Chromium with SwiftShader, so software lighting, no hardware GPU).
 Not done here: the 8/10 blind preference is the owner's review; no Blender pass
 (no Blender in the cloud container); moustache and shoulder edges unchanged;
 no hardware-GPU evidence.
+
+## Blind review, round 1 (owner, 2026-12-24)
+
+Pairs from the second-round build (key: `answer/round1/key.json`). Picked: 3 B, 4 A, 5 B, 6 A, 8 B, 10 A;
+pairs 1, 2, 7, 9 not picked. Candidate preferred in 4 (3, 6, 8, 10), today in 2 (4: John at 3 m in
+shade; 5: John's turntable). Below the 8 of 10 the ticket asks. Note on 6, 8 and 10: "the hair casts a
+shadow" (the scalp tint's fall onto the brow and temple).
+
+Third round answers that note: the scalp tint stops inside the cap's outline, the root band falls off
+fast, and a fringe's undercoat under a hat no longer makes roots of the ears and cheeks (John's grey
+cheek in side views). `blind/` and `answer/key.json` are the fresh pairs from this build (seed 7).
