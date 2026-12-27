@@ -1,0 +1,1 @@
+return await page.evaluate(()=>{const a=__chicago4d;const P=a.renderer.info.programs;const bad=P.filter(p=>p.diagnostics&&p.diagnostics.runnable===false);return {programs:P.length,cab:P.filter(p=>/cab-cushion/.test(p.cacheKey)).length,bad:bad.map(p=>[p.name,p.usedTimes,p.diagnostics.vertexShader?.log?.slice(0,90),p.cacheKey.match(/chicago4d-conf.{0,140}/)?.[0]])}});
