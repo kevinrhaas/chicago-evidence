@@ -7,7 +7,7 @@ const R={ '1904':{anchor:'glessner_house',from:[1397,-3210],to:[1397,-3300]}, '1
 const T={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.wasm':'application/wasm','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
 const srv=http.createServer((q,s)=>{let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));try{if(fs.statSync(f).isDirectory())f+='/index.html';s.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s);}catch{s.writeHead(404);s.end();}});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));
-const b=await chromium.launch({headless:false,args:['--ignore-gpu-blocklist','--use-angle=metal','--window-size=1400,900']});
+const b=await chromium.launch({headless:false,args:['--ignore-gpu-blocklist','--use-angle=metal','--window-size=1400,900','--window-position=40,60']});
 const ctx=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:2});
 await ctx.addInitScript(()=>{try{localStorage.setItem('chicago4d.settings',JSON.stringify({pacing:'fixed'}));}catch{}});
 const p=await ctx.newPage();p.setDefaultTimeout(300000);const errors=[];p.on('pageerror',e=>errors.push(String(e)));
