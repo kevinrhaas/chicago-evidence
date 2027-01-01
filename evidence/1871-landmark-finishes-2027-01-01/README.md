@@ -6,6 +6,8 @@ Download the [comparison gallery](1871-landmarks.html) and the [route atlas](rou
 
 ![Paired desktop views of the bank, pumping station, gallery and Court House](1871-landmarks.jpg)
 
+[Checks on the merged code](merged/README.md) include four additional renders and 92 passing local tests. The auditorium and side-box desktop comparisons include an option to show the separate chair fitting that landed before the merge.
+
 ## How to read the evidence
 
 **Thirty camera views in two profiles.** The [camera table](views.csv) links to 120 original PNGs, with separate records of lamp state, exposure, geometry and draws. Both sides use the same coordinates, time, sun strength, lamp state and measured exposure. The two Court House views gained four triangles each to close the underside of the cornice. The remaining 56 pairs kept the same triangle counts. The HTML uses high-quality WebP copies. For pixel comparisons, use the PNGs and [their hashes](photos.sha256). [Replay the renders](REPLAY.md).
