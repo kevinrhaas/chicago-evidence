@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1871 Chicago • Interior route atlas</title>
+<style>
+:root{--paper:#faf8f1;--wash:#eeeadf;--ink:#172f31;--faint:#496263;--line:#cfcbb9;--green:#00584f;--brick:#973422;--gold:#a9782a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{width:min(1150px,94%);margin:0 auto 24px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font:normal 2rem/1.15 Georgia,serif}
+h1{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.04em}
+h2{font-size:clamp(1.6rem,3.1vw,2.25rem)}
+h3{font-size:1.4rem}
+header{display:flex;gap:15px;justify-content:space-between;align-items:flex-end;padding:24px 0 17px;border-bottom:3px double}
+.kicker,label,dt,summary{font:bold .73rem/1.5 system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.kicker{color:var(--brick);letter-spacing:.19em}
+#scope{text-align:right;font-size:.93rem;margin-bottom:4px}
+#scope b{font:normal 1.5rem Georgia,serif}
+#scope span{white-space:nowrap}
+nav{display:grid;grid-template-columns:minmax(150px,1fr) minmax(150px,1.3fr) auto auto;align-items:end;gap:10px;padding:18px 0}
+select,button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid #82908b;border-radius:4px;cursor:pointer;padding:7px 12px;min-height:42px}
+button:hover{background:#f1e6c6}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+select{display:block;width:100%;margin-top:4px;text-overflow:ellipsis}
+button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.sheet{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);background:var(--paper);border:1px solid var(--line);box-shadow:0 3px 7px #283d3d0c}
+#floorBar,.key,.stats{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#floorBar{padding:15px 18px;justify-content:space-between}
+#levels{display:flex;gap:6px;flex-wrap:wrap}
+#levels button{font-size:.89rem;min-width:42px}
+#floorMeta{font-size:.9rem;color:var(--faint)}
+#plan{display:block;width:100%;height:clamp(375px,56vh,640px);background:radial-gradient(#ddd9cc .65px,transparent .8px) center/16px 16px;border-block:1px solid var(--line)}
+.base{fill:#ebe7d9;stroke:#233f3e;cursor:pointer}
+.via{fill:#e1e9de}
+.chosen{fill:#f3c8ae}
+.base:hover{fill:#f9d887}
+#plan text{font:bold 1px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+#plan g.items>*{pointer-events:none}
+.key{gap:9px 17px;padding:14px 18px;font-size:.83rem;color:var(--faint)}
+.key span{display:inline-flex;gap:7px;align-items:center}
+.key i{display:inline-block;width:14px;height:14px}
+.i-start{background:var(--green)}
+.i-path{background:linear-gradient(transparent 38%,var(--brick) 38%,var(--brick) 63%,transparent 63%)}
+.i-end{border:4px solid var(--brick);border-radius:50%}
+.i-stairs{border:1px solid var(--faint);background:repeating-linear-gradient(135deg,#c2cdbd 0 2px,transparent 2px 4px)}
+.i-door{border-block:3px solid var(--green)}
+aside{padding:23px;border-left:1px solid var(--line)}
+aside h2{margin:5px 0 8px}
+#locator{color:var(--faint);font-size:.95rem}
+.stats{gap:15px 25px;border-block:1px solid var(--line);padding:12px 0;margin:19px 0}
+dd{font:1.48rem/1.4 Georgia,serif;margin:0}
+ol{list-style:none;padding:0;margin:12px 0 0}
+li{position:relative;padding-left:20px}
+li:not(:last-child)::before{content:"";position:absolute;top:20px;bottom:-20px;left:5px;border-left:1px solid #98afa4}
+li::after{content:"";position:absolute;background:var(--paper);border:2px solid var(--green);width:8px;height:8px;border-radius:50%;top:14px;left:0}
+li:first-child::after{background:var(--green);border-radius:0}
+li:last-child::after{background:var(--brick);border-color:var(--brick);border-radius:50%}
+li button{display:flex;width:100%;text-align:left;justify-content:space-between;align-items:baseline;background:transparent;border:none;gap:9px;font-size:.92rem;min-height:40px;padding:8px}
+li button.on{background:#e6eee5}
+li small{white-space:nowrap;color:var(--green);font-size:.78rem}
+#note{margin-top:15px;font-size:.86rem;color:var(--faint)}
+details{margin:17px 0;max-width:90ch;color:var(--faint);font-size:.91rem}
+summary{cursor:pointer;display:list-item;margin-bottom:6px}
+@media(max-width:760px){
+ header{display:block;padding-top:15px}
+ #scope{text-align:left;font-size:.79rem;margin:7px 0 0}
+ #scope b{font-size:1.25rem}
+ nav{grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:13px 0}
+ nav div:first-child{grid-column:1/-1}
+ nav>button{padding-inline:10px}
+ .wide{display:none}
+ .sheet{display:block}
+ aside{border-left:0;border-top:1px solid var(--line);padding:17px}
+ #floorBar,.key{padding:11px}
+ #plan{height:clamp(348px,45vh,540px)}
+}
+</style>
+<main>
+<header><div><p class="kicker">Chicago &nbsp; / &nbsp; 1871</p><h1>Interior route atlas</h1></div><p id="scope"></p></header>
+<nav aria-label="Choose a destination">
+<div><label for="landmark">Landmark</label><select id="landmark"></select></div>
+<div><label for="room">Destination</label><select id="room"></select></div>
+<button id="prev" aria-label="Previous room">←<span class="wide"> Previous</span></button><button id="next" aria-label="Next room"><span class="wide">Next </span>→</button>
+</nav>
+<div class="sheet">
+<section aria-label="Floor plan">
+<div id="floorBar"><div id="levels" role="group" aria-label="Choose floor"></div><div id="floorMeta"></div></div>
+<svg id="plan" xmlns="http://www.w3.org/2000/svg" aria-label="Interior plan"></svg>
+<div class="key"><span><i class="i-start"></i>Start</span><span><i class="i-path"></i>Route</span><span><i class="i-end"></i>Target</span><span><i class="i-stairs"></i>Stairs</span><span><i class="i-door"></i>Street door</span></div>
+</section>
+<aside>
+<div aria-live="polite"><p class="kicker" id="buildingName"></p><h2 id="name"></h2><p id="locator"></p></div>
+<dl class="stats"><div><dt>One way</dt><dd id="distance"></dd></div><div><dt>Target height</dt><dd id="height"></dd></div></dl>
+<h3>From the threshold</h3><ol id="via"></ol>
+<p id="note">Select a stop to see its floor. Select a room on the plan to trace its route. The same path passed the return trip.</p>
+</aside>
+</div>
+<details open><summary>What the routes verify</summary><p id="method"></p></details>
+</main>
+<script>
+'use strict';
+const {totals,plans}=/*DATA*/;
+const $=id=>document.getElementById(id);
+const num=i=>String(i+1).padStart(2,'0');
+const metric=v=>v+' m';
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const addOption=(id,i,label)=>$(id).add(new Option(label,i));
+const p=()=>plans[+$('landmark').value];
+const r=()=>p().rooms[+$('room').value];
+const count=(n,t)=>'<span><b>'+n+'</b> '+t+'</span>';
+$('scope').innerHTML=[count(totals.buildings,'landmarks'),count(totals.routes,'round trips'),count(totals.flights,'stair flights')].join(' &nbsp; · &nbsp; ');
+$('method').textContent='The simulation starts at an open street door. It uses the game’s walker at 60 updates per second to reach a point in each furnished room and return. All '+totals.street_doors+' street doors were also checked open and shut. Paths follow a 10 cm grid. Distances are horizontal, and heights are relative to the building’s base. The plans show the modeled layout with furniture hidden. The test excludes street approaches, moving people, manual controls and visual quality.';
+plans.forEach((b,i)=>addOption('landmark',i,b.label+'  ·  '+b.rooms.length+(b.rooms.length===1?' room':' rooms')));
+function chooseBuilding(which,room){
+ $('landmark').value=which;
+ const b=p();
+ $('room').replaceChildren();
+ b.rooms.forEach((s,j)=>addOption('room',j,num(j)+'  ·  '+s.label+'  (L'+(s.level+1)+')'));
+ chooseRoom(room??b.rooms.reduce((best,s,i)=>s.length>b.rooms[best].length?i:best,0));
+}
+function chooseRoom(i){
+ $('room').value=i;
+ const b=p(), dest=r();
+ $('buildingName').textContent=b.label;
+ $('name').textContent=dest.label;
+ $('locator').textContent='Plan key '+num(i)+'  ·  Level '+(dest.level+1)+'  ·  Door '+dest.entry.toUpperCase();
+ $('distance').textContent=dest.length.toFixed(1)+' m';
+ $('height').textContent=metric(dest.floor);
+ $('levels').replaceChildren();
+ b.levels.forEach((h,k)=>{
+   const btn=document.createElement('button');
+   btn.textContent='L'+(k+1); btn.title='Level '+(k+1)+' · '+metric(h);
+   btn.onclick=()=>floor(k); $('levels').append(btn);
+ });
+ $('via').replaceChildren();
+ dest.via.forEach(j=>{
+   const s=b.rooms[j], item=document.createElement('li'), btn=document.createElement('button');
+   btn.innerHTML='<span>'+num(j)+' &nbsp; '+esc(s.label)+'</span><small>L'+(s.level+1)+'</small>';
+   btn.dataset.level=s.level;
+   btn.onclick=()=>floor(s.level);
+   item.append(btn); $('via').append(item);
+ });
+ floor(dest.level);
+}
+function floor(level){
+ const b=p(), dest=r();
+ [...$('levels').children].forEach((btn,i)=>btn.setAttribute('aria-pressed',i===level));
+ document.querySelectorAll('#via button').forEach(btn=>btn.classList.toggle('on',+btn.dataset.level===level));
+ const n=b.rooms.filter(s=>s.level===level).length;
+ $('floorMeta').textContent='Level '+(level+1)+'  ·  '+n+(n===1?' room':' rooms')+'  ·  '+metric(b.levels[level]);
+ const all=[...b.rooms.filter(s=>s.level===level).flatMap(s=>s.poly),
+   ...b.stairs.filter(s=>s.on.includes(level)).flatMap(s=>s.poly),
+   ...b.rooms.flatMap(room=>room.path).filter(s=>s.levels.includes(level)).flatMap(s=>s.path)];
+ const xs=all.map(v=>v[0]), zs=all.map(v=>v[1]);
+ const minX=Math.min(...xs),minZ=Math.min(...zs),width=Math.max(...xs)-minX,height=Math.max(...zs)-minZ;
+ const svg=$('plan'), unit=Math.max(width/Math.max(200,svg.clientWidth),height/Math.max(200,svg.clientHeight))*1.12, pad=unit*19;
+ svg.setAttribute('viewBox',[minX-pad,minZ-pad,width+pad*2,height+pad*2].join(' '));
+ svg.setAttribute('aria-label',b.label+' level '+(level+1)+' showing route to '+dest.label);
+ const pts=list=>list.map(v=>v.join(',')).join(' ');
+ let out='<defs><pattern id="hatch" width="'+(unit*6)+'" height="'+(unit*6)+'" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V'+unit*6+'" stroke="#5b735f" stroke-width="'+unit*2+'"/></pattern></defs>';
+ const draw=(v,stroke,w,fill='none')=>'<polyline points="'+pts(v)+'" stroke="'+stroke+'" stroke-width="'+w*unit+'" fill="'+fill+'" stroke-linejoin="round"/>';
+ const ring=([x,z],fill,r,stroke='none',w=1)=>'<circle cx="'+x+'" cy="'+z+'" r="'+r*unit+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+unit*w+'"/>';
+ b.rooms.forEach((s,j)=>{
+  if(s.level!==level)return;
+  const cl=s===dest?'chosen':dest.via.includes(j)?'via':'';
+  out+='<polygon class="base '+cl+'" data-idx="'+j+'" points="'+pts(s.poly)+'" stroke-width="'+1.65*unit+'"><title>'+num(j)+' · '+esc(s.label)+'</title></polygon>';
+ });
+ out+='<g class="items">';
+ b.openings.filter(o=>o.lev===level).forEach(o=>{
+  out+=draw(o.edge,o.out?'#00584f':'#faf8f1',o.out?6:3);
+  if(o.out)out+=draw(o.edge,'#faf8f1',2);
+ });
+ b.stairs.filter(q=>q.on.includes(level)).forEach(s=>out+=draw(s.poly.concat([s.poly[0]]),'#577766',1,'url(#hatch)'));
+ const here=dest.path.filter(leg=>leg.levels.includes(level));
+ for(const [color,w] of [['#fff9ef',6],['#973422',3]])here.forEach(leg=>out+=draw(leg.path,color,w));
+ if(here[0]===dest.path[0]){
+   const [x,z]=here[0].path[0], a=unit*6;
+   out+='<rect x="'+(x-a)+'" y="'+(z-a)+'" width="'+(a*2)+'" height="'+(a*2)+'" fill="#00584f" stroke="#fff" stroke-width="'+unit*1.5+'"/>';
+ }
+ b.rooms.forEach((s,j)=>{
+  if(s.level!==level||s===dest)return;
+  const [x,z]=s.target;
+  out+='<text transform="translate('+x+' '+z+') scale('+(10.7*unit)+')" stroke="#f9f7f1" stroke-width=".24" paint-order="stroke">'+num(j)+'</text>';
+ });
+ if(dest.level===level)out+=ring(dest.target,'#fff',8,'#973422',3)+ring(dest.target,'#973422',3.5);
+ svg.innerHTML=out+'</g>';
+}
+$('landmark').onchange=e=>chooseBuilding(+e.target.value);
+$('room').onchange=e=>chooseRoom(+e.target.value);
+$('plan').onclick=e=>{if(e.target.hasAttribute('data-idx'))chooseRoom(+e.target.dataset.idx)};
+function move(d){
+ const i=+$('room').value+d;
+ if(i>=0&&i<p().rooms.length)return chooseRoom(i);
+ const j=(+$('landmark').value+d+plans.length)%plans.length;
+ chooseBuilding(j,d===1?0:plans[j].rooms.length-1);
+}
+$('next').onclick=()=>move(1);
+$('prev').onclick=()=>move(-1);
+window.addEventListener('resize',()=>floor([...$('levels').children].findIndex(b=>b.getAttribute('aria-pressed')==='true')));
+chooseBuilding(0);
+</script>
+</html>
