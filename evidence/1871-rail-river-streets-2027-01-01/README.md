@@ -36,3 +36,47 @@ The old bed had 28 and 38 cm gaps to the axles. The new underside is closed and 
 ### T-4925 · Stationary arrival at the depot
 
 The depot test uses an actual Great Central platform and simulated train and route availability. Before the change a visitor standing still could remain alone after the route became available. The same visitor now sees 80 passengers without moving the clock. The resolved paths are cached.
+
+### T-4931 and T-4934 · Lake Park
+
+![A sample of first-base positions and a grounder tracked from bat to catch](ballpark.svg)
+
+Measured with the 4 PM lineup for September 29. The plot shows a section of the first-base strip and the first grounder, sampled at 10 ms intervals. All 1,393 standing guests keep their identifiers. The places in the grandstand and the published attendance figure are independent of this test.
+
+| Standing area | Guests | Pairs closer than 55 cm, before | After | Closest pair after |
+| --- | ---: | ---: | ---: | ---: |
+| First-base line | 631 | 185 | 0 | 60.1 cm |
+| Third-base line | 331 | 84 | 0 | 60.1 cm |
+| Right field | 188 | 43 | 0 | 60.9 cm |
+| Left field | 243 | 57 | 0 | 60.0 cm |
+
+The ball center used to be 36.6 and 9.1 cm above the field at the two cues. It now reaches 3.7 cm, the ball radius. The catch ends at the planned 30 cm instead of 4 cm. The player test covers both grounders on all 16 home dates. The trajectories and spectator positions remain reconstructions.
+
+### T-4929 and T-4930 · Gas lamps
+
+[Before fire](after-null.png) · [Old at +13](before-13.png) · [Revised at +13](after-13.png) · [Rewound](after--1.png)
+
+This isolated Chromium scene uses the existing street furniture, lettered glass and figure shader. The sphere is a neutral sample of the material that pedestrians, horses and vehicles use for night light. The lamp is the corner record at E842.10, N−402.80. The probe advances a test clock 13 minutes after the fire reaches that lamp, with no other lamps or firelight in the frame. This isolates the lost gas light and does not prescribe a documented clock time.
+
+| State | Glass | Street names | Lamp contribution to the figure map (linear RGB) |
+|---|---:|---:|---|
+| Before fire | 1 | 1 | 0.504, 0.249, 0.060 |
+| Previous build at +13 minutes | 0 | 1 | 0.504, 0.249, 0.060 |
+| Revised at +13 minutes | 0 | 0 | 0, 0, 0 |
+| Rewound before fire | 1 | 1 | 0.504, 0.249, 0.060 |
+
+The rewound frame matches the old and new pre-fire frames byte for byte. The two-lamp test checks that an adjacent intact lantern keeps its name on Full and Light at the break threshold and afterward. The figure test checks an unchanged frame reuses the lighting map.
+
+Run `node tools/test_figure_light.mjs`, `node tools/test_street_signs.mjs`, `node tools/test_lantern_glow.mjs` and `node tools/test_gaslight_1871.mjs` from `chicago/4d`.
+
+### T-4933 · Shop signs
+
+[Old frame 18](before-boards-18.png) · [Old frame 19](before-boards-19.png) · [Revised 18](after-boards-18.png) · [Revised 19](after-boards-19.png)
+
+This Chromium fixture draws four sample boards with the existing paint and close-up code on Light. The boards are test labels and do not make a historical claim. Three boards fill the available rows of the close-up texture first. Then a fourth, nearer sign appears at the bottom. The camera stays still and the probe advances the clock by 200 ms per frame.
+
+Previously the distant TRIMMINGS board kept reclaiming its place halfway through each fade. The nearest BOOKSELLERS board at the bottom stayed blurred. Between frames 18 and 19, 38,933 pixels changed on the upper board alone.
+
+With the fix the distant board returns to its ordinary lettering, and the nearest gets the freed place. Frames 18 and 19 match byte for byte. The pool uses 396 rows in both versions. The regression also checks that turning back toward a sign during an ordinary fade still restores it.
+
+Run `node tools/test_sign_closeups_1871.mjs` from `chicago/4d`.
