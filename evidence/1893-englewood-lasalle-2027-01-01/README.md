@@ -45,3 +45,19 @@ The four rounded projections stand above the banking floors. The office wings fl
 The street study checks the connection between parcels. Neighboring buildings use reconstructed elevations. The four frames show the financial district extension in isolation, with the rest of the city omitted.
 
 ![Street, roof and entrance studies](blocks.jpg)
+
+## In the desktop app
+
+The following are direct screenshots of the July 1 downtown scene on the local build. Each camera comes from the app’s Go To action. The Inspect ray selected the named building at each destination. They show the street at 9:40 am with the surrounding blocks present.
+
+### Adams at LaSalle
+
+![The Rookery](in-app-rookery.jpg)
+
+### Monroe between Clark and Dearborn
+
+![Montauk Block](in-app-montauk.jpg)
+
+### LaSalle at Monroe
+
+![Woman’s Temple](in-app-womans_temple.jpg)
