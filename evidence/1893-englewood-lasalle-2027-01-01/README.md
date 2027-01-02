@@ -61,3 +61,9 @@ The following are direct screenshots of the July 1 downtown scene on the local b
 ### LaSalle at Monroe
 
 ![Woman’s Temple](in-app-womans_temple.jpg)
+
+## Englewood in the app
+
+With the 1893 fair open, choose **Go to** and select **H. H. Holmes building · 63rd and Wallace, Englewood**. The view looks across the rails. The center pick opens the shop’s record. To return, choose **Grand Basin west bank**. The small district uses its own ground, beyond the extent of the fairground street labels.
+
+![The northeast corner view in the running desktop app](in-app-holmes.jpg)
