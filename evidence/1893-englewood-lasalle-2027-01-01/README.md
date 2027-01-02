@@ -64,6 +64,6 @@ The following are direct screenshots of the July 1 downtown scene on the local b
 
 ## Englewood in the app
 
-With the 1893 fair open, choose **Go to** and select **H. H. Holmes building · 63rd and Wallace, Englewood**. The view looks across the rails. The center pick opens the shop’s record. To return, choose **Grand Basin west bank**. The small district uses its own ground, beyond the extent of the fairground street labels.
+With the 1893 fair open, choose **Go to** and select **H. H. Holmes building · 63rd and Wallace, Englewood**. The view looks across the rails. The center pick opens the shop’s record. To return, choose **Grand Basin west bank**. The initial desktop capture predates the street label correction. The [phone viewport](phone-holmes.jpg) shows the corrected historical label. The modern overlay does not reach Englewood.
 
 ![The northeast corner view in the running desktop app](in-app-holmes.jpg)
