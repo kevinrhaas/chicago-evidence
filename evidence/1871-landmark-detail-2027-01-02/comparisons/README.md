@@ -1,0 +1,17 @@
+# Browser evidence for the 1871 landmarks
+
+Each row in a CSV identifies an image by its path relative to the evidence root. The adjacent `log.json` contains the camera pose, lamp setting, individual submitted batches and renderer counters. These runs use the standalone interior viewer with 1871 landmark plans and model placement. The 390 × 780 Light run uses Chromium touch emulation, procedural furniture and 128 px cloth patterns. The 1280 × 800 Full run uses generated furniture and 256 px patterns. Both use the viewer’s default full texture setup and device pixel ratio 1. No scissoring was used for these pictures.
+
+## Reading the measurements
+
+The probe accounts for each real Three.js draw by measuring the change in the renderer’s counters across `renderBufferDirect`. It checks the submitted object’s ancestor chain to attribute draws to the landmark. `inside_calls` and `inside_triangles` measure that group. `scene_calls` and `scene_triangles` also count the sky and other scene objects. The probe reconciles both totals each frame. The budget flag applies to the landmark alone. The limits are 160 draws and 500,000 triangles at Full, or 60 draws and 150,000 triangles at Light.
+
+- `full-before.csv` records the 14 additional noon views and the two Sherman House lamp states captured on commit `a053c04c80fd3f049ba3e85bd764a05a996a1132`. Each lamp state uses the same dining room camera at 17:30. The switch runs the room’s own action.
+- `light-stills.csv` covers the standard 28 noon views and the 14 additional views. Rows marked `wood-final/` in the reference column compare the same camera pose against previously captured images. The SHA-256 columns support verification without duplicating identical PNGs. These older logs have whole-scene counts, so the corresponding baseline landmark fields stay blank. Extra Light viewpoints have no prior images.
+- `light-viewer.sha256` identifies the candidate source snapshot used in the Light browser run. The Light run preceded the final generated model parser, chair levels, Balanced triangle limit and disposal guards. The procedural Light run downloads no GLBs or detail binary. Its cameras run with the entry installed and do not test teardown.
+- The recorded exposures help separate small changes in automatic adaptation from geometry differences. Additional Full views were first captured as a short sequence and then as part of the larger stills pass. Both runs use 90 simulation updates to settle each camera.
+- Pixel statistics use RGB channel values from 0 to 255. `rgb_mae` averages the absolute difference over all pixels and all three channels. `peak_rgb` is the largest individual channel change. `pct_above_2` and `pct_above_16` show the percentage of pixels where any channel changed by more than that many levels.
+
+## Timing limits
+
+`gpu-extensions.json` records the WebGL 1 and WebGL 2 extension lists and renderer on this host. Chromium 154 through ANGLE Vulkan SwiftShader exposed neither disjoint timer extension. GPU measurements in the logs are null. CPU `beforeRenderMs` times the pre-render hook alone. `submissionMs` includes the instrumented draw submissions and may include shader compilation. `readbackMs` includes a blocking single-pixel readback. The first frame is cold and several software rendering processes shared this host. These times cannot establish hardware frame rates or compare hardware performance.
