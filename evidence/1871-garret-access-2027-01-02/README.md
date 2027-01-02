@@ -28,3 +28,19 @@ node sample/compare-shop-portals.mjs "$BEFORE" "$AFTER" > openings.jsonl
 node commercial/compare.mjs "$BEFORE" "$AFTER" output
 node commercial/portals.mjs "$BEFORE" "$AFTER" output
 ```
+
+## Start at each entrance
+
+The [furnished walk](routes/) starts at the 22 thresholds of nine buildings. The simulation uses the viewer’s walker at 60 updates per second. The seven garret cases above and the two tall shops have a total of 125 rooms and 19 flights. We repeated the walk to each room and back from each individual entrance. All 372 round trips passed per layout, or 744 across both layouts. The entrance runs include each flight in both directions and verify the exterior doors when open and when closed. These runs do not include the street approach, crowd, rendering or manual control.
+
+Run the following in the revised checkout’s `chicago/4d` directory. Set `ROUTES` to the absolute path of the [route folder](routes/).
+
+```sh
+node "$ROUTES/garret-walk.mjs" > plain.json
+node "$ROUTES/garret-walk.mjs" --drawn > drawn.json
+node "$ROUTES/garret-walk.mjs" --every-door=plain.json > plain-doors.json
+node "$ROUTES/garret-walk.mjs" --drawn --every-door=drawn.json > drawn-doors.json
+node --test --test-concurrency=1 tools/test_interiors_walk.mjs tools/test_interiors_generate.mjs
+```
+
+The [14 local walk and shop tests](checks/walk-and-shops.log) passed, including the 710 buildings whose template form the sheets select. A separate survey of the full generated dataset is underway. Some narrow garrets outside these samples still have an inaccessible room.

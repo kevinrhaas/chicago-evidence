@@ -24,3 +24,12 @@ These are wall-clock readings while Node and software rendering shared the machi
 ## Textures and silhouettes
 
 The source furniture and its credits remain in the model kit. A reproducible file of 2,028,838 bytes references 268 reductions of 132 original models. The [chair study](chair/) compares the upholstery and carved back of the Meeks chair at 48 angles against the full model, including the first draft and the revised reduction. The coarsest version’s upper-back mismatch fell from 25.13% to 17.74%. This measures resemblance to the original model. Independent historical and visual review remains separate.
+
+## Compare before and after
+
+Download [the eight comparisons](1871-inside.html) and open the self-contained HTML in a browser. Drag the slider over the auditorium seats, hotel tables and stairwell. The pictures are original 1280 × 800 PNGs from the 3D viewer. The counts are for the interior alone. The [noon overview](noon.png) shows the complete set of 42 Full stills.
+
+- [Full](comparisons/full-stills.csv) passed all 44 views including the two gaslight states. The peak was 499,903 triangles and the most calls in a view was 59. In the dress circle the interior went from 8,440,855 triangles to 499,350 in 36 draws. Of the 44 pairs, 31 files matched byte for byte. Seats remain visibly more angular in the opera house.
+- [Light](comparisons/light-stills.csv) peaked at 149,994 triangles and 52 draws in 42 views. All 28 views with an earlier reference matched byte for byte.
+- [The comparison guide](comparisons/README.md) explains timing, exposure and the Light source snapshot. A path starting with `wood-final/` points into the [earlier image archive](https://github.com/kevinrhaas/chicago-evidence/tree/de2460a7a5f3f525b01895d056fbd8e550b28304/evidence/1871-landmark-finishes-2027-01-01/images/wood-final).
+- [Six local suites](checks/final6.log) passed 89 tests and skipped two for unavailable measured device baselines. [The CI registration change](https://github.com/kevinrhaas/chicago/commit/1179d3df230e8de3ba38bd250900a9084603c133) added an offline rebuild with the same simplifier. The viewer code and furniture data stayed identical.
